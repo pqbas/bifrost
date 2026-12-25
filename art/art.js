@@ -77,6 +77,30 @@
   };
   const solidity = (v, from, to) => ease((v - from) / .6) * (1 - ease((v - to) / .4));
   const fontReady = (then) => document.fonts.load(FONT, 'generic\u0131').then(then, then);
+  // The Bifrost tile: watercolor rainbow stripes on paper, clipped to a rounded square, as in the app logo
+  const STRIPES = ['#b9a6e6', '#93bfe8', '#9fd6b4', '#e8df98', '#f3bf8c', '#ec9c8c'];
+  let tile = null;
+  {
+    const bars = STRIPES.map((color, i) => `<rect x="${i ? i * 4 : -2}" y="-2" width="${i === 0 || i === 5 ? 6 : 4}" height="28" fill="${color}"/>`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24"><defs>`
+      + `<clipPath id="c"><rect width="24" height="24" rx="6"/></clipPath>`
+      + `<filter id="w" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="7" result="n"/>`
+      + `<feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="b"/><feGaussianBlur in="b" stdDeviation="0.55"/></filter>`
+      + `</defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#f4efe6"/><g filter="url(#w)" opacity="0.9">${bars}</g></g></svg>`;
+    const img = new Image();
+    img.onload = () => {
+      const o = document.createElement('canvas'); o.width = o.height = 480;
+      o.getContext('2d').drawImage(img, 0, 0); tile = o;
+    };
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+  const hull = (pts) => {
+    const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (list) => list.reduce((h, q) => { while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); return h; }, []);
+    const lo = half(p), hi = half(p.reverse());
+    return [...lo.slice(0, -1), ...hi.slice(0, -1)];
+  };
   const scatter = (n) => Array.from({ length: n }, () => [(rnd() - .5) * 900, (rnd() - .5) * 480, 0]);
 
   // Bifrost: the word becomes a laptop, a bridge grows up from it, and the blue system rises to the cloud
@@ -144,10 +168,12 @@
       laptopLines(c, ink, laptopOn, cam, cos);
       const top = Math.min(1, (v - BRIDGE - .75) / 1.1);
       if (top > 0 && railsOn > 0) {
-        c.globalAlpha = railsOn; c.strokeStyle = ink; c.lineWidth = 2.6; c.lineCap = 'butt';
-        c.beginPath();
-        for (const x of [-107, -86, -65, 67, 88, 109]) { c.moveTo(x * cos, -128 + cam); c.lineTo(x * cos, mix(-128, 106 - UP, top) + cam); }
-        c.stroke();
+        // the six rails are the rainbow of the logo, Bifrost being the rainbow bridge
+        c.globalAlpha = railsOn; c.lineWidth = 2.6; c.lineCap = 'butt';
+        [-107, -86, -65, 67, 88, 109].forEach((x, n) => {
+          c.strokeStyle = STRIPES[n]; c.beginPath();
+          c.moveTo(x * cos, -128 + cam); c.lineTo(x * cos, mix(-128, 106 - UP, top) + cam); c.stroke();
+        });
       }
       cloudLines(c, ink, cloudOn, v < LAPTOP ? 0 : cam - UP, cos);
 
@@ -186,6 +212,19 @@
       const oy = mix(mix(start[1], dot[1], w), mix(-36, 3 - UP, up) + cam, k);
       const r = mix(mix(start[2], dot[2] * .8, w), 42 - small, k);
       const ay = t * .8, ax = .5;
+      const corner = (n) => {
+        const a = n & 1 ? 1 : -1, b = n & 2 ? 1 : -1, d = n & 4 ? 1 : -1;
+        const x0 = a * Math.cos(ay) + d * Math.sin(ay), z0 = d * Math.cos(ay) - a * Math.sin(ay);
+        return [ox + x0 * r, oy + (b * Math.cos(ax) - z0 * Math.sin(ax)) * r, z0 * Math.cos(ax) + b * Math.sin(ax)];
+      };
+      // the logo: the cube sits dark on the rainbow tile
+      if (r > .5) {
+        const side = r * 3.5;
+        if (tile) { c.globalAlpha = 1; c.drawImage(tile, ox - side / 2, oy - side / 2, side, side); }
+        const shape = hull(Array.from({ length: 8 }, (_, n) => corner(n)));
+        c.globalAlpha = 1; c.fillStyle = '#0d0f13'; c.strokeStyle = '#0d0f13'; c.lineJoin = 'round'; c.lineWidth = Math.min(5, r / 5);
+        c.beginPath(); shape.forEach(([x, y], n) => (n ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); c.stroke();
+      }
       c.fillStyle = accent;
       for (const q of cube) {
         const x0 = q[0] * Math.cos(ay) + q[2] * Math.sin(ay), z0 = q[2] * Math.cos(ay) - q[0] * Math.sin(ay);
@@ -193,11 +232,6 @@
         c.globalAlpha = Math.min(1, .8 - z1 * .28);
         c.fillRect(ox + x0 * r - 1.2, oy + y1 * r - 1.2, 2.4, 2.4);
       }
-      const corner = (n) => {
-        const a = n & 1 ? 1 : -1, b = n & 2 ? 1 : -1, d = n & 4 ? 1 : -1;
-        const x0 = a * Math.cos(ay) + d * Math.sin(ay), z0 = d * Math.cos(ay) - a * Math.sin(ay);
-        return [ox + x0 * r, oy + (b * Math.cos(ax) - z0 * Math.sin(ax)) * r, z0 * Math.cos(ax) + b * Math.sin(ax)];
-      };
       c.strokeStyle = accent; c.lineWidth = Math.min(2.8, r / 9); c.lineCap = 'round';
       for (let n = 0; n < 8; n++) for (const bit of [1, 2, 4]) if (!(n & bit)) {
         const a = corner(n), b = corner(n | bit);
