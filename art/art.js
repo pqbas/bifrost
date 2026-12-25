@@ -153,8 +153,6 @@
       const v = t % ALL, first = t < ALL;
       const camera = (at) => UP * ease((at - RISE - .35) / 2.6);
       const spelled = (l) => ease((v - WORD - l) / 1.1), built = (l) => ease((v - LAPTOP - l) / 1.1);
-      const step = !first && v < 2 ? 2 : v < BRIDGE + .3 ? 0 : v < RISE + 2.6 ? 1 : 2;
-      list(c, 'step', ['draw', 'deploy', 'watch'], step, ink, accent, v < 2 ? (first ? 0 : 1 - ease(v / .5)) : ease((v - 3.7) / .8));
 
       c.translate(cx, cy);
       const solid = solidity(v, WORD + 1, LAPTOP);
