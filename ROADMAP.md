@@ -16,6 +16,7 @@
 - [ ] Overlay live CloudWatch metrics on nodes
 - [ ] Overlay X-Ray traces on edges and highlight failing paths
 - [ ] Import an existing Terraform project into a diagram
+- [ ] Open the project in your editor or coding agent (Zed, VS Code, Cursor, Claude Code, Codex)
 - [ ] Connections screen to check tools and sign in to AWS and GitHub
 - [ ] Auto-updates with the Tauri updater
 - [ ] More clouds (GCP, Azure)
