@@ -167,10 +167,11 @@
       const top = Math.min(1, (v - BRIDGE - .75) / 1.1);
       if (top > 0 && railsOn > 0) {
         // the six rails are the rainbow of the logo, Bifrost being the rainbow bridge
-        c.globalAlpha = railsOn; c.lineWidth = 5; c.lineCap = 'butt';
+        c.globalAlpha = railsOn;
+        const y0 = -128 + cam, y1 = mix(-128, 106 - UP, top) + cam;
         [-107, -86, -65, 67, 88, 109].forEach((x, n) => {
-          c.strokeStyle = STRIPES[n]; c.beginPath();
-          c.moveTo(x * cos, -128 + cam); c.lineTo(x * cos, mix(-128, 106 - UP, top) + cam); c.stroke();
+          c.fillStyle = STRIPES[n];
+          c.fillRect((x - 11) * cos, y1, 22 * cos, y0 - y1);
         });
       }
       cloudLines(c, ink, cloudOn, v < LAPTOP ? 0 : cam - UP, cos);
