@@ -19,8 +19,8 @@
 ## Quick start
 
 Download the latest `.dmg` from [Releases](../../releases/latest). The app is
-not signed by Apple, so the first open needs System Settings → Privacy &
-Security → "Open Anyway". It requires Terraform and the AWS CLI.
+not signed by Apple, so the first time you open it, go to Privacy & Security in
+System Settings and click "Open Anyway". It requires Terraform and the AWS CLI.
 
 To run from source with [Bun](https://bun.sh):
 
