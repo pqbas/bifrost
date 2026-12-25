@@ -3,13 +3,6 @@
 .tf-state.loading { color: var(--run); }
 .tf-state.error { color: var(--danger); }
 
-.tf-path {
-  display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-bottom: 1px solid var(--border-subtle);
-  font: var(--text-2xs) var(--font-mono); color: var(--fg-subtle);
-}
-.tf-path svg { flex: none; }
-.tf-path span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 .tf-warnings {
   list-style: none; margin: 10px 12px 0; padding: 4px 0; border-radius: var(--radius-lg);
   background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);

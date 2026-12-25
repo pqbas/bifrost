@@ -5,7 +5,6 @@ export const textractSpec: FormSpec = {
     {
       title: "Permisos",
       fields: [],
-      note: "Textract no crea recursos. Una flecha desde una Lambda, EC2 o Fargate le da permisos para analizar documentos.",
     },
   ],
 };

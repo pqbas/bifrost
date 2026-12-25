@@ -8,12 +8,10 @@
 .gh-box.warn { border-color: color-mix(in srgb, var(--warn) 40%, transparent); border-left: 3px solid var(--warn); background: var(--warn-soft); }
 .gh-box.warn strong { color: var(--warn); }
 .gh-box p { margin: 0; }
-.gh-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .gh-box .btn { align-self: flex-start; }
 .gh-panel code, .gh-form code { font: var(--text-xs) var(--font-mono); background: var(--bg-active); border-radius: var(--radius-xs); padding: 1px 4px; overflow-wrap: anywhere; }
 
-.gh-empty { border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; font-size: var(--text-base); }
-.gh-empty p { margin: 0; color: var(--fg-subtle); line-height: var(--leading); }
+.gh-empty { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; font-size: var(--text-base); }
 
 .gh-repo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .gh-repo a { color: var(--fg); font: var(--weight-semibold) var(--text-md) var(--font-mono); text-decoration: none; overflow-wrap: anywhere; margin-right: 4px; }
@@ -23,12 +21,10 @@
 .gh-state.ok { color: var(--ok); }
 .gh-state.wait { color: var(--warn); }
 .gh-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
-.gh-meta { font: var(--text-2xs) var(--font-mono); }
 .gh-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 2px; }
 .gh-files summary { cursor: pointer; font-size: var(--text-sm); color: var(--fg-subtle); }
 .gh-files ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
 .gh-note { font-size: var(--text-xs); color: var(--fg-subtle); border-top: 1px solid var(--border-subtle); padding-top: 8px; line-height: var(--leading); }
-.gh-hint { margin: 0; font-size: var(--text-xs); color: var(--fg-subtle); overflow-wrap: anywhere; line-height: var(--leading); }
 
 .gh-invite { display: flex; gap: 6px; }
 .gh-invite .input { flex: 1; }
@@ -54,11 +50,9 @@
 .gh-slash { font: var(--text-lg) var(--font-mono); padding-bottom: 7px; color: var(--fg-faint); }
 .gh-form select, .gh-form .gh-row .field input { height: var(--control-h-lg); }
 .gh-form .field input { width: 100%; }
-.gh-visibility { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--text-base); }
-.gh-visibility .field-label { margin-bottom: 2px; padding: 0; }
-.gh-visibility label { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+.gh-visibility { border: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--text-base); }
+.gh-visibility .field-label { width: 100%; margin-bottom: 2px; padding: 0; }
+.gh-visibility label { flex: 1; display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); }
 .gh-visibility label:has(input:checked) { border-color: var(--accent); background: var(--bg-selected); }
-.gh-visibility label span { color: var(--fg-subtle); }
-.gh-visibility label strong { color: var(--fg); margin-right: 4px; font-weight: var(--weight-medium); }
+.gh-visibility label span { color: var(--fg); }
 .gh-visibility input { accent-color: var(--accent); }
-.gh-contents { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 10px 12px; font-size: var(--text-sm); display: flex; flex-direction: column; gap: 6px; background: var(--bg-inset); }

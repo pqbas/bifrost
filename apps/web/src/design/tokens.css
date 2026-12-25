@@ -113,8 +113,6 @@
   --wire-label-bg: #121317;
   --zone-line: #3b3f48;
   --zone-fill: rgba(255, 255, 255, 0.012);
-  --minimap-mask: rgba(10, 11, 13, 0.72);
-  --minimap-node: #2d3038;
 
   --code-ln: #454952;
   --code-hl: rgba(123, 136, 255, 0.11);
@@ -184,8 +182,6 @@
   --wire-label-bg: #ffffff;
   --zone-line: #b9bcc4;
   --zone-fill: rgba(20, 22, 26, 0.012);
-  --minimap-mask: rgba(246, 246, 247, 0.75);
-  --minimap-node: #d4d6dc;
 
   --code-ln: #b4b7be;
   --code-hl: rgba(79, 91, 213, 0.08);

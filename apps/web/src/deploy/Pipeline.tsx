@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactElement } from "react";
 import type { DeployRun, LogLine, PlannedResource, RunStep, StepStatus } from "@bifrost/shared";
 import { PlanResources } from "./PlanResources";
-import { linesByStep, stepElapsed, stepHint, stepTitle } from "./run-format";
+import { linesByStep, stepElapsed, stepTitle } from "./run-format";
 
 interface Props {
   run: DeployRun;
@@ -90,7 +90,7 @@ function StepRow({
         <StepIcon status={step.status} />
         <span className="pl-title">
           <span className="pl-name">{stepTitle(step.id, run.kind)}</span>
-          <span className="pl-hint">{step.status === "failed" && firstError && !open ? firstError : stepHint(step.id, run.kind)}</span>
+          {step.status === "failed" && firstError && !open && <span className="pl-hint">{firstError}</span>}
         </span>
         {progress && <span className="pl-progress">{progress}</span>}
         <span className="pl-time">{step.status === "skipped" ? "omitido" : step.status === "pending" ? "" : elapsed}</span>

@@ -1,13 +1,7 @@
-.hf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.hf-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--radius-sm); font-size: var(--text-2xs); font-weight: var(--weight-semibold); color: var(--warn); background: var(--warn-soft); white-space: nowrap; }
-.hf-chip.solid { color: var(--ok); background: var(--ok-soft); }
-.hf-folder { display: flex; flex-direction: column; gap: 8px; }
+.hf-folder { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.hf-folder .hf-path { align-self: stretch; }
 .hf-path { font: var(--text-xs) var(--font-mono); padding: 6px 9px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-inset); color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hf-actions { display: flex; gap: 6px; }
 .btn.hf-btn { height: var(--control-h-sm); font-size: var(--text-sm); padding: 0 8px; }
-.hf-files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; font: var(--text-2xs) var(--font-mono); color: var(--fg-subtle); }
-.hf-files li { padding: 1px 6px; border-radius: var(--radius-xs); background: var(--bg-active); }
-.hf-files li.entry { color: var(--fg); font-weight: var(--weight-semibold); background: var(--accent-soft); }
 .hf-toggle { align-self: flex-start; }
 .hf-doc { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 10px 12px; max-height: 420px; overflow: auto; background: var(--bg-inset); }
 

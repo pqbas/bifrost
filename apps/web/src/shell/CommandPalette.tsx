@@ -37,7 +37,7 @@ export function CommandPalette({ commands, onClose }: Props): ReactElement {
       >
         <div className="cmdk-input-row">
           <Search size={15} />
-          <Command.Input autoFocus className="cmdk-input" placeholder="Escribe un comando, un bloque o un proyecto…" />
+          <Command.Input autoFocus className="cmdk-input" placeholder="Buscar…" />
           <kbd>esc</kbd>
         </div>
         <Command.List className="cmdk-list">

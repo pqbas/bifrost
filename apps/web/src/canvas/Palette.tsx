@@ -23,7 +23,7 @@ const matches = (kind: BlockKind, query: string): boolean => {
 function PaletteBlock({ kind, onAdd }: { kind: BlockKind; onAdd: Props["onAdd"] }): ReactElement {
   const spec = BLOCKS[kind];
   return (
-    <button className="palette-item" draggable data-kind={kind} title={spec.description} onDragStart={(e) => onDragStart(e, kind)} onClick={() => onAdd(kind)}>
+    <button className="palette-item" draggable data-kind={kind} onDragStart={(e) => onDragStart(e, kind)} onClick={() => onAdd(kind)}>
       <BlockIcon kind={kind} size={22} />
       <strong>{spec.label}</strong>
       <small>{spec.tech}</small>
@@ -40,7 +40,7 @@ export function Palette({ onAdd }: Props): ReactElement {
   const showZone = !q || "zona cuenta vpc etapa".includes(q);
   return (
     <div className="palette" aria-label="Bloques">
-      <PanelHeader title="Bloques" meta="arrastra o haz clic" />
+      <PanelHeader title="Bloques" />
       <label className="palette-search">
         <Search size={13} />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filtrar servicios" aria-label="Filtrar bloques" spellCheck={false} />
@@ -57,12 +57,11 @@ export function Palette({ onAdd }: Props): ReactElement {
         {showZone && (
           <details className="palette-group" open>
             <summary className="palette-group-title">Agrupar</summary>
-            <button className="palette-item" draggable data-kind="zone" title="Zona punteada para agrupar bloques" onDragStart={(e) => onDragStart(e, "zone")} onClick={() => onAdd("zone")}>
+            <button className="palette-item" draggable data-kind="zone" onDragStart={(e) => onDragStart(e, "zone")} onClick={() => onAdd("zone")}>
               <svg width={22} height={22} viewBox="0 0 22 22" aria-hidden="true">
                 <rect x={2} y={4} width={18} height={14} rx={3} fill="none" stroke="var(--fg-subtle)" strokeWidth={1.3} strokeDasharray="3 2.5" />
               </svg>
               <strong>Zona</strong>
-              <small>cuenta, VPC, etapa</small>
             </button>
           </details>
         )}

@@ -23,8 +23,7 @@ export function ConnectionHint({ nodes, edges }: Props): ReactElement | null {
   const left = flip ? `calc(${x - POINTER_GAP}px - 100%)` : `${x + POINTER_GAP}px`;
   return (
     <div className="conn-hint" role="tooltip" style={{ transform: `translate(${left}, ${y + POINTER_GAP}px)` }} data-testid="connection-hint">
-      <strong>No se puede conectar</strong>
-      <span>{problem}</span>
+      {problem}
     </div>
   );
 }

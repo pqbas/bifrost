@@ -1,5 +1,5 @@
 import { useRef, type ReactElement } from "react";
-import { DEFAULTS, LAMBDA_LIMITS, LAMBDA_RUNTIMES, type LambdaProperties, type LambdaRuntime, type PropertyErrors } from "@bifrost/shared";
+import { DEFAULTS, LAMBDA_RUNTIMES, type LambdaProperties, type LambdaRuntime, type PropertyErrors } from "@bifrost/shared";
 import { Row, Section, SelectField, TextField, intText, optionalInt, optionalText, useBlockForm, type Built } from "../fields";
 import { derivedName, type FormProps } from "./context";
 
@@ -106,7 +106,6 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
             placeholder={String(DEFAULTS.lambda.memoryMb)}
             suffix="MB"
             numeric
-            hint={`${LAMBDA_LIMITS.memoryMb[0]} a ${LAMBDA_LIMITS.memoryMb[1]}`}
             error={errors.memoryMb}
             testId="prop-memoryMb"
             onChange={(memoryMb) => update({ memoryMb })}
@@ -117,7 +116,6 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
             placeholder={String(DEFAULTS.lambda.timeoutSeconds)}
             suffix="s"
             numeric
-            hint={`${LAMBDA_LIMITS.timeoutSeconds[0]} a ${LAMBDA_LIMITS.timeoutSeconds[1]}`}
             error={errors.timeoutSeconds}
             testId="prop-timeoutSeconds"
             onChange={(timeoutSeconds) => update({ timeoutSeconds })}

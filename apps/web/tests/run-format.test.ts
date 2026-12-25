@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { LogLine, RunStep } from "@bifrost/shared";
-import { duration, isLive, linesByStep, runElapsed, runStatusText, stepElapsed, stepHint, stepTitle } from "../src/deploy/run-format";
+import { duration, isLive, linesByStep, runElapsed, runStatusText, stepElapsed, stepTitle } from "../src/deploy/run-format";
 import { run } from "./helpers";
 
 describe("run formatting", () => {
@@ -19,11 +19,10 @@ describe("run formatting", () => {
     expect(runElapsed(run({ finishedAt: "2026-12-01T10:05:00.000Z" }), 0)).toBe("5m 0s");
   });
 
-  test("destroy runs get their own titles, hints and status text", () => {
+  test("destroy runs get their own titles and status text", () => {
     expect(stepTitle("apply", "deploy")).toBe("terraform apply");
     expect(stepTitle("apply", "destroy")).toBe("terraform destroy");
     expect(stepTitle("plan", "destroy")).toBe("terraform plan -destroy");
-    expect(stepHint("outputs", "destroy")).toBe("Registra lo que quedó en la nube");
     expect(runStatusText(run({ status: "succeeded" }))).toBe("Desplegado");
     expect(runStatusText(run({ status: "succeeded", kind: "destroy" }))).toBe("Destruido");
     expect(runStatusText(run({ status: "review" }))).toBe("Esperando revisión");

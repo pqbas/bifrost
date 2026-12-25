@@ -113,14 +113,13 @@ interface SelectProps<T extends string> {
   value: T;
   options: ReadonlyArray<{ value: T; label: string }>;
   error?: string | undefined;
-  hint?: ReactNode;
   testId?: string;
   onChange: (value: T) => void;
 }
 
-export function SelectField<T extends string>({ label, value, options, error, hint, testId, onChange }: SelectProps<T>): ReactElement {
+export function SelectField<T extends string>({ label, value, options, error, testId, onChange }: SelectProps<T>): ReactElement {
   return (
-    <Field label={label} error={error} hint={hint}>
+    <Field label={label} error={error}>
       {(id) => (
         <select id={id} className="insp-input insp-select" value={value} data-testid={testId} onChange={(e) => onChange(e.target.value as T)}>
           {options.map((o) => (
@@ -137,12 +136,11 @@ export function SelectField<T extends string>({ label, value, options, error, hi
 interface SwitchProps {
   label: string;
   checked: boolean;
-  hint?: ReactNode;
   testId?: string;
   onChange: (checked: boolean) => void;
 }
 
-export function SwitchField({ label, checked, hint, testId, onChange }: SwitchProps): ReactElement {
+export function SwitchField({ label, checked, testId, onChange }: SwitchProps): ReactElement {
   return (
     <div className="insp-field">
       <label className="insp-switch">
@@ -150,7 +148,6 @@ export function SwitchField({ label, checked, hint, testId, onChange }: SwitchPr
         <span className="insp-switch-track" aria-hidden="true" />
         <span>{label}</span>
       </label>
-      {hint && <span className="insp-hint">{hint}</span>}
     </div>
   );
 }

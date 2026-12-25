@@ -1,9 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
-import { Moon, Search, Sun } from "lucide-react";
+import { Search } from "lucide-react";
 import { McpButton } from "../agent/McpButton";
 import { LogoMark } from "../design/brand";
 import { followLink, homePath } from "../router";
-import type { Theme } from "../theme";
 import { MOD_KEY } from "./layout";
 import "./shell.css";
 
@@ -19,10 +18,8 @@ export function TopBar({ crumbs, actions, onOpenPalette }: { crumbs?: ReactNode;
       </nav>
       <div className="topbar-actions">
         {onOpenPalette && (
-          <button type="button" className="palette-trigger" onClick={onOpenPalette} data-testid="command-palette-open" title="Buscar y ejecutar comandos">
-            <Search size={13} />
-            <span>Buscar o ejecutar…</span>
-            <kbd>{MOD_KEY}K</kbd>
+          <button type="button" className="btn ghost icon" onClick={onOpenPalette} data-testid="command-palette-open" aria-label="Buscar" title={`Buscar  ${MOD_KEY}K`}>
+            <Search size={15} />
           </button>
         )}
         <McpButton />
@@ -48,16 +45,6 @@ export function Crumb({ children, href, current = false }: { children: ReactNode
         </span>
       )}
     </>
-  );
-}
-
-export function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }): ReactElement {
-  const toDark = theme === "light";
-  const label = toDark ? "Cambiar a modo oscuro" : "Cambiar a modo claro";
-  return (
-    <button type="button" className="btn ghost icon theme-toggle" onClick={onToggle} aria-label={label} title={label} data-testid="theme-toggle">
-      {toDark ? <Moon size={15} /> : <Sun size={15} />}
-    </button>
   );
 }
 

@@ -7,7 +7,6 @@ import { Dialog } from "./Dialog";
 
 interface Props {
   project: ProjectSummaryResponse;
-  root: string;
   onClose: () => void;
   onDeleted: () => void;
   onRefused: () => void;
@@ -15,7 +14,7 @@ interface Props {
 
 const OFFLINE = "No se pudo eliminar. Revisa que el servidor local esté corriendo.";
 
-export function DeleteProjectDialog({ project, root, onClose, onDeleted, onRefused }: Props): ReactElement {
+export function DeleteProjectDialog({ project, onClose, onDeleted, onRefused }: Props): ReactElement {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -42,11 +41,7 @@ export function DeleteProjectDialog({ project, root, onClose, onDeleted, onRefus
     });
   };
 
-  const trash = (
-    <p className="dialog-hint">
-      Su carpeta se mueve a <code>{root}/.trash</code>, así que puedes recuperarla desde ahí.
-    </p>
-  );
+  const trash = <p className="dialog-hint">Se mueve a la papelera de Bifrost.</p>;
 
   return (
     <Dialog title={`¿Eliminar «${project.name}»?`} busy={busy} onClose={onClose}>
@@ -63,14 +58,12 @@ export function DeleteProjectDialog({ project, root, onClose, onDeleted, onRefus
           </p>
           {where && <p className="cloud-warning-where">{where}</p>}
           <p className="cloud-warning-text">
-            Eliminar el proyecto no los borra. Seguirán corriendo y generando costos, y Bifrost ya no podrá destruirlos. Destrúyelos primero desde el panel Deploy.
+            Destrúyelos primero o seguirán generando costos.
           </p>
         </div>
       )}
       {!blocked && !deployed && (
-        <p className="dialog-text">
-          Su carpeta se mueve a <code>{root}/.trash</code>, así que puedes recuperarla desde ahí.
-        </p>
+        <p className="dialog-text">Se mueve a la papelera de Bifrost.</p>
       )}
       {(blocked || deployed) && (
         <div className="dialog-actions cloud-actions">

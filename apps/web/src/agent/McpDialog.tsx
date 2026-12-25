@@ -3,7 +3,7 @@ import { Check, Copy } from "lucide-react";
 import type { AgentSetupResponse } from "@bifrost/shared";
 import { Dialog } from "../projects/Dialog";
 import { getAgentSetup } from "./api";
-import { agentView, agoText, useAgentState, useNow, type AgentView } from "./store";
+import { agentView, useAgentState, useNow, type AgentView } from "./store";
 
 const COPIED_MS = 1600;
 
@@ -41,39 +41,18 @@ function Snippet({ text, label, testId, wrap = false }: { text: string; label: s
   );
 }
 
-function StatusCard({ view }: { view: AgentView }): ReactElement {
-  const action = view.lastAction;
+function StatusLine({ view }: { view: AgentView }): ReactElement {
   return (
-    <section className="mcp-status" data-testid="mcp-status" data-connected={view.connected}>
-      <div className="mcp-status-line">
-        <span className={view.connected ? "dot ok" : "dot hollow"} aria-hidden="true" />
-        {view.connected ? (
-          <span>
-            Conectado{view.client && <> con <code>{view.client}</code></>}
-            {view.lastSeenAgoMs !== null && <span className="mcp-meta"> · activo {agoText(view.lastSeenAgoMs)}</span>}
-          </span>
-        ) : view.lastSeenAgoMs !== null ? (
-          <span>
-            Sin conexión<span className="mcp-meta"> · la IA se vio por última vez {agoText(view.lastSeenAgoMs)}</span>
-          </span>
-        ) : (
-          <span>Ninguna IA conectada todavía</span>
-        )}
-      </div>
-      {action ? (
-        <p className="mcp-action" data-testid="mcp-last-action">
-          <span className="mcp-meta">Última acción:</span> {action.summary}
-          {action.projectName && (
-            <>
-              {" "}en <strong>{action.projectName}</strong>
-            </>
-          )}
-          <span className="mcp-meta">, {agoText(action.agoMs)}</span>
-        </p>
+    <p className="mcp-status" data-testid="mcp-status" data-connected={view.connected}>
+      <span className={view.connected ? "dot ok" : "dot hollow"} aria-hidden="true" />
+      {view.connected ? (
+        <span>
+          Conectado{view.client && <> con <code>{view.client}</code></>}
+        </span>
       ) : (
-        !view.connected && <p className="mcp-action mcp-meta">Copia la configuración en Claude y abre una sesión nueva. Aquí verás cuando se conecte.</p>
+        <span>Sin conectar</span>
       )}
-    </section>
+    </p>
   );
 }
 
@@ -97,36 +76,20 @@ function SetupBody({ setup }: { setup: AgentSetupResponse }): ReactElement {
       </div>
       {target === "code" ? (
         <div className="mcp-step" role="tabpanel" key={target}>
-          <p className="dialog-hint">Ejecuta este comando en una terminal. Queda disponible en todos tus proyectos, no solo en esta carpeta.</p>
           <Snippet text={setup.claudeCode.command} label="Copiar el comando de Claude Code" testId="mcp-claude-code" wrap />
-          <p className="dialog-hint">
-            Si ya lo habías agregado, ejecuta antes <code>claude mcp remove {setup.serverName} -s user</code>. Luego abre una sesión nueva de Claude Code.
-          </p>
         </div>
       ) : (
         <div className="mcp-step" role="tabpanel" key={target}>
           <p className="dialog-hint">
-            {setup.claudeDesktop.configPath ? (
-              <>
-                Agrega esto a <code>{setup.claudeDesktop.configPath}</code> y reinicia Claude Desktop. Si el archivo ya tiene <code>mcpServers</code>, agrega solo la entrada{" "}
-                <code>{setup.serverName}</code>.
-              </>
-            ) : (
-              <>Claude Desktop existe para macOS y Windows. En esos sistemas agrega esto a su archivo claude_desktop_config.json y reinícialo.</>
-            )}
+            Agrégalo a <code>{setup.claudeDesktop.configPath ?? "claude_desktop_config.json"}</code> y reinicia.
           </p>
           <Snippet text={setup.claudeDesktop.config} label="Copiar la configuración de Claude Desktop" testId="mcp-claude-desktop" />
-          {setup.claudeDesktop.configPath && <Snippet text={setup.claudeDesktop.configPath} label="Copiar la ruta del archivo" testId="mcp-desktop-path" wrap />}
         </div>
       )}
       <div className="mcp-step">
         <span className="field-label">Prueba con este mensaje</span>
         <Snippet text={setup.examplePrompt} label="Copiar el mensaje de ejemplo" testId="mcp-prompt" wrap />
       </div>
-      <p className="dialog-hint mcp-note">
-        La IA diseña el diagrama y lo ves cambiar en vivo. Desplegar en AWS siempre requiere que tú presiones Desplegar.{" "}
-        {setup.autoStart ? "Si Bifrost está cerrado, Claude lo inicia en segundo plano." : "Bifrost debe seguir abierto mientras la IA trabaja."}
-      </p>
     </>
   );
 }
@@ -146,16 +109,10 @@ export function McpDialog({ onClose }: { onClose: () => void }): ReactElement {
     };
   }, []);
   return (
-    <Dialog title="Conectar una IA por MCP" wide onClose={onClose}>
+    <Dialog title="Conectar Claude" wide onClose={onClose}>
       <div className="mcp-dialog" data-testid="mcp-dialog">
-        <p className="dialog-text">Copia la configuración en Claude y pídele que diseñe tu arquitectura. Los bloques aparecen en el lienzo mientras trabaja.</p>
-        <StatusCard view={view} />
-        {setup ? <SetupBody setup={setup} /> : <p className="dialog-hint">{error ? `No se pudo leer la configuración (${error}). Revisa que Bifrost siga abierto.` : "Cargando configuración…"}</p>}
-      </div>
-      <div className="dialog-actions">
-        <button type="button" className="btn" onClick={onClose}>
-          Cerrar
-        </button>
+        <StatusLine view={view} />
+        {setup ? <SetupBody setup={setup} /> : <p className="dialog-hint">{error ? "No se pudo leer la configuración." : "Cargando…"}</p>}
       </div>
     </Dialog>
   );

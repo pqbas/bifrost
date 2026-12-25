@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from "react";
-import { AWS_REGIONS, DESTROY_CONFIRMATION, maskAccount, principalOf, type DeployKind, type DeployStatusResponse } from "@bifrost/shared";
+import { AWS_REGIONS, DESTROY_CONFIRMATION, maskAccount, type DeployKind, type DeployStatusResponse } from "@bifrost/shared";
 import { Dialog } from "../projects/Dialog";
 import type { DeploySnapshot, DeployStore } from "./store";
 
@@ -8,7 +8,6 @@ interface Props {
   store: DeployStore;
   state: DeploySnapshot;
   status: DeployStatusResponse;
-  projectName: string;
   saving: boolean;
   onStarted: () => void;
   onClose: () => void;
@@ -16,7 +15,7 @@ interface Props {
 
 const DESTROY_WORD = DESTROY_CONFIRMATION;
 
-export function StartRunDialog({ kind, store, state, status, projectName, saving, onStarted, onClose }: Props): ReactElement {
+export function StartRunDialog({ kind, store, state, status, saving, onStarted, onClose }: Props): ReactElement {
   const destroy = kind === "destroy";
   const [typed, setTyped] = useState("");
   const { settings, deployment } = status;
@@ -32,15 +31,10 @@ export function StartRunDialog({ kind, store, state, status, projectName, saving
   return (
     <Dialog title={destroy ? "¿Destruir la infraestructura?" : "Desplegar en AWS"} onClose={onClose}>
       <dl className="dp-confirm-table" data-testid="deploy-confirm">
-        <dt>Proyecto</dt>
-        <dd>{projectName}</dd>
         <dt>Cuenta</dt>
         <dd data-testid="deploy-confirm-account">
           {identity.state === "ready" ? (
-            <>
-              <code title="Número de cuenta enmascarado">{maskAccount(identity.identity.account)}</code>
-              {identity.identity.arn && <span className="dp-muted dp-principal"> · {principalOf(identity.identity.arn)}</span>}
-            </>
+            <code>{maskAccount(identity.identity.account)}</code>
           ) : identity.state === "loading" ? (
             <span className="dp-muted">verificando…</span>
           ) : identity.state === "error" ? (
@@ -108,11 +102,7 @@ export function StartRunDialog({ kind, store, state, status, projectName, saving
         />
         Revisar el plan antes de aplicar
       </label>
-      <p className="dialog-hint">
-        {destroy
-          ? "Bifrost ejecutará init, plan -destroy y destroy. Los recursos y sus datos se borrarán."
-          : `Bifrost ejecutará init, validate, plan y apply${settings.reviewPlan ? ", con una pausa para revisar el plan" : " sin pausas"}. Los recursos pueden generar costos mientras existan.`}
-      </p>
+      {destroy && <p className="dialog-hint">Los recursos y sus datos se borrarán.</p>}
       {destroy && (
         <label className="field dp-confirm-type">
           <span>

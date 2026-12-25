@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { DeployKind, DeployRun, LogLine, RunStatus, RunStep, StepId } from "@bifrost/shared";
 
 const TITLES: Record<StepId, (kind: DeployKind) => string> = {
-  prepare: () => "Preparar snapshot",
+  prepare: () => "Preparar",
   init: () => "terraform init",
   validate: () => "terraform validate",
   plan: (k) => (k === "destroy" ? "terraform plan -destroy" : "terraform plan"),
@@ -11,18 +11,7 @@ const TITLES: Record<StepId, (kind: DeployKind) => string> = {
   outputs: (k) => (k === "destroy" ? "Leer estado" : "Leer outputs"),
 };
 
-const HINTS: Record<StepId, (kind: DeployKind) => string> = {
-  prepare: () => "Genera los .tf del diagrama y verifica la cuenta",
-  init: () => "Prepara el backend y los providers",
-  validate: () => "Revisa que la configuración sea válida",
-  plan: (k) => (k === "destroy" ? "Calcula qué se va a borrar" : "Calcula qué se va a crear o cambiar"),
-  review: () => "Espera tu aprobación antes de aplicar",
-  apply: (k) => (k === "destroy" ? "Borra los recursos en AWS" : "Crea los recursos en AWS con el plan guardado"),
-  outputs: (k) => (k === "destroy" ? "Registra lo que quedó en la nube" : "Lee las URLs y valores del despliegue"),
-};
-
 export const stepTitle = (id: StepId, kind: DeployKind): string => TITLES[id](kind);
-export const stepHint = (id: StepId, kind: DeployKind): string => HINTS[id](kind);
 
 export function duration(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));

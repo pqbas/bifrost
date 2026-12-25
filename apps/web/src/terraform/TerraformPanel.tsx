@@ -3,8 +3,8 @@ import type { TerraformFile, TerraformResponse } from "@bifrost/shared";
 import { tokenizeLine } from "./highlight";
 import { latestTerraform, type TerraformState } from "./useTerraform";
 import { downloadBlob, zipStored } from "./zip";
-import { CheckIcon, CopyIcon, DownloadIcon, ZipIcon } from "./icons";
-import { FolderOpen, TriangleExclamationPoint } from "lucide-react";
+import { CheckIcon, CopyIcon, ZipIcon } from "./icons";
+import { TriangleExclamationPoint } from "lucide-react";
 import { PanelHeader } from "../shell/Shell";
 import "./terraform.css";
 
@@ -12,7 +12,6 @@ interface Props {
   state: TerraformState;
   selectedIds: ReadonlySet<string>;
   projectSlug: string;
-  projectFolder: string;
   onClose: () => void;
 }
 
@@ -60,7 +59,7 @@ function useActiveFile(result: TerraformResponse | null, selectedIds: ReadonlySe
   return [current, setActive];
 }
 
-export function TerraformPanel({ state, selectedIds, projectSlug, projectFolder, onClose }: Props): ReactElement {
+export function TerraformPanel({ state, selectedIds, projectSlug, onClose }: Props): ReactElement {
   const result = latestTerraform(state);
   const [active, setActive] = useActiveFile(result, selectedIds);
   const [copied, setCopied] = useState(false);
@@ -90,18 +89,10 @@ export function TerraformPanel({ state, selectedIds, projectSlug, projectFolder,
     <aside className="tf-panel" aria-label="Terraform" data-testid="terraform-panel">
       <PanelHeader
         title="Terraform"
-        meta={
-          <span className={`tf-state ${state.status}`}>
-            {state.status === "loading" ? "generando…" : state.status === "error" ? "no se pudo generar" : "solo lectura"}
-          </span>
-        }
+        meta={state.status === "loading" || state.status === "error" ? <span className={`tf-state ${state.status}`}>{state.status === "loading" ? "generando…" : "no se pudo generar"}</span> : undefined}
         onClose={onClose}
         closeLabel="Cerrar panel de Terraform"
       />
-      <div className="tf-path" title="Al guardar, Bifrost escribe estos archivos en la carpeta del proyecto" data-testid="terraform-path">
-        <FolderOpen size={12} />
-        <span>{projectFolder}/terraform</span>
-      </div>
 
       {result && result.warnings.length > 0 && (
         <ul className="tf-warnings" data-testid="terraform-warnings">
@@ -132,15 +123,6 @@ export function TerraformPanel({ state, selectedIds, projectSlug, projectFolder,
             data-testid="terraform-copy"
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
-          </button>
-          <button
-            className="icon-btn tf-icon-btn"
-            disabled={!file}
-            aria-label="Descargar archivo"
-            title="Descargar archivo"
-            onClick={() => file && downloadBlob(new Blob([file.content], { type: "text/plain" }), file.name)}
-          >
-            <DownloadIcon />
           </button>
           <button
             className="icon-btn tf-icon-btn"

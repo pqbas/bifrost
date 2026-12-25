@@ -55,7 +55,7 @@ function Summary({ run, labels }: { run: DeployRun; labels: ReadonlyMap<string, 
         <strong>
           {run.status === "succeeded"
             ? nothing
-              ? "Sin cambios: la nube ya coincide con el diagrama"
+              ? "Sin cambios"
               : destroy
                 ? "Infraestructura destruida"
                 : "Infraestructura creada"
@@ -64,15 +64,21 @@ function Summary({ run, labels }: { run: DeployRun; labels: ReadonlyMap<string, 
         <span className="dp-muted">en {runElapsed(run, Date.now())}</span>
       </div>
       <div className="dp-tally">
-        <span className={tally.created ? "add" : "zero"}>
-          <strong>{tally.created}</strong> creados
-        </span>
-        <span className={tally.changed ? "change" : "zero"}>
-          <strong>{tally.changed}</strong> cambiados
-        </span>
-        <span className={tally.destroyed ? "destroy" : "zero"}>
-          <strong>{tally.destroyed}</strong> destruidos
-        </span>
+        {tally.created > 0 && (
+          <span className="add">
+            <strong>{tally.created}</strong> creados
+          </span>
+        )}
+        {tally.changed > 0 && (
+          <span className="change">
+            <strong>{tally.changed}</strong> cambiados
+          </span>
+        )}
+        {tally.destroyed > 0 && (
+          <span className="destroy">
+            <strong>{tally.destroyed}</strong> destruidos
+          </span>
+        )}
         {tally.failed > 0 && (
           <span className="destroy">
             <strong>{tally.failed}</strong> fallaron
@@ -153,26 +159,23 @@ interface CloudProps {
   onDestroy: () => void;
 }
 
-function Cloud({ deployment, labels, busy, showOutputs, onDestroy }: CloudProps): ReactElement {
+function Cloud({ deployment, labels, busy, showOutputs, onDestroy }: CloudProps): ReactElement | null {
   const resources = deployment?.resources ?? [];
+  if (!deployment || resources.length === 0) return null;
   return (
     <section className="dp-section" data-testid="deploy-current">
       <div className="dp-section-title">En la nube</div>
-      {!deployment || resources.length === 0 ? (
-        <div className="dp-muted">Nada desplegado todavía.</div>
-      ) : (
-        <div className="dp-box solid">
-          <div className="dp-cloud-head">
-            <span>
-              {resources.length} {resources.length === 1 ? "recurso" : "recursos"} · <code>{maskAccount(deployment.account)}</code> · {deployment.region}
-            </span>
-            <button className="btn danger small" onClick={onDestroy} disabled={busy} data-testid="deploy-destroy">
-              Destruir…
-            </button>
-          </div>
-          {showOutputs && deployment.outputs.length > 0 && <Outputs outputs={deployment.outputs} labels={labels} />}
+      <div className="dp-box solid">
+        <div className="dp-cloud-head">
+          <span>
+            {resources.length} {resources.length === 1 ? "recurso" : "recursos"} · <code>{maskAccount(deployment.account)}</code> · {deployment.region}
+          </span>
+          <button className="btn danger small" onClick={onDestroy} disabled={busy} data-testid="deploy-destroy">
+            Destruir…
+          </button>
         </div>
-      )}
+        {showOutputs && deployment.outputs.length > 0 && <Outputs outputs={deployment.outputs} labels={labels} />}
+      </div>
     </section>
   );
 }
@@ -211,25 +214,15 @@ export function DeployPanel({ store, state, labels, onDeploy, blockedReason, onD
   return (
     <aside className="dp-panel" aria-label="Despliegue" data-testid="deploy-panel">
       <PanelHeader
-        title={
-          <>
-            Ejecuciones
-            {status?.simulated && (
-              <span className="badge mono warn dp-sim" title="El servidor usa una nube simulada: nada llega a AWS" data-testid="deploy-simulated">
-                simulado
-              </span>
-            )}
-          </>
-        }
-        meta={!status ? "conectando…" : `${status.settings.profile} · ${status.settings.region}${status.settings.reviewPlan ? " · con revisión del plan" : ""}`}
+        title="Ejecuciones"
+        meta={!status ? "conectando…" : `${status.settings.profile} · ${status.settings.region}`}
         onClose={onClose}
         closeLabel="Cerrar panel de despliegue"
       />
       <div className="dp-scroll">
         {state.error && (
           <div className="dp-errors" role="alert" data-testid="deploy-request-error">
-            <strong>No se pudo</strong>
-            <div>{state.error}</div>
+            {state.error}
           </div>
         )}
         {past ? (
@@ -247,7 +240,7 @@ export function DeployPanel({ store, state, labels, onDeploy, blockedReason, onD
           <RunCard key={run.id} run={run} lines={lines} labels={labels} store={store} pending={state.pending} past={false} />
         ) : (
           <section className="dp-empty" data-testid="deploy-empty">
-            <p>Todavía no hay ejecuciones. Un clic en Desplegar crea la infraestructura del diagrama en tu cuenta de AWS.</p>
+            <p>Sin ejecuciones</p>
             {blockedReason && (
               <p className="dp-blocked" role="alert" data-testid="deploy-blocked">
                 {blockedReason}

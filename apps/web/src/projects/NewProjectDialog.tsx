@@ -5,13 +5,12 @@ import { Dialog } from "./Dialog";
 import { EMPTY_TEMPLATE, TemplatePicker } from "./TemplatePicker";
 
 interface Props {
-  root: string;
   templates: Promise<TemplateResponse[]>;
   onClose: () => void;
   onCreated: (project: ProjectResponse) => void;
 }
 
-export function NewProjectDialog({ root, templates, onClose, onCreated }: Props): ReactElement {
+export function NewProjectDialog({ templates, onClose, onCreated }: Props): ReactElement {
   const [name, setName] = useState("");
   const [suggested, setSuggested] = useState("");
   const [template, setTemplate] = useState(EMPTY_TEMPLATE);
@@ -41,7 +40,6 @@ export function NewProjectDialog({ root, templates, onClose, onCreated }: Props)
   return (
     <Dialog title="Nuevo proyecto" busy={busy} wide onClose={onClose}>
       <form onSubmit={submit} className="dialog-form">
-        <span className="field-label">Empieza desde</span>
         <Suspense fallback={<p className="dialog-hint">Cargando arquitecturas de ejemplo…</p>}>
           <TemplatePicker templates={templates} selected={template} disabled={busy} onSelect={choose} />
         </Suspense>
@@ -56,10 +54,6 @@ export function NewProjectDialog({ root, templates, onClose, onCreated }: Props)
             data-testid="new-project-name"
           />
         </label>
-        <p className="dialog-hint">
-          Se crea su carpeta en <code>{root}</code>
-          {template ? ", con una copia propia del diagrama de ejemplo." : "."}
-        </p>
         {error && (
           <p className="field-error" role="alert">
             {error}

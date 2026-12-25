@@ -8,7 +8,6 @@ export const eventbridgeSpec: FormSpec = {
         { type: "name", key: "busName", label: "Nombre del bus" },
         { type: "text", key: "eventSource", label: "Source que captura la regla", mono: true },
       ],
-      note: "La regla envía a los destinos conectados los eventos con ese source.",
     },
   ],
 };

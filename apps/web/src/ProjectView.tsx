@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 import type { CloudProvider, DeployKind, ProjectResponse } from "@bifrost/shared";
 import { useEdgesState, useNodesState, useReactFlow } from "@xyflow/react";
-import { BLOCKS, BLOCK_KINDS, deployBlockers, lambdaSettings, maskAccount, projectSlug, uniqueBlockIdentifiers, type BlockProperties, type Diagram } from "@bifrost/shared";
+import { BLOCKS, BLOCK_KINDS, deployBlockers, lambdaSettings, projectSlug, uniqueBlockIdentifiers, type BlockProperties, type Diagram } from "@bifrost/shared";
 import { fromFlow, toFlow } from "./diagram/mapping";
-import { useDiagramSync, type SaveStatus } from "./diagram/useDiagramSync";
+import { useDiagramSync } from "./diagram/useDiagramSync";
 import type { BlockFlowNode, FlowEdge, FlowNode, PaletteItem } from "./diagram/flow-types";
 import { BlockInspector } from "./inspector/BlockInspector";
 import type { BlockContext } from "./inspector/kinds";
@@ -14,8 +14,6 @@ import { nameErrorText, renameProject } from "./projects/api";
 import { homePath, navigate, wantsDeployPanel } from "./router";
 import {
   Blocks,
-  CircleCheck,
-  Cloud,
   Eraser,
   FileArchive,
   FileCode,
@@ -32,11 +30,10 @@ import {
   Bomb,
   ArrowDown,
   ArrowUp,
-  RadioTower,
 } from "lucide-react";
 import { openAgentDialog } from "./agent/store";
 import { GitHubMark } from "./design/brand";
-import { ActivityBar, Crumb, StatusBar, StatusItem, ThemeToggle, TopBar, type ActivityItem } from "./shell/Shell";
+import { ActivityBar, Crumb, StatusBar, StatusItem, TopBar, type ActivityItem } from "./shell/Shell";
 import { CommandPalette, type PaletteCommand } from "./shell/CommandPalette";
 import { MOD_KEY, useHotkeys, usePersisted, useResizer } from "./shell/layout";
 import { BlockIcon } from "./canvas/icons";
@@ -116,13 +113,6 @@ function keepViewState<T extends FlowNode | FlowEdge>(current: readonly T[], nex
     return { ...item, ...(before.selected ? { selected: true } : {}), ...(before.measured ? { measured: before.measured } : {}) };
   });
 }
-
-const STATUS_TEXT: Record<SaveStatus, string> = {
-  idle: "Guardado en el servidor local",
-  saving: "Guardando…",
-  saved: "Guardado",
-  error: "No se pudo guardar, revisa el servidor",
-};
 
 export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: Props): ReactElement {
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -250,8 +240,6 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     [project.id, onProjectChange],
   );
 
-  const blocks = diagram?.nodes.length ?? 0;
-  const wires = diagram?.edges.length ?? 0;
   const ready = load.state === "ready";
   const run = deployStatus?.run ?? null;
   const warnings = terraformResult?.warnings.length ?? 0;
@@ -261,8 +249,6 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     ? `${blockers.length === 1 ? "Hay una conexión que no existe" : `Hay ${blockers.length} conexiones que no existen`} en AWS. Corrige o borra las conexiones en rojo para desplegar.`
     : null;
   const repo = github.state.status?.repo ?? null;
-  const settings = deployStatus?.settings ?? null;
-  const account = deployStatus?.deployment?.account ?? (deploy.state.identity.state === "ready" ? deploy.state.identity.identity.account : null);
   const canInspect = Boolean(inspected || soleSelectedBlock);
   const toggleInspector = (): void => {
     if (inspected) return closeInspector();
@@ -300,16 +286,6 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
   const activity: ActivityItem[] = [
     { id: "blocks", label: "Bloques", icon: <Blocks size={18} />, active: sidebarOpen, shortcut: `${MOD_KEY}B`, testId: "blocks-toggle", onClick: toggleSidebar },
     {
-      id: "inspector",
-      label: "Propiedades",
-      icon: <SlidersHorizontal size={18} />,
-      active: Boolean(inspected),
-      disabled: !canInspect,
-      shortcut: `${MOD_KEY}I`,
-      testId: "inspector-toggle",
-      onClick: toggleInspector,
-    },
-    {
       id: "terraform",
       label: "Terraform",
       icon: <FileCode size={18} />,
@@ -342,11 +318,11 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
   ];
 
   const commands: PaletteCommand[] = [
-    { id: "deploy", group: "Acciones", label: deployBusy ? "Ver la ejecución en curso" : deployBlocked ? "Ver las conexiones que impiden desplegar" : "Desplegar en AWS", icon: <Rocket size={15} />, disabled: !ready || !deployStatus, run: startDeploy },
+    { id: "deploy", group: "Acciones", label: "Desplegar", icon: <Rocket size={15} />, disabled: !ready || !deployStatus, run: startDeploy },
     { id: "destroy", group: "Acciones", label: "Destruir la infraestructura…", icon: <Bomb size={15} />, disabled: !ready || deployBusy || deployedCount === 0, run: () => askToStart("destroy") },
-    { id: "handoff", group: "Acciones", label: "Descargar entrega .zip", icon: <FileArchive size={15} />, hint: "HANDOFF.md + código", run: () => downloadHandoff(project.id) },
+    { id: "handoff", group: "Acciones", label: "Descargar entrega .zip", icon: <FileArchive size={15} />, run: () => downloadHandoff(project.id) },
     { id: "clear", group: "Acciones", label: "Limpiar el diagrama", icon: <Eraser size={15} />, disabled: !ready, run: clear },
-    { id: "mcp", group: "Acciones", label: "Conectar una IA por MCP", hint: "Claude Code, Claude Desktop", keywords: ["mcp", "claude", "ia", "agente"], icon: <Plug size={15} />, run: openAgentDialog },
+    { id: "mcp", group: "Acciones", label: "Conectar Claude", keywords: ["mcp", "claude", "ia", "agente"], icon: <Plug size={15} />, run: openAgentDialog },
     { id: "theme", group: "Acciones", label: theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro", icon: <SunMoon size={15} />, run: onToggleTheme },
     { id: "view-terraform", group: "Vistas", label: "Terraform", icon: <FileCode size={15} />, disabled: !ready, run: () => setDock("terraform") },
     { id: "view-deploy", group: "Vistas", label: "Ejecuciones", icon: <ScrollText size={15} />, disabled: !ready, run: () => setDock("deploy") },
@@ -359,14 +335,13 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         id: `add-${kind}`,
         group: "Agregar bloque",
         label: `${BLOCKS[kind].label}`,
-        hint: BLOCKS[kind].tech,
         icon: <BlockIcon kind={kind} size={16} />,
         keywords: [kind, BLOCKS[kind].tech, "agregar"],
         disabled: !ready,
         run: () => addAtCenter(kind),
       }),
     ),
-    { id: "add-zone", group: "Agregar bloque", label: "Zona", hint: "cuenta, VPC, etapa", icon: <Layers size={15} />, disabled: !ready, run: () => addAtCenter("zone") },
+    { id: "add-zone", group: "Agregar bloque", label: "Zona", icon: <Layers size={15} />, disabled: !ready, run: () => addAtCenter("zone") },
   ];
 
   return (
@@ -388,33 +363,12 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         }
         actions={
           <>
-            <a
-              className="btn ghost"
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                downloadHandoff(project.id);
-              }}
-              title="Descarga los documentos HANDOFF.md y las carpetas de código para entregarlas a un ingeniero"
-              data-testid="handoff-download"
-            >
-              <FileArchive size={14} />
-              Entrega .zip
-            </a>
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            <span className="topbar-divider" aria-hidden="true" />
             <button
               className={`btn accent deploy-start${deployBusy ? " busy" : ""}${deployBlocked && !deployBusy ? " blocked" : ""}`}
               onClick={startDeploy}
               disabled={!ready || !deployStatus}
               aria-disabled={deployBlocked && !deployBusy ? true : undefined}
-              title={
-                deployBusy
-                  ? "Hay una ejecución en curso. Ábrela para ver sus pasos."
-                  : blockedReason
-                    ? `${blockedReason} Haz clic para ver cuáles.`
-                    : "Crea en AWS la infraestructura del diagrama, en un clic"
-              }
+              title={blockedReason ?? undefined}
               data-testid="deploy-start"
             >
               {deployBusy ? <span className="spinner" aria-hidden="true" /> : deployBlocked ? <TriangleExclamationPoint size={14} /> : <Rocket size={14} />}
@@ -434,33 +388,11 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
           {load.state === "loading" && <div className="notice">Cargando diagrama…</div>}
           {load.state === "error" && (
             <div className="notice">
-              No se pudo conectar con el servidor local ({load.message}). Ejecuta <code>bun run dev</code> en la raíz.
+              No se pudo conectar con Bifrost.
             </div>
           )}
           {ready && (
             <>
-              <div className="canvas-toolbar left" role="toolbar" aria-label="Capas">
-                <div className="segmented" role="radiogroup" aria-label="Capa del diagrama">
-                  <button type="button" role="radio" aria-checked={!deployMarks} className={!deployMarks ? "on" : ""} onClick={() => deployOpen && setDock(null)}>
-                    <Layers size={13} />
-                    Diseño
-                  </button>
-                  <button type="button" role="radio" aria-checked={Boolean(deployMarks)} className={deployMarks ? "on" : ""} onClick={() => setDock("deploy")} data-testid="layer-deploy">
-                    <Cloud size={13} />
-                    Despliegue
-                  </button>
-                  <button type="button" role="radio" aria-checked={false} disabled title="Próximamente: métricas de CloudWatch y trazas de X-Ray sobre cada bloque y conexión">
-                    <RadioTower size={13} />
-                    Tráfico
-                    <span className="badge mono">pronto</span>
-                  </button>
-                </div>
-              </div>
-              <div className="canvas-toolbar right" role="toolbar" aria-label="Diagrama">
-                <button type="button" className="icon-btn" onClick={clear} title="Limpiar el diagrama" aria-label="Limpiar el diagrama" data-testid="clear-diagram">
-                  <Eraser size={15} />
-                </button>
-              </div>
               <EdgeWarningsContext.Provider value={edgeWarnings}>
                 <Canvas
                   nodes={flowNodes}
@@ -501,9 +433,9 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
                 onClose={() => setDock(null)}
               />
             )}
-            {dock === "github" && <GitHubPanel store={github.store} state={github.state} projectFolder={project.folder} onClose={() => setDock(null)} />}
+            {dock === "github" && <GitHubPanel store={github.store} state={github.state} onClose={() => setDock(null)} />}
             {dock === "terraform" && (
-              <TerraformPanel state={terraform} selectedIds={selectedIds} projectSlug={slugOf(project.name)} projectFolder={project.folder} onClose={() => setDock(null)} />
+              <TerraformPanel state={terraform} selectedIds={selectedIds} projectSlug={slugOf(project.name)} onClose={() => setDock(null)} />
             )}
           </div>
         )}
@@ -511,62 +443,40 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
       <StatusBar
         left={
           <>
-            <StatusItem tone={deployTone} onClick={() => setDock("deploy")} title="Estado del despliegue" testId="status-deploy">
+            <StatusItem tone={deployTone} onClick={() => setDock("deploy")} testId="status-deploy">
               {deployBusy ? <span className="spinner" aria-hidden="true" /> : <span className={`dot${deployTone ? ` ${deployTone}` : " hollow"}`} aria-hidden="true" />}
               {deployText}
               {runningStep && <span className="mono">{runningStep.id}</span>}
-            </StatusItem>
-            <StatusItem onClick={() => setDock("deploy")} title="Perfil, cuenta y región de AWS" testId="status-aws">
-              <Cloud size={12} />
-              <span className="mono">
-                {settings ? `${settings.profile} · ${account ? `${maskAccount(account)} · ` : ""}${settings.region}` : "aws"}
-              </span>
               {deployStatus?.simulated && <span className="badge mono warn">simulado</span>}
             </StatusItem>
-            <StatusItem onClick={() => setDock("github")} tone={repo && githubPending ? "warn" : ""} title="Repositorio de GitHub" testId="status-git">
-              <GitBranch size={12} />
-              {repo ? (
-                <>
+            {repo && (
+              <StatusItem onClick={() => setDock("github")} tone={githubPending ? "warn" : ""} testId="status-git">
+                <GitBranch size={12} />
+                <span className="mono">
+                  {repo.owner}/{repo.name}:{repo.branch}
+                </span>
+                {githubSync && githubSync.behind > 0 && (
                   <span className="mono">
-                    {repo.owner}/{repo.name}:{repo.branch}
+                    <ArrowDown size={10} />
+                    {githubSync.behind}
                   </span>
-                  {githubSync && githubSync.behind > 0 && (
-                    <span className="mono">
-                      <ArrowDown size={10} />
-                      {githubSync.behind}
-                    </span>
-                  )}
-                  {githubSync && (githubSync.ahead > 0 || githubSync.bifrostChanges.length > 0) && (
-                    <span className="mono">
-                      <ArrowUp size={10} />
-                      {githubSync.bifrostChanges.length || githubSync.ahead}
-                    </span>
-                  )}
-                </>
-              ) : (
-                "Sin repositorio"
-              )}
-            </StatusItem>
-            <StatusItem onClick={() => setDock("terraform")} tone={warnings ? "warn" : ""} title="Validación del diagrama" testId="status-validation">
-              {warnings ? <TriangleExclamationPoint size={12} /> : <CircleCheck size={12} />}
-              {warnings ? `${warnings} ${warnings === 1 ? "aviso" : "avisos"}` : "Diagrama válido"}
-            </StatusItem>
+                )}
+                {githubSync && (githubSync.ahead > 0 || githubSync.bifrostChanges.length > 0) && (
+                  <span className="mono">
+                    <ArrowUp size={10} />
+                    {githubSync.bifrostChanges.length || githubSync.ahead}
+                  </span>
+                )}
+              </StatusItem>
+            )}
           </>
         }
         right={
-          <>
-            <StatusItem title="Bloques y conexiones del diagrama">
-              {blocks} {blocks === 1 ? "bloque" : "bloques"} · {wires} {wires === 1 ? "conexión" : "conexiones"}
+          status === "error" ? (
+            <StatusItem tone="danger" testId="save-status">
+              No se pudo guardar
             </StatusItem>
-            <span className="status-sep" aria-hidden="true" />
-            <StatusItem tone={status === "error" ? "danger" : ""} testId="save-status">
-              {STATUS_TEXT[status]}
-            </StatusItem>
-            <span className="status-sep" aria-hidden="true" />
-            <StatusItem onClick={() => setPaletteOpen(true)} title="Paleta de comandos">
-              <kbd>{MOD_KEY}K</kbd>
-            </StatusItem>
-          </>
+          ) : null
         }
       />
       {paletteOpen && <CommandPalette commands={commands} onClose={() => setPaletteOpen(false)} />}
@@ -576,7 +486,6 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
           store={deploy.store}
           state={deploy.state}
           status={deployStatus}
-          projectName={project.name}
           saving={status === "saving"}
           onStarted={() => {
             setStarting(null);
