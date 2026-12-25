@@ -18,9 +18,11 @@
 
 ## Quick start
 
-Download the latest `.dmg` from [Releases](../../releases/latest). The app is
-not signed by Apple, so the first time you open it, go to Privacy & Security in
-System Settings and click "Open Anyway". It requires Terraform and the AWS CLI.
+1. Install Terraform and the AWS CLI.
+2. Download the latest `.dmg` from [Releases](../../releases/latest) and drag
+   Bifrost to Applications.
+3. The app is not signed by Apple, so the first time you open it, go to Privacy
+   & Security in System Settings and click "Open Anyway".
 
 To run from source with [Bun](https://bun.sh):
 
