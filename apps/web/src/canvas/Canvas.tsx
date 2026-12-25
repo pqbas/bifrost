@@ -6,7 +6,6 @@ import {
   ConnectionMode,
   Controls,
   MarkerType,
-  MiniMap,
   NodeToolbar,
   Position,
   ReactFlow,
@@ -40,7 +39,6 @@ const defaultEdgeOptions: DefaultEdgeOptions = {
   type: "wire",
   markerEnd: { type: MarkerType.ArrowClosed, color: WIRE, width: 14, height: 14 },
 };
-const minimapNodeClass = (node: FlowNode): string => (node.type === "zone" ? "mm-zone" : "mm-block");
 /** Block footprint, used to center a dropped block under the cursor. */
 const BLOCK_W = 44;
 const BLOCK_H = 44;
@@ -133,14 +131,13 @@ export function Canvas({ nodes, edges, setNodes, setEdges, onNodesChange, onEdge
       <ConnectionHint nodes={nodes} edges={edges} />
       <Background variant={BackgroundVariant.Dots} gap={16} size={1.2} color="var(--canvas-dot)" />
       <Controls showInteractive={false} position="bottom-left" orientation="horizontal" />
-      <MiniMap position="bottom-right" style={{ width: 168, height: 108 }} pannable zoomable nodeClassName={minimapNodeClass} nodeBorderRadius={4} maskColor="var(--minimap-mask)" ariaLabel="Minimapa del diagrama" />
       {soleSelectedBlock && soleSelectedBlock.id !== openBlockId && (
         <NodeToolbar nodeId={soleSelectedBlock.id} position={Position.Top} align="end" offset={2}>
           <button
             type="button"
             className="insp-toolbar-btn nodrag"
             aria-label="Propiedades"
-            title="Propiedades (doble clic en el bloque)"
+            title="Propiedades"
             onClick={() => onOpenBlock(soleSelectedBlock.id)}
             data-testid="open-properties"
           >

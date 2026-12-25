@@ -14,7 +14,6 @@ export const stepFunctionsSpec: FormSpec = {
           options: STEP_FUNCTIONS_TYPES.map((value) => ({ value, label: value === "STANDARD" ? "Estándar" : "Exprés" })),
         },
       ],
-      note: "Llama en orden a las Lambdas conectadas. Sin flechas, es un paso de prueba.",
     },
   ],
 };

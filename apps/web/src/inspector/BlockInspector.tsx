@@ -4,7 +4,7 @@ import type { BlockFlowNode } from "../diagram/flow-types";
 import { BlockIcon } from "../canvas/icons";
 import { TextField } from "./fields";
 import { BLOCK_FORMS, type BlockContext } from "./kinds";
-import { X } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
 import "./inspector.css";
 
 interface Props {
@@ -59,12 +59,14 @@ export function BlockInspector({ node, context, onRename, onPropertiesChange, on
         <BlockIcon kind={node.data.kind} size={30} />
         <div className="insp-head-text">
           <div className="insp-title">{node.data.name?.trim() || spec.label}</div>
-          <div className="insp-sub">
-            {spec.label} · {spec.tech}
-            {context.identifier && <code className="insp-id">{context.identifier}</code>}
-          </div>
+          {node.data.name?.trim() && <div className="insp-sub">{spec.label}</div>}
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Cerrar propiedades" title="Cerrar (Esc)" data-testid="inspector-close">
+        {customized && (
+          <button className="icon-btn" onClick={reset} aria-label="Restablecer valores por defecto" title="Restablecer" data-testid="inspector-reset">
+            <RotateCcw size={14} />
+          </button>
+        )}
+        <button className="icon-btn" onClick={onClose} aria-label="Cerrar propiedades" title="Cerrar" data-testid="inspector-close">
           <X size={14} />
         </button>
       </header>
@@ -85,11 +87,6 @@ export function BlockInspector({ node, context, onRename, onPropertiesChange, on
         <KindForm key={`${node.id}:${formVersion}`} node={node} context={context} onPropertiesChange={onPropertiesChange} />
         {extra}
       </div>
-      <footer className="insp-foot">
-        <button type="button" className="link-btn" onClick={reset} disabled={!customized} data-testid="inspector-reset">
-          Restablecer valores por defecto
-        </button>
-      </footer>
     </aside>
   );
 }

@@ -62,27 +62,16 @@ export interface AgentView {
   connected: boolean;
   client: string | null;
   lastSeenAgoMs: number | null;
-  lastAction: (NonNullable<AgentStatusResponse["lastAction"]> & { agoMs: number }) | null;
 }
 
 export function agentView({ status, clockSkewMs }: AgentState, now: number): AgentView {
   const serverNow = now - clockSkewMs;
   const latest = status?.sessions[0] ?? null;
   const lastSeenAgoMs = latest ? Math.max(0, serverNow - Date.parse(latest.lastSeenAt)) : null;
-  const action = status?.lastAction ?? null;
   return {
     connected: lastSeenAgoMs !== null && status !== null && lastSeenAgoMs <= status.activeWindowMs,
     client: latest?.client ?? null,
     lastSeenAgoMs,
-    lastAction: action && { ...action, agoMs: Math.max(0, serverNow - Date.parse(action.at)) },
   };
 }
 
-export function agoText(ms: number): string {
-  const s = Math.round(ms / 1000);
-  if (s < 5) return "hace un momento";
-  if (s < 60) return `hace ${s} s`;
-  const m = Math.round(s / 60);
-  if (m < 60) return `hace ${m} min`;
-  return `hace ${Math.round(m / 60)} h`;
-}

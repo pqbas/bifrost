@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { DEFAULTS, FIFO_SUFFIX, SQS_FIFO_MAX_BATCH, SQS_LIMITS, defaultVisibilityTimeout, type PropertyErrors, type SqsProperties } from "@bifrost/shared";
+import { DEFAULTS, FIFO_SUFFIX, defaultVisibilityTimeout, type PropertyErrors, type SqsProperties } from "@bifrost/shared";
 import { Row, Section, SwitchField, TextField, intText, optionalInt, optionalText, useBlockForm, type Built } from "../fields";
 import { derivedName, humanDuration, type FormProps } from "./context";
 
@@ -83,7 +83,6 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
           placeholder={String(visibilityDefault)}
           suffix="s"
           numeric
-          hint={context.consumerTimeouts.length ? "6 × timeout del consumidor" : `${SQS_LIMITS.visibilityTimeoutSeconds[0]} a ${SQS_LIMITS.visibilityTimeoutSeconds[1]}`}
           error={errors.visibilityTimeoutSeconds}
           testId="prop-visibilityTimeoutSeconds"
           onChange={(visibilityTimeoutSeconds) => update({ visibilityTimeoutSeconds })}
@@ -112,7 +111,6 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
           value={draft.maxReceiveCount}
           placeholder={String(DEFAULTS.sqs.maxReceiveCount)}
           numeric
-          hint={`${SQS_LIMITS.maxReceiveCount[0]} a ${SQS_LIMITS.maxReceiveCount[1]}`}
           error={errors.maxReceiveCount}
           testId="prop-maxReceiveCount"
           onChange={(maxReceiveCount) => update({ maxReceiveCount })}
@@ -124,7 +122,6 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
           value={draft.batchSize}
           placeholder={String(DEFAULTS.sqs.batchSize)}
           numeric
-          hint={draft.fifo ? `FIFO, hasta ${SQS_FIFO_MAX_BATCH}` : "Para la Lambda que consume"}
           error={errors.batchSize}
           testId="prop-batchSize"
           onChange={(batchSize) => update({ batchSize })}
@@ -135,7 +132,6 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
           placeholder={String(DEFAULTS.sqs.batchWindowSeconds)}
           suffix="s"
           numeric
-          hint={`${SQS_LIMITS.batchWindowSeconds[0]} a ${SQS_LIMITS.batchWindowSeconds[1]}`}
           error={errors.batchWindowSeconds}
           testId="prop-batchWindowSeconds"
           onChange={(batchWindowSeconds) => update({ batchWindowSeconds })}

@@ -1,25 +1,18 @@
 import { useState, type KeyboardEvent, type ReactElement } from "react";
-import { Boxes, Check, ExternalLink, Pencil, Trash, Waypoints, X } from "lucide-react";
+import { Check, Pencil, Trash, X } from "lucide-react";
 import { PROJECT_NAME_MAX, type ProjectSummaryResponse } from "@bifrost/shared";
 import { ago } from "../github/format";
 import { followLink, navigate, projectPath } from "../router";
-import { GitHubMark } from "../design/brand";
 import { nameErrorText, renameProject } from "./api";
 import { cloudTitle, isDeployed } from "./cloud";
 
 interface Props {
   project: ProjectSummaryResponse;
-  root: string;
   onRenamed: () => void;
   onDelete: (project: ProjectSummaryResponse) => void;
 }
 
-const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
-
 type Tone = "ok" | "run" | "danger" | "warn" | "idle";
-
-const RUN_TONE: Record<string, Tone> = { running: "run", review: "warn", succeeded: "ok", failed: "danger", cancelled: "idle", discarded: "idle" };
-const RUN_TEXT: Record<string, string> = { running: "en curso", review: "esperando revisión", succeeded: "exitosa", failed: "falló", cancelled: "cancelada", discarded: "descartada" };
 
 export function stackState(project: ProjectSummaryResponse): { tone: Tone; text: string } {
   if (project.cloud.busy) return { tone: "run", text: "Desplegando" };
@@ -28,13 +21,12 @@ export function stackState(project: ProjectSummaryResponse): { tone: Tone; text:
   return { tone: "idle", text: "Borrador" };
 }
 
-export function ProjectRow({ project, root, onRenamed, onDelete }: Props): ReactElement {
+export function ProjectRow({ project, onRenamed, onDelete }: Props): ReactElement {
   const [draft, setDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const href = projectPath(project.id);
   const state = stackState(project);
-  const run = project.lastRun;
 
   const stopEditing = (): void => {
     setDraft(null);
@@ -97,52 +89,11 @@ export function ProjectRow({ project, root, onRenamed, onDelete }: Props): React
             )}
           </div>
         )}
-        <span className="project-folder" title={project.folder}>
-          {project.folder.startsWith(`${root}/`) ? `./${project.folder.slice(root.length + 1)}` : project.folder}
-        </span>
       </div>
       <div className="stack-cell">
         <span className={`badge ${state.tone}`} title={cloudTitle(project.cloud)} data-testid={project.cloud.busy || isDeployed(project.cloud) ? "project-deployed" : undefined}>
           {state.tone === "run" ? <span className="spinner" aria-hidden="true" /> : <span className={`dot ${state.tone === "idle" ? "hollow" : state.tone}`} aria-hidden="true" />}
           {state.text}
-        </span>
-      </div>
-      <div className="stack-cell num">{project.cloud.resources > 0 ? project.cloud.resources : <span className="faint">—</span>}</div>
-      <div className="stack-cell mono">{project.cloud.region ?? <span className="faint">—</span>}</div>
-      <div className="stack-cell">
-        {run ? (
-          <span className="stack-run" title={new Date(run.at).toLocaleString("es")}>
-            <span className={`dot ${RUN_TONE[run.status] ?? "idle"}`} aria-hidden="true" />
-            <span>
-              {run.kind === "destroy" ? "Destrucción" : "Despliegue"} {RUN_TEXT[run.status] ?? run.status}
-              <small>{ago(run.at)}</small>
-            </span>
-          </span>
-        ) : (
-          <span className="faint">Sin ejecuciones</span>
-        )}
-      </div>
-      <div className="stack-cell">
-        {project.repo ? (
-          <a className="stack-repo" href={project.repo.url} target="_blank" rel="noreferrer" title={project.repo.url}>
-            <GitHubMark size={12} />
-            <span>
-              {project.repo.owner}/{project.repo.name}
-            </span>
-            <ExternalLink size={11} />
-          </a>
-        ) : (
-          <span className="faint">—</span>
-        )}
-      </div>
-      <div className="stack-cell stack-shape" title={`${plural(project.blocks, "bloque", "bloques")} · ${plural(project.connections, "conexión", "conexiones")}`}>
-        <span>
-          <Boxes size={12} />
-          {project.blocks}
-        </span>
-        <span>
-          <Waypoints size={12} />
-          {project.connections}
         </span>
       </div>
       <div className="stack-cell muted">{ago(project.editedAt)}</div>

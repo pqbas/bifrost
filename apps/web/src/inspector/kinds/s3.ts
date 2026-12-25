@@ -5,10 +5,9 @@ export const s3Spec: FormSpec = {
     {
       title: "Bucket",
       fields: [
-        { type: "name", key: "bucketName", label: "Nombre del bucket", hint: "Vacío: Terraform agrega un sufijo único a este prefijo." },
+        { type: "name", key: "bucketName", label: "Nombre del bucket" },
         { type: "switch", key: "versioning", label: "Versionado" },
       ],
-      note: "Se vacía al destruir el stack (force_destroy).",
     },
   ],
 };

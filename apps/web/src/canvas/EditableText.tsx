@@ -9,7 +9,6 @@ interface Props {
   onEditingChange?: (editing: boolean) => void;
   revertOnEmpty?: boolean;
   startOnDoubleClick?: boolean;
-  title?: string;
   validate?: (value: string) => string | null;
   maxLength?: number;
 }
@@ -24,7 +23,6 @@ export function EditableText({
   onEditingChange,
   revertOnEmpty = false,
   startOnDoubleClick = true,
-  title = "Doble clic para editar",
   validate,
   maxLength,
 }: Props): ReactElement {
@@ -48,7 +46,6 @@ export function EditableText({
     return (
       <span
         className={`${className} editable${value ? "" : " empty"}`}
-        title={title}
         {...(startOnDoubleClick
           ? {
               onDoubleClick: (e: MouseEvent) => {

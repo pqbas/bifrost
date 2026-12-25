@@ -43,13 +43,15 @@ Dots (`.dot.ok`, `.dot.run`, …) and badges (`.badge.ok`, …) carry these stat
 
 ## Layout
 
-- **Top bar:** brand and breadcrumb (Proyectos / project name, renamed inline), command palette trigger, Entrega .zip, theme and the Desplegar button.
-- **Activity bar:** Bloques (left sidebar), Propiedades, Terraform, Ejecuciones and GitHub, with status badges.
+- **Less is more:** no usage hints or explanatory paragraphs in panels and dialogs, only cost or data-loss warnings. Secondary actions (theme, .zip handoff, clear) live in the `⌘K` palette.
+
+- **Top bar:** brand and breadcrumb (Proyectos / project name, renamed inline), a search icon for the command palette, MCP and the Desplegar button.
+- **Activity bar:** Bloques (left sidebar), Terraform, Ejecuciones and GitHub, with status badges.
 - **Left sidebar:** the block palette with a filter.
-- **Canvas:** floating layer switch (Diseño, Despliegue, Tráfico reserved for the live CloudWatch and X-Ray layer), clear, zoom controls and minimap.
+- **Canvas:** only zoom controls. Deploy marks show while Ejecuciones is open or a run is live.
 - **Inspector:** a fixed column next to the canvas for the selected block.
 - **Dock:** one resizable right panel for Terraform, Ejecuciones or GitHub, so selection-driven Terraform highlighting works next to the inspector.
-- **Status bar:** deploy state, AWS profile, account and region, git repo and sync, validation, counts, save state.
+- **Status bar:** deploy state with the `simulado` badge, and the git repo and sync when there is one. Save state shows only when saving fails.
 - **Shortcuts:** `⌘K` command palette, `⌘B` blocks, `⌘J` dock, `⌘I` properties.
 
 ## Canvas

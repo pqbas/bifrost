@@ -5,10 +5,9 @@ export const albSpec: FormSpec = {
     {
       title: "Load Balancer",
       fields: [
-        { type: "name", key: "loadBalancerName", label: "Nombre", hint: "Hasta 32 caracteres." },
+        { type: "name", key: "loadBalancerName", label: "Nombre" },
         [portField("listenerPort", "Puerto HTTP"), { type: "text", key: "healthCheckPath", label: "Health check", mono: true }],
       ],
-      note: "Público, en la VPC por defecto. El primer destino recibe todo el tráfico y los demás una ruta /nombre.",
     },
   ],
 };

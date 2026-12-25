@@ -8,7 +8,7 @@ import {
   type GitHubRepoLink,
   type GitHubSync,
 } from "@bifrost/shared";
-import { ago, count, PERMISSION_LABEL } from "./format";
+import { count, PERMISSION_LABEL } from "./format";
 import { PublishDialog } from "./PublishDialog";
 import type { GitHubSnapshot, GitHubStore } from "./store";
 import "./github.css";
@@ -18,7 +18,6 @@ import { GitHubMark } from "../design/brand";
 interface Props {
   store: GitHubStore;
   state: GitHubSnapshot;
-  projectFolder: string;
   onClose: () => void;
 }
 
@@ -27,30 +26,8 @@ function AccountHelp({ account, onRetry, busy }: { account: GitHubAccount; onRet
   return (
     <section className="gh-box warn" data-testid="github-account-help">
       <strong>{missing ? "Falta la CLI de GitHub" : account.state === "logged-out" ? "Inicia sesión en GitHub" : "GitHub no responde"}</strong>
-      <p>
-        {missing
-          ? "Bifrost usa tu sesión de la CLI de GitHub (gh) para crear el repositorio e invitar al equipo. Nunca guarda tokens."
-          : account.state === "logged-out"
-            ? "gh está instalado, pero no tiene una sesión activa en github.com."
-            : account.detail ?? "gh no pudo leer tu usuario."}
-      </p>
-      <ol className="gh-steps">
-        {missing && (
-          <li>
-            Instálala con <code>brew install gh</code> (o desde cli.github.com).
-          </li>
-        )}
-        {account.state === "error" ? (
-          <li>
-            Revisa tu sesión con <code>gh auth status</code> en una terminal.
-          </li>
-        ) : (
-          <li>
-            Ejecuta <code>gh auth login</code> en una terminal, elige GitHub.com y HTTPS.
-          </li>
-        )}
-        <li>Vuelve aquí y revisa otra vez.</li>
-      </ol>
+      {account.state === "error" && account.detail && <p>{account.detail}</p>}
+      <code>{missing ? "brew install gh" : account.state === "error" ? "gh auth status" : "gh auth login"}</code>
       <button className="btn small" onClick={onRetry} disabled={busy} data-testid="github-recheck">
         {busy ? "Revisando…" : "Volver a revisar"}
       </button>
@@ -66,7 +43,7 @@ function syncLines(sync: GitHubSync): string[] {
   return lines.length ? lines : ["Al día con GitHub"];
 }
 
-function SyncSection({ repo, sync, state, store, projectFolder }: { repo: GitHubRepoLink; sync: GitHubSync; state: GitHubSnapshot; store: GitHubStore; projectFolder: string }): ReactElement {
+function SyncSection({ repo, sync, state, store }: { repo: GitHubRepoLink; sync: GitHubSync; state: GitHubSnapshot; store: GitHubStore }): ReactElement {
   const lines = syncLines(sync);
   const tone = sync.behind > 0 || sync.ahead > 0 || sync.bifrostChanges.length > 0 ? "wait" : "ok";
   const busy = state.action !== null;
@@ -91,18 +68,12 @@ function SyncSection({ repo, sync, state, store, projectFolder }: { repo: GitHub
           ))}
         </div>
         {sync.fetchError && <div className="dp-err-text">No se pudo revisar GitHub: {sync.fetchError}</div>}
-        <div className="gh-meta dp-muted">
-          Último pull {ago(sync.lastPull)} · último push {ago(sync.lastPush)} · revisado {ago(sync.fetchedAt)}
-        </div>
         <div className="gh-actions">
           <button className={`btn small${sync.behind > 0 ? " primary" : ""}`} onClick={() => void store.pull()} disabled={busy} data-testid="github-pull">
             {state.action === "pull" ? "Trayendo…" : "Traer cambios"}
           </button>
-          <button className={`btn small${canPush ? " primary" : ""}`} onClick={() => void store.push()} disabled={busy || sync.behind > 0} title={sync.behind > 0 ? "Primero trae los cambios del equipo" : "Sube los documentos, el Terraform y el código inicial que generó Bifrost"} data-testid="github-push">
+          <button className={`btn small${canPush ? " primary" : ""}`} onClick={() => void store.push()} disabled={busy || sync.behind > 0} title={sync.behind > 0 ? "Primero trae los cambios del equipo" : undefined} data-testid="github-push">
             {state.action === "push" ? "Subiendo…" : "Subir cambios"}
-          </button>
-          <button className="btn small" onClick={store.refresh} disabled={busy || state.refreshing} data-testid="github-refresh">
-            {state.refreshing ? "Revisando…" : "Revisar"}
           </button>
         </div>
         {sync.bifrostChanges.length > 0 && (
@@ -119,20 +90,10 @@ function SyncSection({ repo, sync, state, store, projectFolder }: { repo: GitHub
         )}
         {sync.otherChanges.length > 0 && (
           <div className="gh-note" data-testid="github-other-changes">
-            {count(sync.otherChanges.length, "archivo de código cambió", "archivos de código cambiaron")} en esta carpeta y no se suben con Subir cambios:{" "}
-            {sync.otherChanges.slice(0, 4).map((f, i) => (
-              <span key={f}>
-                {i > 0 && ", "}
-                <code>{f}</code>
-              </span>
-            ))}
-            {sync.otherChanges.length > 4 && "…"}. El código se edita en el repositorio.
+            {count(sync.otherChanges.length, "archivo de código no se sube", "archivos de código no se suben")} desde aquí.
           </div>
         )}
       </div>
-      <p className="gh-hint">
-        Desplegar usa el código de <code>code/</code> en {projectFolder}. {sync.behind > 0 ? "Trae los cambios del equipo antes de desplegar." : "Trae los cambios del equipo antes de cada despliegue."}
-      </p>
     </section>
   );
 }
@@ -196,12 +157,11 @@ function Collaborators({ state, store, self }: { state: GitHubSnapshot; store: G
           ))}
         </ul>
       )}
-      <p className="gh-hint">Cada persona recibe un correo de GitHub y entra al repositorio cuando acepta la invitación.</p>
     </section>
   );
 }
 
-export function GitHubPanel({ store, state, projectFolder, onClose }: Props): ReactElement {
+export function GitHubPanel({ store, state, onClose }: Props): ReactElement {
   const [publishing, setPublishing] = useState(false);
   const status = state.status;
   const account = status?.account ?? null;
@@ -219,11 +179,6 @@ export function GitHubPanel({ store, state, projectFolder, onClose }: Props): Re
           <>
             <GitHubMark size={14} />
             GitHub
-            {status?.simulated && (
-              <span className="badge mono warn dp-sim" title="El servidor usa un GitHub simulado: nada llega a github.com" data-testid="github-simulated">
-                simulado
-              </span>
-            )}
           </>
         }
         meta={!status ? "conectando…" : ready ? `@${account?.login}` : "sin sesión de GitHub"}
@@ -246,15 +201,12 @@ export function GitHubPanel({ store, state, projectFolder, onClose }: Props): Re
         {account && !ready && !status?.repo && <AccountHelp account={account} onRetry={store.refresh} busy={state.refreshing} />}
         {status && !status.repo && (
           <section className="gh-empty" data-testid="github-unpublished">
-            <p>
-              Crea un repositorio en GitHub con el código de cada bloque, los <code>HANDOFF.md</code> y el Terraform generado, y compártelo con el equipo que va a construir el proyecto.
-            </p>
             <button className="btn primary" onClick={openPublish} disabled={!ready || state.action !== null} data-testid="github-publish">
               Publicar en GitHub
             </button>
           </section>
         )}
-        {status?.repo && status.sync && <SyncSection repo={status.repo} sync={status.sync} state={state} store={store} projectFolder={projectFolder} />}
+        {status?.repo && status.sync && <SyncSection repo={status.repo} sync={status.sync} state={state} store={store} />}
         {status?.repo && account && !ready && <AccountHelp account={account} onRetry={store.refresh} busy={state.refreshing} />}
         {status?.repo && ready && <Collaborators state={state} store={store} self={account?.login ?? null} />}
       </div>

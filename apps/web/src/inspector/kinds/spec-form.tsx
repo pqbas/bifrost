@@ -1,27 +1,27 @@
 import { useCallback, type ReactElement } from "react";
-import { DEFAULTS, PORT_LIMITS, derivedPhysicalName, type BlockKind, type BlockProperties, type PropertyErrors } from "@bifrost/shared";
+import { DEFAULTS, derivedPhysicalName, type BlockKind, type BlockProperties, type PropertyErrors } from "@bifrost/shared";
 import { Row, Section, SegmentedField, SelectField, SwitchField, TextField, intText, optionalInt, optionalText, useBlockForm, type Built } from "../fields";
 import type { BlockContext, KindFormProps } from "./context";
 
 type Option = { value: string; label: string };
 
 export type FieldSpec =
-  | { type: "name"; key: string; label: string; hint?: string }
-  | { type: "text"; key: string; label: string; mono?: boolean; hint?: string }
-  | { type: "int"; key: string; label: string; suffix?: string; limits?: readonly [number, number] }
+  | { type: "name"; key: string; label: string }
+  | { type: "text"; key: string; label: string; mono?: boolean }
+  | { type: "int"; key: string; label: string; suffix?: string }
   | { type: "select"; key: string; label: string; options: readonly Option[] }
   | { type: "segmented"; key: string; label: string; options: readonly Option[] }
-  | { type: "switch"; key: string; label: string; hint?: string };
+  | { type: "switch"; key: string; label: string };
 
 type Layout = FieldSpec | FieldSpec[];
 
 export interface FormSpec {
-  sections: Array<{ title: string; fields: Layout[]; note?: string }>;
+  sections: Array<{ title: string; fields: Layout[] }>;
 }
 
 export const plain = (values: readonly string[]): Option[] => values.map((value) => ({ value, label: value }));
 
-export const portField = (key: string, label: string): FieldSpec => ({ type: "int", key, label, limits: PORT_LIMITS });
+export const portField = (key: string, label: string): FieldSpec => ({ type: "int", key, label });
 
 type Draft = Record<string, string | boolean>;
 
@@ -79,7 +79,7 @@ function SpecField({ field: f, kind, draft, errors, context, update }: FieldProp
   const defaults = defaultsOf(kind);
   switch (f.type) {
     case "switch":
-      return <SwitchField label={f.label} checked={draft[f.key] === true} hint={f.hint} testId={testId} onChange={(v) => update({ [f.key]: v })} />;
+      return <SwitchField label={f.label} checked={draft[f.key] === true} testId={testId} onChange={(v) => update({ [f.key]: v })} />;
     case "select":
       return <SelectField label={f.label} value={String(draft[f.key])} options={f.options} testId={testId} onChange={(v) => update({ [f.key]: v })} />;
     case "segmented":
@@ -92,7 +92,6 @@ function SpecField({ field: f, kind, draft, errors, context, update }: FieldProp
           placeholder={String(defaults[f.key] ?? "")}
           {...(f.suffix ? { suffix: f.suffix } : {})}
           numeric
-          hint={f.limits ? `${f.limits[0]} a ${f.limits[1]}` : undefined}
           error={errors[f.key]}
           testId={testId}
           onChange={(v) => update({ [f.key]: v })}
@@ -106,7 +105,6 @@ function SpecField({ field: f, kind, draft, errors, context, update }: FieldProp
           value={String(draft[f.key])}
           placeholder={f.type === "name" ? derivedPhysicalName({ kind } as BlockProperties, context.identifier, context.projectSlug) : String(defaults[f.key] ?? "")}
           mono={f.type === "name" || f.mono === true}
-          hint={f.hint}
           error={errors[f.key]}
           testId={testId}
           onChange={(v) => update({ [f.key]: v })}
@@ -133,7 +131,6 @@ export function SpecForm({ kind, spec, properties, context, onCommit }: Props): 
       {spec.sections.map((section) => (
         <Section key={section.title} title={section.title}>
           {section.fields.map((layout, i) => (Array.isArray(layout) ? <Row key={i}>{layout.map(render)}</Row> : render(layout)))}
-          {section.note && <p className="insp-note">{section.note}</p>}
         </Section>
       ))}
     </>

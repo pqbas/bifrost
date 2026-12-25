@@ -1,23 +1,5 @@
 .canvas { flex: 1; position: relative; min-width: 0; background: var(--canvas-bg); }
 
-.canvas-toolbar {
-  position: absolute; top: 10px; z-index: var(--z-canvas-overlay); display: flex; align-items: center; gap: 2px; padding: 3px;
-  background: color-mix(in srgb, var(--bg-panel) 92%, transparent); border-radius: var(--radius-lg); box-shadow: var(--shadow-2);
-  backdrop-filter: blur(6px);
-}
-.canvas-toolbar.left { left: 10px; }
-.canvas-toolbar.right { right: 10px; }
-
-.segmented { display: flex; gap: 2px; }
-.segmented button {
-  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border: 0; border-radius: var(--radius);
-  font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--fg-subtle); background: transparent; cursor: pointer;
-}
-.segmented button:hover:not(:disabled) { color: var(--fg); background: var(--bg-hover); }
-.segmented button.on { color: var(--fg); background: var(--bg-active); }
-.segmented button:disabled { cursor: default; opacity: 0.6; }
-.segmented .badge { height: 16px; padding: 0 5px; }
-
 .react-flow {
   --xy-background-color: var(--canvas-bg);
   --xy-edge-label-background-color: var(--wire-label-bg);
@@ -121,11 +103,6 @@
 .react-flow__controls-button:hover { background: var(--bg-hover); color: var(--fg); fill: var(--fg); }
 .react-flow__controls-button svg { fill: currentColor; max-width: 11px; max-height: 11px; }
 
-.react-flow__minimap { background: var(--bg-panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); overflow: hidden; }
-.react-flow__minimap svg { display: block; }
-.react-flow__minimap .mm-block { fill: var(--minimap-node); }
-.react-flow__minimap .mm-zone { fill: transparent; stroke: var(--zone-line); stroke-width: 6; stroke-dasharray: 18 12; }
-.react-flow__minimap-mask { fill: var(--minimap-mask); }
 
 .react-flow__node.dp-mark .block { box-shadow: 0 0 0 2px var(--canvas-bg), 0 0 0 3.5px var(--dp-c), 0 0 0 8px color-mix(in srgb, var(--dp-c) 16%, transparent); }
 .react-flow__node.dp-mark.dp-pending .block { box-shadow: 0 0 0 2px var(--canvas-bg), 0 0 0 3.5px var(--dp-c); }
@@ -165,8 +142,7 @@
 .react-flow__connection.invalid .react-flow__connection-path { stroke: var(--danger) !important; }
 .conn-hint {
   position: absolute; left: 0; top: 0; z-index: 10; pointer-events: none;
-  display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: 300px; padding: 8px 10px;
+  width: max-content; max-width: 300px; padding: 8px 10px;
   border-radius: var(--radius-lg); background: var(--bg-overlay); color: var(--fg); font-size: var(--text-sm); line-height: var(--leading);
   box-shadow: var(--shadow-2); border-left: 2px solid var(--danger);
 }
-.conn-hint strong { color: var(--danger); font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: var(--tracking-caps); }

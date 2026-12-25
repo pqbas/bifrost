@@ -53,7 +53,6 @@ function BlockNodeView({ id, data, selected }: NodeProps<BlockFlowNode>): ReactE
           startOnDoubleClick={false}
           validate={blockNameError}
           maxLength={BLOCK_NAME_MAX}
-          title={selected ? "Clic, Enter o F2 para renombrar" : "Selecciona el bloque y haz clic en el nombre para renombrar"}
           onCommit={(v) => updateNodeData(id, { name: v === spec.label ? undefined : v })}
         />
       </span>
