@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "name": "Documentos con IA",
+  "description": "Una API invoca una Lambda que guarda documentos en S3, extrae su texto con Textract y lo resume con Bedrock.",
+  "nodes": [
+    {
+      "id": "api",
+      "kind": "apiGateway",
+      "position": {
+        "x": 80,
+        "y": 220
+      },
+      "name": "Docs API"
+    },
+    {
+      "id": "fn",
+      "kind": "lambda",
+      "position": {
+        "x": 340,
+        "y": 220
+      },
+      "name": "Analyze document",
+      "properties": {
+        "kind": "lambda",
+        "timeoutSeconds": 29
+      }
+    },
+    {
+      "id": "bucket",
+      "kind": "s3",
+      "position": {
+        "x": 620,
+        "y": 60
+      },
+      "name": "Documents"
+    },
+    {
+      "id": "ocr",
+      "kind": "textract",
+      "position": {
+        "x": 620,
+        "y": 220
+      },
+      "name": "Textract"
+    },
+    {
+      "id": "llm",
+      "kind": "bedrock",
+      "position": {
+        "x": 620,
+        "y": 380
+      },
+      "name": "Bedrock"
+    }
+  ],
+  "edges": [
+    {
+      "id": "api-fn",
+      "source": "api",
+      "target": "fn",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "invoca"
+    },
+    {
+      "id": "fn-bucket",
+      "source": "fn",
+      "target": "bucket",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "guarda"
+    },
+    {
+      "id": "fn-ocr",
+      "source": "fn",
+      "target": "ocr",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "extrae"
+    },
+    {
+      "id": "fn-llm",
+      "source": "fn",
+      "target": "llm",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "resume"
+    }
+  ],
+  "zones": []
+}

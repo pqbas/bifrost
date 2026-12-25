@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bifrost</title>
+    <style>
+      :root { color-scheme: dark; }
+      html, body { height: 100%; margin: 0; background: #0a0b0d; color: #e6e7ea; font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+      main { height: 100%; display: grid; place-items: center; text-align: center; }
+      .box { max-width: 520px; padding: 24px; }
+      img { width: 72px; height: 72px; }
+      h1 { font-size: 15px; font-weight: 600; margin: 16px 0 4px; }
+      p { color: #9a9ca5; margin: 0; }
+      pre { display: none; text-align: left; white-space: pre-wrap; background: #15161a; border: 1px solid #34373f; border-radius: 8px; padding: 12px; margin-top: 16px; color: #ff8a8a; font: 12px/1.5 ui-monospace, monospace; }
+      .failed pre { display: block; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="box" id="box">
+        <img src="logo.svg" alt="" />
+        <h1 id="title">Iniciando Bifrost…</h1>
+        <p id="hint">Preparando el servidor local.</p>
+        <pre id="error"></pre>
+      </div>
+    </main>
+    <script>
+      window.bifrostError = (message) => {
+        document.getElementById("box").classList.add("failed");
+        document.getElementById("title").textContent = "Bifrost no pudo iniciar";
+        document.getElementById("hint").textContent = "Cierra y vuelve a abrir la aplicación. Si sigue fallando, revisa el registro en ~/Library/Application Support/com.bifrost.desktop/logs/server.log.";
+        document.getElementById("error").textContent = message;
+      };
+    </script>
+  </body>
+</html>

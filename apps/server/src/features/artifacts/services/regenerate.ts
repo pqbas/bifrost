@@ -1,0 +1,23 @@
+import type { Diagram } from "../../../shared/diagram.js";
+import type { Repositories } from "../../../shared/uow.js";
+import { planHandoff } from "../../handoff/domain/sync.js";
+import { syncHandoff, type SyncedHandoff } from "../../handoff/services/sync-handoff.js";
+import { generateTerraform } from "../../terraform/domain/generate.js";
+import type { TerraformProject } from "../../terraform/domain/model.js";
+
+export interface Artifacts {
+  terraform: TerraformProject;
+  handoff: SyncedHandoff;
+}
+
+export async function regenerateArtifacts(tx: Repositories, projectId: string, projectName: string, diagram: Diagram): Promise<Artifacts> {
+  const handoff = await syncHandoff(tx, projectId, projectName, diagram);
+  const terraform = generateTerraform(diagram, { projectName, code: handoff.plan.layout });
+  await tx.terraformFiles.write(projectId, terraform.files);
+  return { terraform, handoff };
+}
+
+export async function previewTerraform(tx: Repositories, projectId: string, projectName: string, diagram: Diagram): Promise<TerraformProject> {
+  const { layout } = planHandoff({ diagram, projectName, snapshot: await tx.handoff.snapshot(projectId) });
+  return generateTerraform(diagram, { projectName, code: layout });
+}

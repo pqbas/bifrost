@@ -1,0 +1,23 @@
+{
+  "name": "bifrost",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --filter '@bifrost/server' --filter '@bifrost/web' dev",
+    "build": "bun run --filter '*' build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun test",
+    "test:terraform": "BIFROST_TF_VALIDATE=1 bun test apps/server/tests/integration/terraform",
+    "app:build": "bun run --cwd apps/desktop app:build",
+    "app:install": "bun run --cwd apps/desktop app:install"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "trustedDependencies": [
+    "esbuild"
+  ]
+}

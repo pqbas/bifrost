@@ -1,0 +1,14 @@
+import type { Hono } from "hono";
+import { API } from "@bifrost/shared";
+import { idParam, readJsonBody } from "../../../http-input.js";
+import type { UnitOfWork } from "../../../shared/uow.js";
+import { terraformForDiagram, terraformForSavedDiagram } from "../services/terraform-preview.js";
+import { parseDiagramBody, toOut } from "./schemas.js";
+
+export function terraformRoutes(app: Hono, uow: UnitOfWork): void {
+  app.get(API.terraform(":id"), async (c) => c.json(toOut(await terraformForSavedDiagram(uow, idParam(c)))));
+  app.post(API.terraform(":id"), async (c) => {
+    const diagram = parseDiagramBody(await readJsonBody(c));
+    return c.json(toOut(await terraformForDiagram(uow, idParam(c), diagram)));
+  });
+}

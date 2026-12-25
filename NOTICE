@@ -1,0 +1,13 @@
+Bifrost
+Copyright 2026 the Bifrost authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Block icons in apps/web/src/canvas/aws-icons/ are the official AWS
+Architecture Icons, used unmodified under the terms set by Amazon Web
+Services, Inc. (https://aws.amazon.com/architecture/icons/). AWS and the
+AWS service names are trademarks of Amazon.com, Inc. or its affiliates.
+They are not covered by the Apache License.
+
+Bifrost runs the user's own Terraform or OpenTofu binary. Terraform is not
+bundled or redistributed with Bifrost.

@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "name": "Eventos y flujos",
+  "description": "SNS reparte pedidos a dos colas SQS con sus Lambdas, y EventBridge dispara un flujo de Step Functions, todo sobre DynamoDB.",
+  "nodes": [
+    {
+      "id": "topic",
+      "kind": "sns",
+      "position": {
+        "x": 80,
+        "y": 140
+      },
+      "name": "Orders topic"
+    },
+    {
+      "id": "q1",
+      "kind": "sqs",
+      "position": {
+        "x": 340,
+        "y": 60
+      },
+      "name": "Billing queue"
+    },
+    {
+      "id": "q2",
+      "kind": "sqs",
+      "position": {
+        "x": 340,
+        "y": 240
+      },
+      "name": "Shipping queue"
+    },
+    {
+      "id": "billing",
+      "kind": "lambda",
+      "position": {
+        "x": 600,
+        "y": 60
+      },
+      "name": "Billing worker"
+    },
+    {
+      "id": "shipping",
+      "kind": "lambda",
+      "position": {
+        "x": 600,
+        "y": 240
+      },
+      "name": "Shipping worker"
+    },
+    {
+      "id": "table",
+      "kind": "dynamodb",
+      "position": {
+        "x": 860,
+        "y": 140
+      },
+      "name": "Orders table"
+    },
+    {
+      "id": "bus",
+      "kind": "eventbridge",
+      "position": {
+        "x": 80,
+        "y": 460
+      },
+      "name": "App events"
+    },
+    {
+      "id": "flow",
+      "kind": "stepFunctions",
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "name": "Order flow"
+    },
+    {
+      "id": "step",
+      "kind": "lambda",
+      "position": {
+        "x": 600,
+        "y": 460
+      },
+      "name": "Flow step"
+    }
+  ],
+  "edges": [
+    {
+      "id": "topic-q1",
+      "source": "topic",
+      "target": "q1",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "publica"
+    },
+    {
+      "id": "topic-q2",
+      "source": "topic",
+      "target": "q2",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "publica"
+    },
+    {
+      "id": "q1-billing",
+      "source": "q1",
+      "target": "billing",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "consume"
+    },
+    {
+      "id": "q2-shipping",
+      "source": "q2",
+      "target": "shipping",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "consume"
+    },
+    {
+      "id": "billing-table",
+      "source": "billing",
+      "target": "table",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "escribe"
+    },
+    {
+      "id": "shipping-table",
+      "source": "shipping",
+      "target": "table",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "escribe"
+    },
+    {
+      "id": "bus-flow",
+      "source": "bus",
+      "target": "flow",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "dispara"
+    },
+    {
+      "id": "flow-step",
+      "source": "flow",
+      "target": "step",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "ejecuta"
+    },
+    {
+      "id": "step-table",
+      "source": "step",
+      "target": "table",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "escribe"
+    }
+  ],
+  "zones": []
+}

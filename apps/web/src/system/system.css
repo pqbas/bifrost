@@ -1,0 +1,8 @@
+.tools-check { display: flex; flex-direction: column; gap: var(--space-3); }
+.tools-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.tools-row { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-inset); }
+.tools-row .dialog-hint { margin-top: var(--space-1); }
+.tools-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+.tools-meta { margin-left: auto; color: var(--fg-subtle); font-family: var(--font-mono); font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
+.tools-install { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); }
+.tools-install code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg); overflow-wrap: anywhere; }

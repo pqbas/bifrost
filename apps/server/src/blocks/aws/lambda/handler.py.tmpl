@@ -1,0 +1,153 @@
+"""Lambda "{{label}}".
+
+{{summary}}
+
+Bifrost escribió este archivo como punto de partida. Mientras no lo edites lo
+actualiza cuando cambian las conexiones del diagrama; en cuanto lo edites, es
+tuyo y Bifrost no lo vuelve a tocar. Cada despliegue empaqueta esta carpeta.
+Lee HANDOFF.md antes de empezar.
+"""
+
+{{#http}}
+import base64
+{{/http}}
+import json
+import os
+from typing import Any
+{{#hasEnv}}
+
+# Variables de entorno que crean las conexiones del diagrama.
+{{#env}}
+{{name}} = os.environ.get("{{name}}", "")  # {{meaning}}
+{{/env}}
+{{/hasEnv}}
+{{#hasHints}}
+
+# Ejemplos con boto3, que ya viene incluido en el runtime de Lambda:
+{{#hints}}
+#{{#line}} {{line}}{{/line}}
+{{/hints}}
+{{/hasHints}}
+{{#http}}
+
+
+def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """Petición HTTP de API Gateway (HTTP API, payload 2.0)."""
+    http = event["requestContext"]["http"]
+    print(json.dumps({"routeKey": event.get("routeKey"), "method": http["method"], "path": event.get("rawPath")}))
+    raw = event.get("body")
+    if raw and event.get("isBase64Encoded"):
+        raw = base64.b64decode(raw).decode("utf-8")
+    body = json.loads(raw) if raw else None
+    # TODO: enruta por método y ruta, y responde con datos reales.
+    return {
+        "statusCode": 200,
+        "headers": {"content-type": "application/json"},
+        "body": json.dumps({"ok": True, "received": body}),
+    }
+{{/http}}
+{{#alb}}
+
+
+def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """Petición HTTP del Application Load Balancer."""
+    print(json.dumps({"method": event.get("httpMethod"), "path": event.get("path")}))
+    # TODO: responde según el método y la ruta.
+    return {
+        "statusCode": 200,
+        "statusDescription": "200 OK",
+        "isBase64Encoded": False,
+        "headers": {"content-type": "application/json"},
+        "body": json.dumps({"ok": True}),
+    }
+{{/alb}}
+{{#sqs}}
+
+
+def parse_body(body: str) -> Any:
+    try:
+        return json.loads(body)
+    except json.JSONDecodeError:
+        return body
+
+
+def process_record(record: dict[str, Any]) -> None:
+    """Procesa un mensaje. Si lanza una excepción, solo este mensaje vuelve a la cola{{#dlq}}
+    y, tras {{maxReceiveCount}} intentos, pasa a la cola de mensajes fallidos{{/dlq}}."""
+    message = parse_body(record["body"])
+    print(json.dumps({"messageId": record["messageId"], "message": message}))
+    # TODO: reemplaza este log por la lógica real. Debe ser idempotente, porque SQS puede entregar un mensaje más de una vez.
+
+
+def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """Lote de mensajes SQS con respuesta de fallas parciales (ReportBatchItemFailures)."""
+    failures: list[dict[str, str]] = []
+{{#fifo}}
+    failed = False
+{{/fifo}}
+    for record in event["Records"]:
+{{#fifo}}
+        if failed:
+            # En una cola FIFO, tras la primera falla se devuelven también los siguientes para conservar el orden.
+            failures.append({"itemIdentifier": record["messageId"]})
+            continue
+{{/fifo}}
+        try:
+            process_record(record)
+        except Exception as error:  # noqa: BLE001
+            print(json.dumps({"messageId": record["messageId"], "error": str(error)}))
+            failures.append({"itemIdentifier": record["messageId"]})
+{{#fifo}}
+            failed = True
+{{/fifo}}
+    return {"batchItemFailures": failures}
+{{/sqs}}
+{{#sns}}
+
+
+def {{fn}}(event: dict[str, Any], context: Any) -> None:
+    """Notificación de SNS. Si lanza una excepción, SNS reintenta la entrega."""
+    for record in event["Records"]:
+        message = json.loads(record["Sns"]["Message"])
+        print(json.dumps({"messageId": record["Sns"]["MessageId"], "message": message}))
+        # TODO: procesa el mensaje. Debe ser idempotente, porque SNS puede entregarlo más de una vez.
+{{/sns}}
+{{#eventbridge}}
+
+
+def {{fn}}(event: dict[str, Any], context: Any) -> None:
+    """Evento de EventBridge que coincidió con la regla del bus."""
+    print(json.dumps({"source": event["source"], "detailType": event["detail-type"], "detail": event["detail"]}))
+    # TODO: procesa event["detail"] según event["detail-type"].
+{{/eventbridge}}
+{{#s3}}
+
+
+def {{fn}}(event: dict[str, Any], context: Any) -> None:
+    """Objeto nuevo en S3 (ObjectCreated)."""
+    from urllib.parse import unquote_plus
+
+    for record in event["Records"]:
+        bucket = record["s3"]["bucket"]["name"]
+        key = unquote_plus(record["s3"]["object"]["key"])
+        print(json.dumps({"bucket": bucket, "key": key, "size": record["s3"]["object"].get("size")}))
+        # TODO: lee el objeto y procésalo.
+{{/s3}}
+{{#sfn}}
+
+
+def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """Paso de Step Functions. Lo que devuelve es la entrada del estado siguiente."""
+    print(json.dumps(event))
+    # TODO: haz el trabajo del paso y devuelve los datos que necesita el siguiente.
+    return {**event, "{{resultKey}}": {"ok": True}}
+{{/sfn}}
+{{#generic}}
+
+
+def {{fn}}(event: Any, context: Any) -> dict[str, Any]:
+    """{{genericDoc}}"""
+    print(json.dumps(event))
+    # TODO: implementa la lógica. Revisa en HANDOFF.md la forma de cada evento que recibe.
+    return {"statusCode": 200, "body": "ok"}
+{{/generic}}

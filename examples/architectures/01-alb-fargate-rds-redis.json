@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "name": "Contenedores con base de datos",
+  "description": "Un balanceador reparte tráfico a contenedores en Fargate que usan PostgreSQL en RDS y Redis en ElastiCache.",
+  "nodes": [
+    {
+      "id": "alb",
+      "kind": "alb",
+      "position": {
+        "x": 80,
+        "y": 200
+      },
+      "name": "Web LB"
+    },
+    {
+      "id": "svc",
+      "kind": "fargate",
+      "position": {
+        "x": 340,
+        "y": 200
+      },
+      "name": "Web"
+    },
+    {
+      "id": "db",
+      "kind": "rds",
+      "position": {
+        "x": 620,
+        "y": 100
+      },
+      "name": "App DB"
+    },
+    {
+      "id": "cache",
+      "kind": "redis",
+      "position": {
+        "x": 620,
+        "y": 320
+      },
+      "name": "Sessions"
+    }
+  ],
+  "edges": [
+    {
+      "id": "alb-svc",
+      "source": "alb",
+      "target": "svc",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "reparte"
+    },
+    {
+      "id": "svc-db",
+      "source": "svc",
+      "target": "db",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "consulta"
+    },
+    {
+      "id": "svc-cache",
+      "source": "svc",
+      "target": "cache",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "cachea"
+    }
+  ],
+  "zones": [
+    {
+      "id": "vpc",
+      "title": "VPC por defecto",
+      "position": {
+        "x": 40,
+        "y": 60
+      },
+      "width": 760,
+      "height": 400
+    }
+  ]
+}

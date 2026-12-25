@@ -1,0 +1,206 @@
+/* Bifrost design tokens. Every color, size and shadow in the app comes from here.
+   Dark is the reference theme; light mirrors the same roles. See apps/web/DESIGN.md. */
+
+:root {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-2xs: 10.5px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --leading-tight: 1.25;
+  --leading: 1.45;
+  --weight-regular: 420;
+  --weight-medium: 520;
+  --weight-semibold: 600;
+  --tracking-caps: 0.06em;
+
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 999px;
+
+  --control-h: 28px;
+  --control-h-sm: 24px;
+  --control-h-lg: 32px;
+  --topbar-h: 44px;
+  --statusbar-h: 26px;
+  --activity-w: 44px;
+  --sidebar-w: 248px;
+  --inspector-w: 336px;
+  --dock-w: 520px;
+  --panel-head-h: 40px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 90ms;
+  --dur: 160ms;
+
+  --z-canvas-overlay: 5;
+  --z-popover: 40;
+  --z-dialog: 50;
+  --z-palette: 60;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #0a0b0d;
+  --bg-panel: #101114;
+  --bg-elev: #15161a;
+  --bg-overlay: #1a1b20;
+  --bg-inset: #0c0d0f;
+  --bg-hover: #1b1d21;
+  --bg-active: #23252b;
+  --bg-selected: #1c2033;
+
+  --border-subtle: #1a1c20;
+  --border: #24262c;
+  --border-strong: #34373f;
+  --border-focus: #7b88ff;
+
+  --fg: #e6e7ea;
+  --fg-muted: #a0a4ad;
+  --fg-subtle: #6e737d;
+  --fg-faint: #4b4f57;
+  --fg-on-accent: #0a0b0d;
+  --fg-on-solid: #0a0b0d;
+
+  --accent: #7b88ff;
+  --accent-hover: #929dff;
+  --accent-soft: rgba(123, 136, 255, 0.14);
+  --accent-line: rgba(123, 136, 255, 0.45);
+
+  --solid: #e6e7ea;
+  --solid-hover: #ffffff;
+
+  --ok: #3fcf8e;
+  --ok-soft: rgba(63, 207, 142, 0.13);
+  --warn: #f2b13d;
+  --warn-soft: rgba(242, 177, 61, 0.13);
+  --danger: #f3666b;
+  --danger-soft: rgba(243, 102, 107, 0.13);
+  --run: #5aa9ff;
+  --run-soft: rgba(90, 169, 255, 0.14);
+  --idle: #6e737d;
+  --idle-soft: rgba(110, 115, 125, 0.14);
+
+  --change-create: var(--ok);
+  --change-update: var(--warn);
+  --change-delete: var(--danger);
+
+  --canvas-bg: #0a0b0d;
+  --canvas-dot: #24272d;
+  --canvas-ink: #d9dbe0;
+  --wire: #7b808b;
+  --wire-label-bg: #121317;
+  --zone-line: #3b3f48;
+  --zone-fill: rgba(255, 255, 255, 0.012);
+  --minimap-mask: rgba(10, 11, 13, 0.72);
+  --minimap-node: #2d3038;
+
+  --code-ln: #454952;
+  --code-hl: rgba(123, 136, 255, 0.11);
+  --tk-comment: #6e737d;
+  --tk-string: #7ee2a8;
+  --tk-interp: #7cc4ff;
+  --tk-keyword: #f0f1f3;
+  --tk-block: #b7a6ff;
+  --tk-key: #d6d8dd;
+  --tk-number: #ffb86b;
+  --tk-ref: #a9adb6;
+
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border);
+  --shadow-3: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border-strong);
+  --backdrop: rgba(4, 5, 7, 0.66);
+  --scrollbar: #2a2d33;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-app: #f6f6f7;
+  --bg-panel: #ffffff;
+  --bg-elev: #ffffff;
+  --bg-overlay: #ffffff;
+  --bg-inset: #f8f8fa;
+  --bg-hover: #f1f2f4;
+  --bg-active: #e8e9ed;
+  --bg-selected: #eef0ff;
+
+  --border-subtle: #eeeff2;
+  --border: #e3e4e8;
+  --border-strong: #cfd1d7;
+  --border-focus: #4f5bd5;
+
+  --fg: #15161a;
+  --fg-muted: #555a63;
+  --fg-subtle: #858a93;
+  --fg-faint: #b4b7be;
+  --fg-on-accent: #ffffff;
+  --fg-on-solid: #ffffff;
+
+  --accent: #4f5bd5;
+  --accent-hover: #4350c4;
+  --accent-soft: rgba(79, 91, 213, 0.1);
+  --accent-line: rgba(79, 91, 213, 0.4);
+
+  --solid: #15161a;
+  --solid-hover: #2a2c33;
+
+  --ok: #12965f;
+  --ok-soft: rgba(18, 150, 95, 0.1);
+  --warn: #b7740a;
+  --warn-soft: rgba(183, 116, 10, 0.1);
+  --danger: #d6343a;
+  --danger-soft: rgba(214, 52, 58, 0.08);
+  --run: #1f6fd1;
+  --run-soft: rgba(31, 111, 209, 0.09);
+  --idle: #858a93;
+  --idle-soft: rgba(133, 138, 147, 0.12);
+
+  --canvas-bg: #fbfbfc;
+  --canvas-dot: #d9dbe0;
+  --canvas-ink: #1d1e22;
+  --wire: #8a8f98;
+  --wire-label-bg: #ffffff;
+  --zone-line: #b9bcc4;
+  --zone-fill: rgba(20, 22, 26, 0.012);
+  --minimap-mask: rgba(246, 246, 247, 0.75);
+  --minimap-node: #d4d6dc;
+
+  --code-ln: #b4b7be;
+  --code-hl: rgba(79, 91, 213, 0.08);
+  --tk-comment: #8a8f98;
+  --tk-string: #13824f;
+  --tk-interp: #1f6fd1;
+  --tk-keyword: #15161a;
+  --tk-block: #6a3fd1;
+  --tk-key: #2c2e34;
+  --tk-number: #c2560c;
+  --tk-ref: #555a63;
+
+  --shadow-1: 0 1px 0 rgba(20, 22, 26, 0.04);
+  --shadow-2: 0 6px 16px rgba(20, 22, 26, 0.08), 0 0 0 1px var(--border);
+  --shadow-3: 0 24px 60px rgba(20, 22, 26, 0.18), 0 0 0 1px var(--border);
+  --backdrop: rgba(20, 22, 26, 0.32);
+  --scrollbar: #d4d6dc;
+}
