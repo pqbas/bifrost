@@ -6,7 +6,7 @@
   <img src="demo.gif" alt="Bifrost demo" width="100%">
 </p>
 
-https://github.com/user-attachments/assets/3f4674f9-3244-4fc3-ae76-32329ca1d770
+https://github.com/user-attachments/assets/ea50d361-a6d1-4eb8-b2ff-4a9c228ae736
 
 <p align="center"><sub>A real run in the Mac app: draw an orders API with API Gateway, Lambda, SQS, DynamoDB, S3 and SNS, then deploy it to AWS with Terraform.</sub></p>
 
