@@ -3,7 +3,7 @@
 <p align="center">Draw your cloud architecture, deploy it in one click and hand it off to your team.</p>
 
 <p align="center">
-  <img src="demo.gif?v=3" alt="Bifrost demo" width="100%">
+  <img src="logo.gif" alt="Bifrost demo" width="100%">
 </p>
 
 https://github.com/user-attachments/assets/942b2d9a-e2dd-4ce0-b974-12784d2cda54
