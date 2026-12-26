@@ -5,10 +5,6 @@ import { DND_MIME, type PaletteItem } from "../diagram/flow-types";
 import { PanelHeader } from "../shell/Shell";
 import { BlockIcon } from "./icons";
 
-interface Props {
-  onAdd: (item: PaletteItem) => void;
-}
-
 function onDragStart(e: DragEvent, item: PaletteItem): void {
   e.dataTransfer.setData(DND_MIME, item);
   e.dataTransfer.effectAllowed = "move";
@@ -20,10 +16,10 @@ const matches = (kind: BlockKind, query: string): boolean => {
   return [spec.label, spec.tech, kind, spec.description].some((text) => text.toLowerCase().includes(query));
 };
 
-function PaletteBlock({ kind, onAdd }: { kind: BlockKind; onAdd: Props["onAdd"] }): ReactElement {
+function PaletteBlock({ kind }: { kind: BlockKind }): ReactElement {
   const spec = BLOCKS[kind];
   return (
-    <button className="palette-item" draggable data-kind={kind} onDragStart={(e) => onDragStart(e, kind)} onClick={() => onAdd(kind)}>
+    <button className="palette-item" draggable data-kind={kind} onDragStart={(e) => onDragStart(e, kind)}>
       <BlockIcon kind={kind} size={22} />
       <strong>{spec.label}</strong>
       <small>{spec.tech}</small>
@@ -31,7 +27,7 @@ function PaletteBlock({ kind, onAdd }: { kind: BlockKind; onAdd: Props["onAdd"] 
   );
 }
 
-export function Palette({ onAdd }: Props): ReactElement {
+export function Palette(): ReactElement {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const categories = (Object.keys(BLOCK_CATEGORIES) as BlockCategory[])
@@ -50,14 +46,14 @@ export function Palette({ onAdd }: Props): ReactElement {
           <details key={category} className="palette-group" open data-category={category}>
             <summary className="palette-group-title">{BLOCK_CATEGORIES[category]}</summary>
             {kinds.map((kind) => (
-              <PaletteBlock key={kind} kind={kind} onAdd={onAdd} />
+              <PaletteBlock key={kind} kind={kind} />
             ))}
           </details>
         ))}
         {showZone && (
           <details className="palette-group" open>
             <summary className="palette-group-title">Agrupar</summary>
-            <button className="palette-item" draggable data-kind="zone" onDragStart={(e) => onDragStart(e, "zone")} onClick={() => onAdd("zone")}>
+            <button className="palette-item" draggable data-kind="zone" onDragStart={(e) => onDragStart(e, "zone")}>
               <svg width={22} height={22} viewBox="0 0 22 22" aria-hidden="true">
                 <rect x={2} y={4} width={18} height={14} rx={3} fill="none" stroke="var(--fg-subtle)" strokeWidth={1.3} strokeDasharray="3 2.5" />
               </svg>
