@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "name": "Eventos y flujos",
-  "description": "SNS reparte pedidos a dos colas SQS con sus Lambdas, y EventBridge dispara un flujo de Step Functions, todo sobre DynamoDB.",
+  "name": "Events and workflows",
+  "description": "SNS fans out orders to two SQS queues with their Lambdas, and EventBridge triggers a Step Functions workflow, all on DynamoDB.",
   "nodes": [
     {
       "id": "topic",
@@ -92,7 +92,7 @@
       "target": "q1",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "publica"
+      "label": "publishes"
     },
     {
       "id": "topic-q2",
@@ -100,7 +100,7 @@
       "target": "q2",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "publica"
+      "label": "publishes"
     },
     {
       "id": "q1-billing",
@@ -108,7 +108,7 @@
       "target": "billing",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "consume"
+      "label": "consumes"
     },
     {
       "id": "q2-shipping",
@@ -116,7 +116,7 @@
       "target": "shipping",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "consume"
+      "label": "consumes"
     },
     {
       "id": "billing-table",
@@ -124,7 +124,7 @@
       "target": "table",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "escribe"
+      "label": "writes"
     },
     {
       "id": "shipping-table",
@@ -132,7 +132,7 @@
       "target": "table",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "escribe"
+      "label": "writes"
     },
     {
       "id": "bus-flow",
@@ -140,7 +140,7 @@
       "target": "flow",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "dispara"
+      "label": "triggers"
     },
     {
       "id": "flow-step",
@@ -148,7 +148,7 @@
       "target": "step",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "ejecuta"
+      "label": "runs"
     },
     {
       "id": "step-table",
@@ -156,7 +156,7 @@
       "target": "table",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "escribe"
+      "label": "writes"
     }
   ],
   "zones": []

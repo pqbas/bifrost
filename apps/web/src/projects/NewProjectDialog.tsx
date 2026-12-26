@@ -46,7 +46,7 @@ export function NewProjectDialog({ templates, onClose, onCreated }: Props): Reac
           <input
             value={name}
             maxLength={PROJECT_NAME_MAX}
-            placeholder="p. ej. Pedidos"
+            placeholder="e.g. Orders"
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"

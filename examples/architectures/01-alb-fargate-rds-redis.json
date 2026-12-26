@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "name": "Contenedores con base de datos",
-  "description": "Un balanceador reparte tráfico a contenedores en Fargate que usan PostgreSQL en RDS y Redis en ElastiCache.",
+  "name": "Containers with a database",
+  "description": "A load balancer spreads traffic across Fargate containers that use PostgreSQL on RDS and Redis on ElastiCache.",
   "nodes": [
     {
       "id": "alb",
@@ -47,7 +47,7 @@
       "target": "svc",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "reparte"
+      "label": "routes"
     },
     {
       "id": "svc-db",
@@ -55,7 +55,7 @@
       "target": "db",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "consulta"
+      "label": "queries"
     },
     {
       "id": "svc-cache",
@@ -63,13 +63,13 @@
       "target": "cache",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "cachea"
+      "label": "caches"
     }
   ],
   "zones": [
     {
       "id": "vpc",
-      "title": "VPC por defecto",
+      "title": "Default VPC",
       "position": {
         "x": 40,
         "y": 60

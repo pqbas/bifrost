@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "name": "Documentos con IA",
-  "description": "Una API invoca una Lambda que guarda documentos en S3, extrae su texto con Textract y lo resume con Bedrock.",
+  "name": "AI documents",
+  "description": "An API invokes a Lambda that stores documents in S3, extracts their text with Textract and summarizes it with Bedrock.",
   "nodes": [
     {
       "id": "api",
@@ -60,7 +60,7 @@
       "target": "fn",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "invoca"
+      "label": "invokes"
     },
     {
       "id": "fn-bucket",
@@ -68,7 +68,7 @@
       "target": "bucket",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "guarda"
+      "label": "stores"
     },
     {
       "id": "fn-ocr",
@@ -76,7 +76,7 @@
       "target": "ocr",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "extrae"
+      "label": "extracts"
     },
     {
       "id": "fn-llm",
@@ -84,7 +84,7 @@
       "target": "llm",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "resume"
+      "label": "summarizes"
     }
   ],
   "zones": []

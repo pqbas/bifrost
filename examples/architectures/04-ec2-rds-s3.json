@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "name": "Servidor clásico",
-  "description": "Un servidor EC2 que consulta una base RDS y sube archivos a un bucket S3.",
+  "name": "Classic server",
+  "description": "An EC2 server that queries an RDS database and uploads files to an S3 bucket.",
   "nodes": [
     {
       "id": "vm",
@@ -42,7 +42,7 @@
       "target": "db",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "consulta"
+      "label": "queries"
     },
     {
       "id": "vm-files",
@@ -50,7 +50,7 @@
       "target": "files",
       "sourceHandle": "r",
       "targetHandle": "l",
-      "label": "sube"
+      "label": "uploads"
     }
   ],
   "zones": []
