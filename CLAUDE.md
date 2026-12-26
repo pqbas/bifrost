@@ -25,7 +25,7 @@ Local app to draw, deploy and watch AWS architecture on one diagram. See `README
 - **Wires:** every wire passes `checkConnection` in `packages/shared/src/connections.ts`, in canvas, server and MCP.
 - **MCP designs, people deploy:** the MCP never deploys, destroys or publishes to GitHub.
 - **Terraform is BUSL:** never bundle or redistribute its binary.
-- **Untouchable:** don't edit `art/`, `demo.gif` or `README.md` unless asked.
+- **Untouchable:** don't edit `art/`, `logo.gif` or `README.md` unless asked.
 
 ## Shipping
 
