@@ -135,6 +135,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
       if (initial) {
         setNodes(flow.nodes);
         setEdges(flow.edges);
+        if (flow.nodes.length) requestAnimationFrame(() => requestAnimationFrame(() => void fitView({ padding: 0.3, maxZoom: 1 })));
       } else {
         const known = new Set(nodesRef.current.map((n) => n.id));
         const grew = flow.nodes.some((n) => !known.has(n.id));
@@ -222,6 +223,14 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         ? screenToFlowPosition({ x: r.left + r.width / 2 + jitter(), y: r.top + r.height / 2 + jitter() })
         : { x: 0, y: 0 };
       setNodes((ns) => [...ns, makeNode(item, center)]);
+    },
+    [screenToFlowPosition, setNodes],
+  );
+
+  const dropAt = useCallback(
+    (item: PaletteItem, x: number, y: number) => {
+      if (!document.elementFromPoint(x, y)?.closest(".canvas")) return;
+      setNodes((ns) => [...ns, makeNode(item, screenToFlowPosition({ x, y }))]);
     },
     [screenToFlowPosition, setNodes],
   );
@@ -396,7 +405,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         <ActivityBar top={activity} />
         {sidebarOpen && (
           <aside className="sidebar" aria-label="Bloques">
-            <Palette />
+            <Palette onDrop={dropAt} />
           </aside>
         )}
         <section className="canvas">
