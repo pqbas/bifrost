@@ -2,10 +2,10 @@
 
 {{summary}}
 
-Bifrost escribió este archivo como punto de partida. Mientras no lo edites lo
-actualiza cuando cambian las conexiones del diagrama; en cuanto lo edites, es
-tuyo y Bifrost no lo vuelve a tocar. Cada despliegue empaqueta esta carpeta.
-Lee HANDOFF.md antes de empezar.
+Bifrost wrote this file as a starting point. Until you edit it, Bifrost
+updates it when the diagram connections change; once you edit it, it is
+yours and Bifrost never touches it again. Every deploy packages this folder.
+Read HANDOFF.md before you start.
 """
 
 {{#http}}
@@ -16,14 +16,14 @@ import os
 from typing import Any
 {{#hasEnv}}
 
-# Variables de entorno que crean las conexiones del diagrama.
+# Environment variables created by the diagram connections.
 {{#env}}
 {{name}} = os.environ.get("{{name}}", "")  # {{meaning}}
 {{/env}}
 {{/hasEnv}}
 {{#hasHints}}
 
-# Ejemplos con boto3, que ya viene incluido en el runtime de Lambda:
+# Examples with boto3, already included in the Lambda runtime:
 {{#hints}}
 #{{#line}} {{line}}{{/line}}
 {{/hints}}
@@ -32,14 +32,14 @@ from typing import Any
 
 
 def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
-    """Petición HTTP de API Gateway (HTTP API, payload 2.0)."""
+    """HTTP request from API Gateway (HTTP API, payload 2.0)."""
     http = event["requestContext"]["http"]
     print(json.dumps({"routeKey": event.get("routeKey"), "method": http["method"], "path": event.get("rawPath")}))
     raw = event.get("body")
     if raw and event.get("isBase64Encoded"):
         raw = base64.b64decode(raw).decode("utf-8")
     body = json.loads(raw) if raw else None
-    # TODO: enruta por método y ruta, y responde con datos reales.
+    # TODO: route by method and path, and respond with real data.
     return {
         "statusCode": 200,
         "headers": {"content-type": "application/json"},
@@ -50,9 +50,9 @@ def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
 
 
 def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
-    """Petición HTTP del Application Load Balancer."""
+    """HTTP request from the Application Load Balancer."""
     print(json.dumps({"method": event.get("httpMethod"), "path": event.get("path")}))
-    # TODO: responde según el método y la ruta.
+    # TODO: respond based on the method and path.
     return {
         "statusCode": 200,
         "statusDescription": "200 OK",
@@ -72,15 +72,15 @@ def parse_body(body: str) -> Any:
 
 
 def process_record(record: dict[str, Any]) -> None:
-    """Procesa un mensaje. Si lanza una excepción, solo este mensaje vuelve a la cola{{#dlq}}
-    y, tras {{maxReceiveCount}} intentos, pasa a la cola de mensajes fallidos{{/dlq}}."""
+    """Processes one message. If it raises, only this message goes back to the queue{{#dlq}}
+    and, after {{maxReceiveCount}} attempts, moves to the dead-letter queue{{/dlq}}."""
     message = parse_body(record["body"])
     print(json.dumps({"messageId": record["messageId"], "message": message}))
-    # TODO: reemplaza este log por la lógica real. Debe ser idempotente, porque SQS puede entregar un mensaje más de una vez.
+    # TODO: replace this log with the real logic. It must be idempotent, because SQS can deliver a message more than once.
 
 
 def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
-    """Lote de mensajes SQS con respuesta de fallas parciales (ReportBatchItemFailures)."""
+    """Batch of SQS messages with partial failure response (ReportBatchItemFailures)."""
     failures: list[dict[str, str]] = []
 {{#fifo}}
     failed = False
@@ -88,7 +88,7 @@ def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
     for record in event["Records"]:
 {{#fifo}}
         if failed:
-            # En una cola FIFO, tras la primera falla se devuelven también los siguientes para conservar el orden.
+            # In a FIFO queue, after the first failure the following messages are returned too, to keep the order.
             failures.append({"itemIdentifier": record["messageId"]})
             continue
 {{/fifo}}
@@ -106,40 +106,40 @@ def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
 
 
 def {{fn}}(event: dict[str, Any], context: Any) -> None:
-    """Notificación de SNS. Si lanza una excepción, SNS reintenta la entrega."""
+    """SNS notification. If it raises, SNS retries the delivery."""
     for record in event["Records"]:
         message = json.loads(record["Sns"]["Message"])
         print(json.dumps({"messageId": record["Sns"]["MessageId"], "message": message}))
-        # TODO: procesa el mensaje. Debe ser idempotente, porque SNS puede entregarlo más de una vez.
+        # TODO: process the message. It must be idempotent, because SNS can deliver it more than once.
 {{/sns}}
 {{#eventbridge}}
 
 
 def {{fn}}(event: dict[str, Any], context: Any) -> None:
-    """Evento de EventBridge que coincidió con la regla del bus."""
+    """EventBridge event that matched the bus rule."""
     print(json.dumps({"source": event["source"], "detailType": event["detail-type"], "detail": event["detail"]}))
-    # TODO: procesa event["detail"] según event["detail-type"].
+    # TODO: process event["detail"] based on event["detail-type"].
 {{/eventbridge}}
 {{#s3}}
 
 
 def {{fn}}(event: dict[str, Any], context: Any) -> None:
-    """Objeto nuevo en S3 (ObjectCreated)."""
+    """New S3 object (ObjectCreated)."""
     from urllib.parse import unquote_plus
 
     for record in event["Records"]:
         bucket = record["s3"]["bucket"]["name"]
         key = unquote_plus(record["s3"]["object"]["key"])
         print(json.dumps({"bucket": bucket, "key": key, "size": record["s3"]["object"].get("size")}))
-        # TODO: lee el objeto y procésalo.
+        # TODO: read the object and process it.
 {{/s3}}
 {{#sfn}}
 
 
 def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
-    """Paso de Step Functions. Lo que devuelve es la entrada del estado siguiente."""
+    """Step Functions step. What it returns is the input of the next state."""
     print(json.dumps(event))
-    # TODO: haz el trabajo del paso y devuelve los datos que necesita el siguiente.
+    # TODO: do the step's work and return the data the next step needs.
     return {**event, "{{resultKey}}": {"ok": True}}
 {{/sfn}}
 {{#generic}}
@@ -148,6 +148,6 @@ def {{fn}}(event: dict[str, Any], context: Any) -> dict[str, Any]:
 def {{fn}}(event: Any, context: Any) -> dict[str, Any]:
     """{{genericDoc}}"""
     print(json.dumps(event))
-    # TODO: implementa la lógica. Revisa en HANDOFF.md la forma de cada evento que recibe.
+    # TODO: implement the logic. See HANDOFF.md for the shape of each event it receives.
     return {"statusCode": 200, "body": "ok"}
 {{/generic}}

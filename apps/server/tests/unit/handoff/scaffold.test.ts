@@ -76,7 +76,7 @@ describe("scaffolding", () => {
     const files = uow.handoff.files("p1");
     expect(Object.keys(files).filter((p) => p.startsWith("code/untouched/") || p.startsWith("code/jobs/"))).toEqual([]);
     expect(files["code/edited/index.mjs"]).toBe("export const handler = async () => 2;\n");
-    expect(files["code/edited/HANDOFF.md"]).toContain("ya no está en el diagrama");
+    expect(files["code/edited/HANDOFF.md"]).toContain("no longer in the diagram");
     expect((await getHandoff(uow, "p1")).orphans.map((o) => o.slug)).toEqual(["edited"]);
   });
 
@@ -107,7 +107,7 @@ describe("placeholder detection", () => {
     const after = await getHandoff(uow, "p1");
     expect(after.blocks.find((b) => b.slug === "worker")?.placeholder).toBe(false);
     expect(after.blocks.find((b) => b.slug === "flow")?.placeholder).toBe(false);
-    expect(after.blocks.find((b) => b.slug === "worker")?.doc).toContain("código propio del equipo");
+    expect(after.blocks.find((b) => b.slug === "worker")?.doc).toContain("the team's own code");
   });
 
   test("Fargate is a placeholder while it runs the default image", async () => {

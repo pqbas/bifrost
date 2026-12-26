@@ -9,12 +9,12 @@ function fargateSizeLabel(size: (typeof FARGATE_SIZES)[number]): string {
 export const fargateSpec: FormSpec = {
   sections: [
     {
-      title: "Servicio",
+      title: "Service",
       fields: [
-        { type: "name", key: "serviceName", label: "Nombre del servicio" },
-        { type: "text", key: "image", label: "Imagen", mono: true },
-        [portField("containerPort", "Puerto"), { type: "int", key: "desiredCount", label: "Tareas" }],
-        { type: "select", key: "size", label: "Tamaño", options: FARGATE_SIZES.map((value) => ({ value, label: fargateSizeLabel(value) })) },
+        { type: "name", key: "serviceName", label: "Service name" },
+        { type: "text", key: "image", label: "Image", mono: true },
+        [portField("containerPort", "Port"), { type: "int", key: "desiredCount", label: "Tasks" }],
+        { type: "select", key: "size", label: "Size", options: FARGATE_SIZES.map((value) => ({ value, label: fargateSizeLabel(value) })) },
       ],
     },
   ],

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Bifrost</title>
@@ -19,16 +19,16 @@
     <main>
       <div class="box" id="box">
         <img src="logo.svg" alt="" />
-        <h1 id="title">Iniciando Bifrost…</h1>
-        <p id="hint">Preparando el servidor local.</p>
+        <h1 id="title">Starting Bifrost…</h1>
+        <p id="hint">Preparing the local server.</p>
         <pre id="error"></pre>
       </div>
     </main>
     <script>
       window.bifrostError = (message) => {
         document.getElementById("box").classList.add("failed");
-        document.getElementById("title").textContent = "Bifrost no pudo iniciar";
-        document.getElementById("hint").textContent = "Cierra y vuelve a abrir la aplicación. Si sigue fallando, revisa el registro en ~/Library/Application Support/com.bifrost.desktop/logs/server.log.";
+        document.getElementById("title").textContent = "Bifrost couldn't start";
+        document.getElementById("hint").textContent = "Quit and reopen the app. If it keeps failing, check the log at ~/Library/Application Support/com.bifrost.desktop/logs/server.log.";
         document.getElementById("error").textContent = message;
       };
     </script>

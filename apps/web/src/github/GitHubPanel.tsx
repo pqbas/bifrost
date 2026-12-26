@@ -24,11 +24,11 @@ function AccountHelp({ account, onRetry, busy }: { account: GitHubAccount; onRet
   const missing = account.state === "missing";
   return (
     <section className="gh-box warn" data-testid="github-account-help">
-      <strong>{missing ? "Falta la CLI de GitHub" : account.state === "logged-out" ? "Inicia sesión en GitHub" : "GitHub no responde"}</strong>
+      <strong>{missing ? "GitHub CLI is missing" : account.state === "logged-out" ? "Sign in to GitHub" : "GitHub isn't responding"}</strong>
       {account.state === "error" && account.detail && <p>{account.detail}</p>}
       <code>{missing ? "brew install gh" : account.state === "error" ? "gh auth status" : "gh auth login"}</code>
       <button className="btn small" onClick={onRetry} disabled={busy} data-testid="github-recheck">
-        {busy ? "Revisando…" : "Volver a revisar"}
+        {busy ? "Checking…" : "Check again"}
       </button>
     </section>
   );
@@ -36,10 +36,10 @@ function AccountHelp({ account, onRetry, busy }: { account: GitHubAccount; onRet
 
 function syncLines(sync: GitHubSync): string[] {
   const lines: string[] = [];
-  if (sync.behind > 0) lines.push(`${count(sync.behind, "cambio", "cambios")} del equipo por traer`);
-  if (sync.bifrostChanges.length > 0) lines.push(`${count(sync.bifrostChanges.length, "archivo", "archivos")} de Bifrost por subir`);
-  else if (sync.ahead > 0) lines.push(`${count(sync.ahead, "commit", "commits")} por subir`);
-  return lines.length ? lines : ["Al día con GitHub"];
+  if (sync.behind > 0) lines.push(`${count(sync.behind, "team change", "team changes")} to pull`);
+  if (sync.bifrostChanges.length > 0) lines.push(`${count(sync.bifrostChanges.length, "Bifrost file", "Bifrost files")} to push`);
+  else if (sync.ahead > 0) lines.push(`${count(sync.ahead, "commit", "commits")} to push`);
+  return lines.length ? lines : ["Up to date with GitHub"];
 }
 
 function SyncSection({ repo, sync, state, store }: { repo: GitHubRepoLink; sync: GitHubSync; state: GitHubSnapshot; store: GitHubStore }): ReactElement {
@@ -49,13 +49,13 @@ function SyncSection({ repo, sync, state, store }: { repo: GitHubRepoLink; sync:
   const canPush = sync.behind === 0 && (sync.bifrostChanges.length > 0 || sync.ahead > 0);
   return (
     <section className="gh-section" data-testid="github-sync">
-      <div className="gh-section-title">Repositorio</div>
+      <div className="gh-section-title">Repository</div>
       <div className="gh-box solid">
         <div className="gh-repo">
           <a href={repo.url} target="_blank" rel="noreferrer" data-testid="github-repo-link">
             {repo.owner}/{repo.name}
           </a>
-          <span className="badge outline">{repo.visibility === "private" ? "Privado" : "Público"}</span>
+          <span className="badge outline">{repo.visibility === "private" ? "Private" : "Public"}</span>
           <span className="badge mono">{repo.branch}</span>
         </div>
         <div className={`gh-state ${tone}`} data-testid="github-sync-state">
@@ -66,18 +66,18 @@ function SyncSection({ repo, sync, state, store }: { repo: GitHubRepoLink; sync:
             </div>
           ))}
         </div>
-        {sync.fetchError && <div className="dp-err-text">No se pudo revisar GitHub: {sync.fetchError}</div>}
+        {sync.fetchError && <div className="dp-err-text">Couldn't check GitHub: {sync.fetchError}</div>}
         <div className="gh-actions">
           <button className={`btn small${sync.behind > 0 ? " primary" : ""}`} onClick={() => void store.pull()} disabled={busy} data-testid="github-pull">
-            {state.action === "pull" ? "Trayendo…" : "Traer cambios"}
+            {state.action === "pull" ? "Pulling…" : "Pull changes"}
           </button>
-          <button className={`btn small${canPush ? " primary" : ""}`} onClick={() => void store.push()} disabled={busy || sync.behind > 0} title={sync.behind > 0 ? "Primero trae los cambios del equipo" : undefined} data-testid="github-push">
-            {state.action === "push" ? "Subiendo…" : "Subir cambios"}
+          <button className={`btn small${canPush ? " primary" : ""}`} onClick={() => void store.push()} disabled={busy || sync.behind > 0} title={sync.behind > 0 ? "Pull the team's changes first" : undefined} data-testid="github-push">
+            {state.action === "push" ? "Pushing…" : "Push changes"}
           </button>
         </div>
         {sync.bifrostChanges.length > 0 && (
           <details className="gh-files">
-            <summary>Archivos de Bifrost por subir</summary>
+            <summary>Bifrost files to push</summary>
             <ul>
               {sync.bifrostChanges.map((f) => (
                 <li key={f}>
@@ -89,7 +89,7 @@ function SyncSection({ repo, sync, state, store }: { repo: GitHubRepoLink; sync:
         )}
         {sync.otherChanges.length > 0 && (
           <div className="gh-note" data-testid="github-other-changes">
-            {count(sync.otherChanges.length, "archivo de código no se sube", "archivos de código no se suben")} desde aquí.
+            {count(sync.otherChanges.length, "code file isn't", "code files aren't")} pushed from here.
           </div>
         )}
       </div>
@@ -113,10 +113,10 @@ function Collaborators({ state, store, self }: { state: GitHubSnapshot; store: G
 
   return (
     <section className="gh-section" data-testid="github-collaborators">
-      <div className="gh-section-title">Equipo</div>
+      <div className="gh-section-title">Team</div>
       <form className="gh-invite" onSubmit={submit}>
-        <input className="input" placeholder="usuario de GitHub" value={username} onChange={(e) => setUsername(e.target.value)} disabled={busy} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label="Usuario de GitHub" data-testid="github-invite-user" />
-        <select className="select" value={permission} onChange={(e) => setPermission(e.target.value as CollaboratorPermission)} disabled={busy} aria-label="Permiso" data-testid="github-invite-permission">
+        <input className="input" placeholder="GitHub username" value={username} onChange={(e) => setUsername(e.target.value)} disabled={busy} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label="GitHub username" data-testid="github-invite-user" />
+        <select className="select" value={permission} onChange={(e) => setPermission(e.target.value as CollaboratorPermission)} disabled={busy} aria-label="Permission" data-testid="github-invite-permission">
           {COLLABORATOR_PERMISSIONS.map((p) => (
             <option key={p} value={p}>
               {PERMISSION_LABEL[p]}
@@ -124,11 +124,11 @@ function Collaborators({ state, store, self }: { state: GitHubSnapshot; store: G
           ))}
         </select>
         <button className="btn small primary" type="submit" disabled={!valid || busy} data-testid="github-invite">
-          {state.action === "invite" ? "Invitando…" : "Invitar"}
+          {state.action === "invite" ? "Inviting…" : "Invite"}
         </button>
       </form>
       {state.collaboratorsError && <div className="dp-err-text">{state.collaboratorsError}</div>}
-      {!list && !state.collaboratorsError && <div className="dp-muted">Cargando equipo…</div>}
+      {!list && !state.collaboratorsError && <div className="dp-muted">Loading team…</div>}
       {list && (
         <ul className="gh-people">
           {list.collaborators.map((c) => (
@@ -136,10 +136,10 @@ function Collaborators({ state, store, self }: { state: GitHubSnapshot; store: G
               <span className="gh-login">@{c.login}</span>
               <span className="gh-perm">{PERMISSION_LABEL[c.permission]}</span>
               {c.login.toLowerCase() === self?.toLowerCase() ? (
-                <span className="dp-muted gh-you">tú</span>
+                <span className="dp-muted gh-you">you</span>
               ) : (
                 <button className="link-btn gh-remove" onClick={() => void store.remove(c.login)} disabled={busy}>
-                  Quitar
+                  Remove
                 </button>
               )}
             </li>
@@ -148,9 +148,9 @@ function Collaborators({ state, store, self }: { state: GitHubSnapshot; store: G
             <li key={i.id} className="pending" data-testid="github-invitation">
               <span className="gh-login">@{i.login}</span>
               <span className="gh-perm">{PERMISSION_LABEL[i.permission]}</span>
-              <span className="badge warn">Invitación pendiente</span>
+              <span className="badge warn">Pending invite</span>
               <button className="link-btn gh-remove" onClick={() => void store.cancel(i.id)} disabled={busy}>
-                Cancelar
+                Cancel
               </button>
             </li>
           ))}
@@ -174,23 +174,23 @@ export function GitHubPanel({ store, state, onClose }: Props): ReactElement {
             GitHub
           </>
         }
-        meta={!status ? "conectando…" : ready ? `@${account?.login}` : "sin sesión de GitHub"}
+        meta={!status ? "connecting…" : ready ? `@${account?.login}` : "not signed in to GitHub"}
         onClose={onClose}
-        closeLabel="Cerrar panel de GitHub"
+        closeLabel="Close GitHub panel"
       />
       <div className="gh-scroll">
         {state.notice && (
           <div className={`gh-notice ${state.notice.tone}`} role={state.notice.tone === "bad" ? "alert" : "status"} data-testid="github-notice">
             <div className="gh-notice-head">
               <strong>{state.notice.title}</strong>
-              <button className="link-btn" onClick={store.dismiss} aria-label="Cerrar aviso">
+              <button className="link-btn" onClick={store.dismiss} aria-label="Dismiss">
                 ×
               </button>
             </div>
             <div>{state.notice.text}</div>
           </div>
         )}
-        {state.loadError && <div className="dp-err-text">No se pudo leer el estado de GitHub: {state.loadError}</div>}
+        {state.loadError && <div className="dp-err-text">Couldn't read GitHub status: {state.loadError}</div>}
         {account && !ready && !status?.repo && <AccountHelp account={account} onRetry={store.refresh} busy={state.refreshing} />}
         {status?.repo && status.sync && <SyncSection repo={status.repo} sync={status.sync} state={state} store={store} />}
         {status?.repo && account && !ready && <AccountHelp account={account} onRetry={store.refresh} busy={state.refreshing} />}

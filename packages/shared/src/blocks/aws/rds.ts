@@ -44,12 +44,12 @@ export const rdsBlock = defineBlock<RdsProperties, RdsSettings>()({
   settings: rdsSettings,
   nameField: "instanceIdentifier",
   fields: {
-    instanceIdentifier: derivedName("la base de datos"),
-    engineVersion: { type: "enum", hint: "Versión de PostgreSQL.", values: RDS_ENGINE_VERSIONS, default: defaults.engineVersion },
-    instanceClass: { type: "enum", hint: "Clase de instancia.", values: RDS_INSTANCE_CLASSES, default: defaults.instanceClass },
-    allocatedStorageGb: { type: "integer", hint: "Almacenamiento en GB.", range: RDS_STORAGE_LIMITS, default: defaults.allocatedStorageGb },
-    databaseName: { type: "string", hint: "Nombre de la base inicial.", default: defaults.databaseName },
-    masterUsername: { type: "string", hint: "Usuario administrador (no admin, postgres ni rdsadmin).", default: defaults.masterUsername },
+    instanceIdentifier: derivedName("the database"),
+    engineVersion: { type: "enum", hint: "PostgreSQL version.", values: RDS_ENGINE_VERSIONS, default: defaults.engineVersion },
+    instanceClass: { type: "enum", hint: "Instance class.", values: RDS_INSTANCE_CLASSES, default: defaults.instanceClass },
+    allocatedStorageGb: { type: "integer", hint: "Storage in GB.", range: RDS_STORAGE_LIMITS, default: defaults.allocatedStorageGb },
+    databaseName: { type: "string", hint: "Name of the initial database.", default: defaults.databaseName },
+    masterUsername: { type: "string", hint: "Admin username (not admin, postgres or rdsadmin).", default: defaults.masterUsername },
   },
   parse: (i) =>
     compact<RdsProperties>({
@@ -63,13 +63,13 @@ export const rdsBlock = defineBlock<RdsProperties, RdsSettings>()({
     }),
   validate: (p, errors) => {
     checkName(errors, "instanceIdentifier", p.instanceIdentifier, lowerHyphenName(63));
-    if (p.engineVersion !== undefined && !RDS_ENGINE_VERSIONS.includes(p.engineVersion)) errors.engineVersion = "Versión no soportada.";
-    if (p.instanceClass !== undefined && !RDS_INSTANCE_CLASSES.includes(p.instanceClass)) errors.instanceClass = "Clase no soportada.";
+    if (p.engineVersion !== undefined && !RDS_ENGINE_VERSIONS.includes(p.engineVersion)) errors.engineVersion = "Unsupported version.";
+    if (p.instanceClass !== undefined && !RDS_INSTANCE_CLASSES.includes(p.instanceClass)) errors.instanceClass = "Unsupported class.";
     checkInt(errors, "allocatedStorageGb", p.allocatedStorageGb, RDS_STORAGE_LIMITS);
-    checkName(errors, "databaseName", p.databaseName, pattern(/^[A-Za-z][A-Za-z0-9_]{0,62}$/, "Hasta 63 caracteres, empieza con letra y usa letras, números o guiones bajos."));
+    checkName(errors, "databaseName", p.databaseName, pattern(/^[A-Za-z][A-Za-z0-9_]{0,62}$/, "Up to 63 characters. Start with a letter and use letters, numbers or underscores."));
     checkName(errors, "masterUsername", p.masterUsername, (v) => {
-      if (!/^[A-Za-z][A-Za-z0-9_]{0,62}$/.test(v)) return "Hasta 63 caracteres, empieza con letra y usa letras, números o guiones bajos.";
-      return ["rdsadmin", "admin", "postgres"].includes(v.toLowerCase()) ? "RDS reserva este nombre." : null;
+      if (!/^[A-Za-z][A-Za-z0-9_]{0,62}$/.test(v)) return "Up to 63 characters. Start with a letter and use letters, numbers or underscores.";
+      return ["rdsadmin", "admin", "postgres"].includes(v.toLowerCase()) ? "RDS reserves this name." : null;
     });
   },
   handoff: "config",

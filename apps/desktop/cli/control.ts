@@ -102,5 +102,5 @@ export async function ensureServer(options: EnsureOptions): Promise<EnsureResult
   if (started) return { url: started.url, versionId: started.versionId, upgradePending: false };
   const tail = logTail(paths, logOffset);
   const reason = tail.split("\n").reverse().find((line) => line.startsWith(START_FAILURE))?.slice(START_FAILURE.length).trim();
-  throw new Error(reason ?? `El servidor de Bifrost no arrancó.${tail ? `\n\nÚltimas líneas de ${paths.serverLog}:\n${tail}` : ""}`);
+  throw new Error(reason ?? `The Bifrost server didn't start.${tail ? `\n\nLast lines of ${paths.serverLog}:\n${tail}` : ""}`);
 }

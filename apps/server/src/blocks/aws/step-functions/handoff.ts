@@ -22,9 +22,9 @@ export function stateMachineDefinition(t: Topology, sm: NamedNode): Record<strin
   const first = steps[0];
   if (!first)
     return {
-      Comment: `Flujo "${terraformTemplate(sm.label)}". Dibuja flechas hacia Lambdas en el diagrama para agregar pasos, o edita este archivo.`,
-      StartAt: "Inicio",
-      States: { Inicio: { Type: "Pass", End: true } },
+      Comment: `Workflow "${terraformTemplate(sm.label)}". Draw arrows to Lambdas in the diagram to add steps, or edit this file.`,
+      StartAt: "Start",
+      States: { Start: { Type: "Pass", End: true } },
     };
   const states = Object.fromEntries(
     steps.map((c, i) => {
@@ -33,7 +33,7 @@ export function stateMachineDefinition(t: Topology, sm: NamedNode): Record<strin
         c.to.statementId,
         {
           Type: "Task",
-          Comment: `Invoca la Lambda "${terraformTemplate(c.to.label)}"`,
+          Comment: `Invokes the Lambda "${terraformTemplate(c.to.label)}"`,
           Resource: "arn:aws:states:::lambda:invoke",
           Parameters: { FunctionName: `\${${sfnTemplateVariable(c.to)}}`, "Payload.$": "$" },
           OutputPath: "$.Payload",
@@ -43,7 +43,7 @@ export function stateMachineDefinition(t: Topology, sm: NamedNode): Record<strin
       ];
     }),
   );
-  return { Comment: `Flujo "${terraformTemplate(sm.label)}". Invoca las Lambdas conectadas en orden.`, StartAt: first.to.statementId, States: states };
+  return { Comment: `Workflow "${terraformTemplate(sm.label)}". Invokes the connected Lambdas in order.`, StartAt: first.to.statementId, States: states };
 }
 
 export function stateInput(t: Topology, machine: NamedNode, place: Place): unknown {
@@ -65,62 +65,62 @@ function stepFunctionsDoc(input: DocInput): string {
   const { t, n, place } = input;
   const steps = outgoing(t, n, "sfnInvoke");
   const starters = [...incoming(t, n, "eventTarget"), ...incoming(t, n, "access")];
-  const vars = steps.map((c) => `| ${code(`\${${sfnTemplateVariable(c.to)}}`)} | ARN de ${title(c.to)} | ${code(arnOf(c.to, place))} |`);
+  const vars = steps.map((c) => `| ${code(`\${${sfnTemplateVariable(c.to)}}`)} | ARN of ${title(c.to)} | ${code(arnOf(c.to, place))} |`);
   return sections(
-    header(input, "Orquesta pasos en orden. Su definición vive en esta carpeta como Amazon States Language."),
+    header(input, "Orchestrates steps in order. Its definition lives in this folder as Amazon States Language."),
     [
       identity(input, [
-        bullet("Tipo", code(settings.stepFunctions(n).workflowType)),
-        bullet("Definición", code(`${folderOf(input.slug)}${STEP_FUNCTIONS_DEFINITION_FILE}`)),
+        bullet("Type", code(settings.stepFunctions(n).workflowType)),
+        bullet("Definition", code(`${folderOf(input.slug)}${STEP_FUNCTIONS_DEFINITION_FILE}`)),
       ]),
       statusLine(input, "code"),
     ].join("\n"),
-    "## Qué lo dispara",
-    starters.length ? starters.map((c) => `- ${connectionEffect(c)}`).join("\n") : "Nada en el diagrama lo inicia todavía. Se puede iniciar a mano con StartExecution.",
-    "### Entrada de ejemplo",
+    "## What triggers it",
+    starters.length ? starters.map((c) => `- ${connectionEffect(c)}`).join("\n") : "Nothing in the diagram starts it yet. You can start it by hand with StartExecution.",
+    "### Sample input",
     fence("json", json(stateInput(t, n, place))),
-    "## Pasos",
+    "## Steps",
     steps.length
-      ? steps.map((c, i) => `${i + 1}. Estado ${code(c.to.statementId)}, invoca ${title(c.to)} con la entrada del estado y pasa su respuesta al siguiente.`).join("\n")
-      : "No tiene pasos todavía. Dibuja flechas hacia Lambdas o agrega estados en la definición.",
-    "### Definición de partida",
+      ? steps.map((c, i) => `${i + 1}. State ${code(c.to.statementId)} invokes ${title(c.to)} with the state input and passes its response to the next one.`).join("\n")
+      : "It has no steps yet. Draw arrows to Lambdas or add states to the definition.",
+    "### Starter definition",
     fence("json", json(stateMachineDefinition(t, n))),
-    "## Variables de la plantilla",
+    "## Template variables",
     sections(
-      `Terraform lee ${code(STEP_FUNCTIONS_DEFINITION_FILE)} con ${code("templatefile")}, así que las referencias de abajo se reemplazan por el ARN real al desplegar. Cualquier otro ${code("${")} del archivo debe escribirse como ${code("$${")}.`,
-      vars.length ? ["| Variable | Qué es | Valor |", "| --- | --- | --- |", ...vars].join("\n") : "No hay variables porque no hay Lambdas conectadas.",
+      `Terraform reads ${code(STEP_FUNCTIONS_DEFINITION_FILE)} with ${code("templatefile")}, so the references below are replaced with the real ARN on deploy. Any other ${code("${")} in the file must be written as ${code("$${")}.`,
+      vars.length ? ["| Variable | What it is | Value |", "| --- | --- | --- |", ...vars].join("\n") : "There are no variables because no Lambdas are connected.",
     ).trimEnd(),
-    "## Permisos IAM",
+    "## IAM permissions",
     permissionList(steps.map((c) => ({ sid: `Invoke${c.to.statementId}`, actions: ["lambda:InvokeFunction"], on: title(c.to) }))),
-    "## Contrato de salida",
-    "La salida de la ejecución es la respuesta de la última Lambda. Si un paso falla tras sus reintentos, la ejecución termina en FAILED.",
-    "## Probar",
+    "## Output contract",
+    "The execution output is the response of the last Lambda. If a step fails after its retries, the execution ends as FAILED.",
+    "## Test",
     sections(
-      "Después de desplegar, inicia una ejecución con la entrada de ejemplo y revísala en la consola de Step Functions.",
+      "After deploying, start an execution with the sample input and check it in the Step Functions console.",
       fence(
         "bash",
         `aws stepfunctions start-execution --state-machine-arn ${arnOf(n, place)} --input file://${SAMPLE_EVENT_FILE} --region ${place.region}`,
       ),
     ).trimEnd(),
-    "## Desplegar",
-    "Edita la definición, guarda y pulsa **Desplegar** en Bifrost. Un estado que invoque una Lambda nueva necesita su flecha en el diagrama, que crea el permiso y la variable de la plantilla.",
-    "## Pendientes por decidir",
+    "## Deploy",
+    "Edit the definition, save and click **Deploy** in Bifrost. A state that invokes a new Lambda needs its arrow in the diagram, which creates the permission and the template variable.",
+    "## Open decisions",
     [
-      todo(`Diseñar los estados reales en ${code(STEP_FUNCTIONS_DEFINITION_FILE)}`, !input.placeholder),
-      todo("Agregar Catch para los errores de negocio y decidir qué pasa cuando el flujo falla"),
-      todo("Definir la forma de la entrada y de la salida de cada paso"),
-      todo(`Confirmar el tipo ${code(settings.stepFunctions(n).workflowType)} (EXPRESS para flujos cortos de alto volumen)`),
+      todo(`Design the real states in ${code(STEP_FUNCTIONS_DEFINITION_FILE)}`, !input.placeholder),
+      todo("Add Catch for business errors and decide what happens when the workflow fails"),
+      todo("Define the input and output shape of each step"),
+      todo(`Confirm the type ${code(settings.stepFunctions(n).workflowType)} (EXPRESS for short, high-volume workflows)`),
     ].join("\n"),
   );
 }
 
 export const stepFunctionsHandoff: HandoffBehavior = {
   doc: stepFunctionsDoc,
-  summary: (t, n) => `Invoca ${outgoing(t, n, "sfnInvoke").length} Lambda(s) en orden.`,
+  summary: (t, n) => `Invokes ${outgoing(t, n, "sfnInvoke").length} Lambda(s) in order.`,
   starter: stepFunctionsStarter,
   arn: (name, place, account) => `arn:aws:states:${place.region}:${account}:stateMachine:${name}`,
   env: {
-    STATE_MACHINE_ARN: (to, place) => ({ meaning: `ARN de la máquina de estados ${plainTitle(to)}, para StartExecution`, example: arnOf(to, place, SAMPLE_ACCOUNT) }),
+    STATE_MACHINE_ARN: (to, place) => ({ meaning: `ARN of the state machine ${plainTitle(to)}, for StartExecution`, example: arnOf(to, place, SAMPLE_ACCOUNT) }),
   },
   sdk: {
     node: (env) => [
@@ -131,6 +131,6 @@ export const stepFunctionsHandoff: HandoffBehavior = {
   },
   sampleEvent: (t, trigger, place) => stateInput(t, trigger.from, place),
   connections: {
-    sfnInvoke: { effect: (c) => `${title(c.from)} invoca a ${title(c.to)} como uno de sus pasos.`, trigger: () => "sfn" },
+    sfnInvoke: { effect: (c) => `${title(c.from)} invokes ${title(c.to)} as one of its steps.`, trigger: () => "sfn" },
   },
 };

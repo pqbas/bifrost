@@ -11,7 +11,7 @@ async function runAws(binary: string, args: string[], env: Record<string, string
   try {
     proc = Bun.spawn([binary, ...args], { env, stdin: "ignore", stdout: "pipe", stderr: "pipe", timeout: TIMEOUT_MS });
   } catch {
-    throw new InvalidState(`No se pudo ejecutar "${binary}". Instala la AWS CLI o define BIFROST_AWS_BIN.`);
+    throw new InvalidState(`Could not run "${binary}". Install the AWS CLI or set BIFROST_AWS_BIN.`);
   }
   const [stdout, stderr, exitCode] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited]);
   return { exitCode, stdout, stderr };
@@ -39,10 +39,10 @@ export class AwsCli implements AwsAccounts {
     );
     if (exitCode !== 0)
       throw new InvalidInput(
-        `No se pudo validar el perfil "${target.profile}": ${firstLines(stderr) || `la AWS CLI terminó con código ${exitCode}`}. Si la sesión expiró, ejecuta "aws login --profile ${target.profile}" (o "aws sso login --profile ${target.profile}" si usas SSO) y vuelve a intentar.`,
+        `Could not validate the profile "${target.profile}": ${firstLines(stderr) || `the AWS CLI exited with code ${exitCode}`}. If the session expired, run "aws login --profile ${target.profile}" (or "aws sso login --profile ${target.profile}" if you use SSO) and try again.`,
       );
     const parsed = JSON.parse(stdout) as { Account?: unknown; Arn?: unknown };
-    if (typeof parsed.Account !== "string") throw new InvalidInput(`La AWS CLI no devolvió la cuenta del perfil "${target.profile}".`);
+    if (typeof parsed.Account !== "string") throw new InvalidInput(`The AWS CLI did not return the account for the profile "${target.profile}".`);
     return { account: parsed.Account, arn: typeof parsed.Arn === "string" ? parsed.Arn : "" };
   }
 }

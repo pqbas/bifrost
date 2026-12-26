@@ -4,14 +4,14 @@ import type { FormSpec } from "./spec-form";
 export const stepFunctionsSpec: FormSpec = {
   sections: [
     {
-      title: "Máquina de estados",
+      title: "State machine",
       fields: [
-        { type: "name", key: "stateMachineName", label: "Nombre" },
+        { type: "name", key: "stateMachineName", label: "Name" },
         {
           type: "segmented",
           key: "workflowType",
-          label: "Tipo",
-          options: STEP_FUNCTIONS_TYPES.map((value) => ({ value, label: value === "STANDARD" ? "Estándar" : "Exprés" })),
+          label: "Type",
+          options: STEP_FUNCTIONS_TYPES.map((value) => ({ value, label: value === "STANDARD" ? "Standard" : "Express" })),
         },
       ],
     },

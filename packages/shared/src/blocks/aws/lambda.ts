@@ -76,12 +76,12 @@ export const lambdaBlock = defineBlock<LambdaProperties, LambdaSettings>()({
   settings: lambdaSettings,
   nameField: "functionName",
   fields: {
-    functionName: derivedName("la función"),
-    runtime: { type: "enum", hint: "Runtime de la función.", values: LAMBDA_RUNTIMES, default: defaults.runtime },
-    handler: { type: "string", hint: "Formato archivo.función, por ejemplo index.handler.", default: defaults.handler },
-    memoryMb: { type: "integer", hint: "Memoria en MB.", range: LAMBDA_LIMITS.memoryMb, default: defaults.memoryMb },
-    timeoutSeconds: { type: "integer", hint: "Tiempo máximo por invocación en segundos.", range: LAMBDA_LIMITS.timeoutSeconds, default: defaults.timeoutSeconds },
-    environment: { type: "envVars", hint: "Variables de entorno extra como [{key, value}]. Las conexiones ya agregan las suyas.", default: [] },
+    functionName: derivedName("the function"),
+    runtime: { type: "enum", hint: "Function runtime.", values: LAMBDA_RUNTIMES, default: defaults.runtime },
+    handler: { type: "string", hint: "Format file.function, for example index.handler.", default: defaults.handler },
+    memoryMb: { type: "integer", hint: "Memory in MB.", range: LAMBDA_LIMITS.memoryMb, default: defaults.memoryMb },
+    timeoutSeconds: { type: "integer", hint: "Maximum time per invocation in seconds.", range: LAMBDA_LIMITS.timeoutSeconds, default: defaults.timeoutSeconds },
+    environment: { type: "envVars", hint: "Extra environment variables as [{key, value}]. Connections already add their own.", default: [] },
   },
   parse: (i) =>
     compact<LambdaProperties>({
@@ -95,19 +95,19 @@ export const lambdaBlock = defineBlock<LambdaProperties, LambdaSettings>()({
     }),
   validate: (p, errors) => {
     checkName(errors, "functionName", p.functionName, (v) =>
-      /^[A-Za-z0-9_-]{1,64}$/.test(v) ? null : "Hasta 64 caracteres, solo letras, números, guiones y guiones bajos.",
+      /^[A-Za-z0-9_-]{1,64}$/.test(v) ? null : "Up to 64 characters: only letters, numbers, hyphens and underscores.",
     );
-    if (p.runtime !== undefined && !LAMBDA_RUNTIMES.includes(p.runtime)) errors.runtime = "Runtime no soportado.";
-    checkName(errors, "handler", p.handler, (v) => (HANDLER.test(v) ? null : "Usa el formato archivo.función, por ejemplo index.handler."));
+    if (p.runtime !== undefined && !LAMBDA_RUNTIMES.includes(p.runtime)) errors.runtime = "Unsupported runtime.";
+    checkName(errors, "handler", p.handler, (v) => (HANDLER.test(v) ? null : "Use the format file.function, for example index.handler."));
     checkInt(errors, "memoryMb", p.memoryMb, LAMBDA_LIMITS.memoryMb);
     checkInt(errors, "timeoutSeconds", p.timeoutSeconds, LAMBDA_LIMITS.timeoutSeconds);
     const seen = new Set<string>();
     (p.environment ?? []).forEach((v, i) => {
       const field = `environment.${i}.key`;
-      if (!v.key) errors[field] = "Falta el nombre.";
-      else if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(v.key)) errors[field] = "Empieza con una letra y usa letras, números o guiones bajos.";
-      else if (RESERVED_ENV_KEYS.has(v.key)) errors[field] = "Lambda reserva este nombre.";
-      else if (seen.has(v.key)) errors[field] = "Nombre repetido.";
+      if (!v.key) errors[field] = "Name is required.";
+      else if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(v.key)) errors[field] = "Start with a letter and use letters, numbers or underscores.";
+      else if (RESERVED_ENV_KEYS.has(v.key)) errors[field] = "Lambda reserves this name.";
+      else if (seen.has(v.key)) errors[field] = "Duplicate name.";
       seen.add(v.key);
     });
   },

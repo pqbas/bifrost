@@ -15,19 +15,19 @@ export const propertyFields = (kind: BlockKind): Record<string, PropertyField> =
 export function propertyShapeProblem(field: PropertyField, value: unknown): string | null {
   switch (field.type) {
     case "string":
-      return typeof value === "string" ? null : "Debe ser un texto.";
+      return typeof value === "string" ? null : "Must be a string.";
     case "integer":
-      return typeof value === "number" && Number.isFinite(value) ? null : "Debe ser un número.";
+      return typeof value === "number" && Number.isFinite(value) ? null : "Must be a number.";
     case "boolean":
-      return typeof value === "boolean" ? null : "Debe ser true o false.";
+      return typeof value === "boolean" ? null : "Must be true or false.";
     case "enum":
-      return typeof value === "string" && (field.values ?? []).includes(value) ? null : `Debe ser uno de: ${(field.values ?? []).join(", ")}.`;
+      return typeof value === "string" && (field.values ?? []).includes(value) ? null : `Must be one of ${(field.values ?? []).join(", ")}.`;
     case "keyAttribute":
       return isRec(value) && typeof value.name === "string" && (KEY_TYPES as readonly unknown[]).includes(value.type)
         ? null
-        : `Debe ser {name, type} con type en ${KEY_TYPES.join(", ")}.`;
+        : `Must be {name, type} with type in ${KEY_TYPES.join(", ")}.`;
     case "envVars":
-      return Array.isArray(value) && value.every((e) => isRec(e) && typeof e.key === "string" && typeof e.value === "string") ? null : "Debe ser una lista de {key, value} de texto.";
+      return Array.isArray(value) && value.every((e) => isRec(e) && typeof e.key === "string" && typeof e.value === "string") ? null : "Must be a list of {key, value} strings.";
   }
 }
 

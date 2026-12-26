@@ -2,14 +2,14 @@ import type { ReactElement } from "react";
 import type { ChangeAction, PlanSummary, PlannedResource, ResourceStatus } from "@bifrost/shared";
 
 const SYMBOL: Record<ChangeAction, string> = { create: "+", update: "~", delete: "−", replace: "±" };
-const ACTION_TEXT: Record<ChangeAction, string> = { create: "crear", update: "cambiar", delete: "destruir", replace: "reemplazar" };
+const ACTION_TEXT: Record<ChangeAction, string> = { create: "create", update: "change", delete: "destroy", replace: "replace" };
 
 function statusText(status: ResourceStatus | null, action: ChangeAction): string {
   if (status === null) return ACTION_TEXT[action];
-  if (status === "pending") return "pendiente";
-  if (status === "failed") return "falló";
-  if (status === "running") return action === "delete" ? "destruyendo…" : action === "update" ? "cambiando…" : "creando…";
-  return action === "delete" ? "destruido" : action === "update" ? "cambiado" : "creado";
+  if (status === "pending") return "pending";
+  if (status === "failed") return "failed";
+  if (status === "running") return action === "delete" ? "destroying…" : action === "update" ? "changing…" : "creating…";
+  return action === "delete" ? "destroyed" : action === "update" ? "changed" : "created";
 }
 
 interface Group {
@@ -22,7 +22,7 @@ function groupResources(resources: PlannedResource[], labels: ReadonlyMap<string
   const groups = new Map<string, Group>();
   for (const r of resources) {
     const key = r.nodeIds.join("|") || "project";
-    const title = r.nodeIds.length ? r.nodeIds.map((id) => labels.get(id) ?? "Bloque borrado").join(" → ") : "Proyecto";
+    const title = r.nodeIds.length ? r.nodeIds.map((id) => labels.get(id) ?? "Deleted block").join(" → ") : "Project";
     const group = groups.get(key) ?? { key, title, resources: [] };
     group.resources.push(r);
     groups.set(key, group);
@@ -34,13 +34,13 @@ export function PlanCounts({ plan }: { plan: PlanSummary }): ReactElement {
   return (
     <div className="dp-counts" data-testid="deploy-counts">
       <span className={`dp-count add${plan.add ? "" : " zero"}`}>
-        <strong>+{plan.add}</strong> crear
+        <strong>+{plan.add}</strong> create
       </span>
       <span className={`dp-count change${plan.change ? "" : " zero"}`}>
-        <strong>~{plan.change}</strong> cambiar
+        <strong>~{plan.change}</strong> change
       </span>
       <span className={`dp-count destroy${plan.destroy ? "" : " zero"}`}>
-        <strong>−{plan.destroy}</strong> destruir
+        <strong>−{plan.destroy}</strong> destroy
       </span>
     </div>
   );

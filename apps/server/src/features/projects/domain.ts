@@ -90,16 +90,16 @@ export function summarize(
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
 export function describeFootprint(footprint: DeployedFootprint): string {
-  const where = [footprint.account && `la cuenta ${footprint.account}`, footprint.region && `la región ${footprint.region}`].filter(Boolean).join(", ");
-  return `${plural(footprint.resources, "recurso desplegado", "recursos desplegados")} en AWS${where ? ` (${where})` : ""}`;
+  const where = [footprint.account && `account ${footprint.account}`, footprint.region && `region ${footprint.region}`].filter(Boolean).join(", ");
+  return `${plural(footprint.resources, "deployed resource", "deployed resources")} in AWS${where ? ` (${where})` : ""}`;
 }
 
 export function ensureCanDelete(project: Project, cloud: CloudFootprint, confirmation: string | null): void {
   if (cloud.busy)
-    throw new Conflict(`Hay una operación de despliegue en curso para «${project.name}». Espera a que termine o cancélala antes de eliminar el proyecto.`);
+    throw new Conflict(`A deploy operation is in progress for "${project.name}". Wait for it to finish or cancel it before deleting the project.`);
   if (cloud.resources > 0 && confirmation?.trim() !== project.name)
     throw new Conflict(
-      `«${project.name}» tiene ${describeFootprint(cloud)}. Destrúyelos desde el panel Deploy o confirma escribiendo el nombre del proyecto.`,
+      `"${project.name}" has ${describeFootprint(cloud)}. Destroy them from the Deploy panel or confirm by typing the project name.`,
     );
 }
 

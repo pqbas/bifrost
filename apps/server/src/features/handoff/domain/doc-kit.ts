@@ -16,7 +16,7 @@ export interface DocInput {
 }
 
 export const GENERATED_NOTE =
-  "> Bifrost genera este documento a partir del diagrama y lo reescribe cada vez que el diagrama cambia, así que no lo edites aquí. El código de esta carpeta sí es tuyo.";
+  "> Bifrost generates this document from the diagram and rewrites it every time the diagram changes, so do not edit it here. The code in this folder is yours.";
 
 export const code = markdownCode;
 export const title = (n: NamedNode): string => markdown(plainTitle(n));
@@ -33,7 +33,7 @@ export const sections = (...parts: Array<string | false | null | undefined>): st
 export const folderOf = (slug: string): string => `${CODE_DIR}/${slug}/`;
 
 function regionText(place: Place): string {
-  return place.regionKnown ? code(place.region) : `${code(place.region)} por defecto, o la que elijas al desplegar`;
+  return place.regionKnown ? code(place.region) : `${code(place.region)} by default, or the one you pick when deploying`;
 }
 
 export function header(input: DocInput, what: string): string {
@@ -44,44 +44,44 @@ export function identity(input: DocInput, extra: string[] = []): string {
   const { n, place } = input;
   const arn = arnOf(n, place);
   return [
-    "## Qué es",
+    "## What it is",
     "",
-    bullet("Servicio", `${BLOCKS[n.kind].label} (${BLOCKS[n.kind].tech})`),
-    bullet("Nombre físico", code(physical(n, place))),
+    bullet("Service", `${BLOCKS[n.kind].label} (${BLOCKS[n.kind].tech})`),
+    bullet("Physical name", code(physical(n, place))),
     ...(arn ? [bullet("ARN", code(arn))] : []),
-    bullet("Región", regionText(place)),
+    bullet("Region", regionText(place)),
     ...extra,
-    bullet("Carpeta", code(folderOf(input.slug))),
+    bullet("Folder", code(folderOf(input.slug))),
   ].join("\n");
 }
 
 export function envTable(env: readonly EnvVarFact[]): string {
-  if (!env.length) return "No tiene variables de entorno. Dibuja una flecha desde este bloque hacia una tabla, cola, bucket u otro servicio y Bifrost crea la variable y el permiso.";
+  if (!env.length) return "It has no environment variables. Draw an arrow from this block to a table, queue, bucket or other service and Bifrost creates the variable and the permission.";
   return [
-    "| Variable | Qué es | Ejemplo |",
+    "| Variable | What it is | Example |",
     "| --- | --- | --- |",
     ...env.map((e) => `| ${code(e.key)} | ${markdown(e.meaning)} | ${e.example ? code(e.example).replace(/\|/g, "\\|") : ""} |`),
   ].join("\n");
 }
 
 export function permissionList(perms: readonly PermissionFact[]): string {
-  if (!perms.length) return "Solo los permisos básicos de su rol.";
-  return perms.map((p) => bullet(p.sid, `${p.actions.map(code).join(", ")} sobre ${p.on}`)).join("\n");
+  if (!perms.length) return "Only the basic permissions of its role.";
+  return perms.map((p) => bullet(p.sid, `${p.actions.map(code).join(", ")} on ${p.on}`)).join("\n");
 }
 
 export function connectionEffect(c: Connection): string {
-  if (c.kind === "access") return `${title(c.from)} puede usar ${title(c.to)} (${accessGrant(c).env.map(([k]) => k).join(", ") || "permisos IAM"}).`;
+  if (c.kind === "access") return `${title(c.from)} can use ${title(c.to)} (${accessGrant(c).env.map(([k]) => k).join(", ") || "IAM permissions"}).`;
   return handoffConnection(c.kind).effect(c);
 }
 
 export function connectedList(t: Topology, n: NamedNode, place: Place): string {
-  const out = outgoing(t, n).map((c) => `- ${title(c.to)}, nombre ${code(physical(c.to, place))}. ${connectionEffect(c)}`);
-  const inc = incoming(t, n).map((c) => `- ${title(c.from)}, nombre ${code(physical(c.from, place))}. ${connectionEffect(c)}`);
+  const out = outgoing(t, n).map((c) => `- ${title(c.to)}, name ${code(physical(c.to, place))}. ${connectionEffect(c)}`);
+  const inc = incoming(t, n).map((c) => `- ${title(c.from)}, name ${code(physical(c.from, place))}. ${connectionEffect(c)}`);
   const all = [...inc, ...out];
-  return all.length ? all.join("\n") : "Todavía no tiene conexiones en el diagrama.";
+  return all.length ? all.join("\n") : "It has no connections in the diagram yet.";
 }
 
 export function statusLine(input: DocInput, mode: HandoffMode): string {
-  if (mode === "config") return bullet("Estado", "bloque de configuración, sin código propio. Revisa las decisiones pendientes.");
-  return bullet("Estado", input.placeholder ? `código provisional, ${code(input.entry ?? "")} sigue igual al punto de partida` : "código propio del equipo");
+  if (mode === "config") return bullet("Status", "configuration block, no code of its own. Review the open decisions.");
+  return bullet("Status", input.placeholder ? `placeholder code, ${code(input.entry ?? "")} is still the starter` : "the team's own code");
 }

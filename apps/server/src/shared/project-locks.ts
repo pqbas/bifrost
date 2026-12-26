@@ -3,8 +3,8 @@ import { Conflict } from "./errors.js";
 export type ProjectOperation = "deploy" | "github";
 
 const BUSY: Record<ProjectOperation, string> = {
-  deploy: "Hay un despliegue en curso en este proyecto. Espera a que termine e inténtalo de nuevo.",
-  github: "Hay una operación de GitHub en curso en este proyecto. Espera a que termine e inténtalo de nuevo.",
+  deploy: "A deploy is in progress in this project. Wait for it to finish and try again.",
+  github: "A GitHub operation is in progress in this project. Wait for it to finish and try again.",
 };
 
 export class ProjectLocks {

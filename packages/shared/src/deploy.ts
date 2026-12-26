@@ -145,7 +145,7 @@ export interface DeployProfilesResponse {
   profiles: string[];
 }
 
-export const DESTROY_CONFIRMATION = "destruir";
+export const DESTROY_CONFIRMATION = "destroy";
 
 export interface DeployStartRequest {
   kind: DeployKind;

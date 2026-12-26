@@ -57,16 +57,16 @@ export const sqsBlock = defineBlock<SqsProperties, SqsSettings>()({
   nameField: "queueName",
   physicalSuffix: (p) => (p.fifo === true ? FIFO_SUFFIX : ""),
   fields: {
-    queueName: derivedName("la cola"),
-    fifo: { type: "boolean", hint: "Cola FIFO. Un SNS estándar no puede entregarle mensajes.", default: defaults.fifo },
-    visibilityTimeoutSeconds: { type: "integer", hint: "Si falta, 6 veces el timeout de la Lambda consumidora.", range: SQS_LIMITS.visibilityTimeoutSeconds },
-    messageRetentionSeconds: { type: "integer", hint: "Retención de mensajes en segundos.", range: SQS_LIMITS.messageRetentionSeconds, default: defaults.messageRetentionSeconds },
-    deadLetterQueue: { type: "boolean", hint: "Crea una cola de mensajes fallidos.", default: defaults.deadLetterQueue },
-    maxReceiveCount: { type: "integer", hint: "Intentos antes de pasar a la DLQ.", range: SQS_LIMITS.maxReceiveCount, default: defaults.maxReceiveCount },
-    batchSize: { type: "integer", hint: "Mensajes por lote para la Lambda (FIFO hasta 10).", range: SQS_LIMITS.batchSize, default: defaults.batchSize },
+    queueName: derivedName("the queue"),
+    fifo: { type: "boolean", hint: "FIFO queue. A standard SNS topic can't deliver messages to it.", default: defaults.fifo },
+    visibilityTimeoutSeconds: { type: "integer", hint: "If empty, 6 times the consuming Lambda's timeout.", range: SQS_LIMITS.visibilityTimeoutSeconds },
+    messageRetentionSeconds: { type: "integer", hint: "Message retention in seconds.", range: SQS_LIMITS.messageRetentionSeconds, default: defaults.messageRetentionSeconds },
+    deadLetterQueue: { type: "boolean", hint: "Creates a dead-letter queue.", default: defaults.deadLetterQueue },
+    maxReceiveCount: { type: "integer", hint: "Attempts before moving to the DLQ.", range: SQS_LIMITS.maxReceiveCount, default: defaults.maxReceiveCount },
+    batchSize: { type: "integer", hint: "Messages per batch for the Lambda (FIFO up to 10).", range: SQS_LIMITS.batchSize, default: defaults.batchSize },
     batchWindowSeconds: {
       type: "integer",
-      hint: "Espera para juntar el lote, obligatoria con más de 10 mensajes y no admitida en FIFO.",
+      hint: "Wait to fill the batch. Required with more than 10 messages and not allowed with FIFO.",
       range: SQS_LIMITS.batchWindowSeconds,
       default: defaults.batchWindowSeconds,
     },
@@ -86,10 +86,10 @@ export const sqsBlock = defineBlock<SqsProperties, SqsSettings>()({
   validate: (p, errors) => {
     checkName(errors, "queueName", p.queueName, (v) => {
       const fifo = p.fifo === true;
-      if (fifo && !v.endsWith(FIFO_SUFFIX)) return "Una cola FIFO debe terminar en .fifo.";
-      if (!fifo && v.endsWith(FIFO_SUFFIX)) return "Solo una cola FIFO puede terminar en .fifo.";
+      if (fifo && !v.endsWith(FIFO_SUFFIX)) return "A FIFO queue name must end in .fifo.";
+      if (!fifo && v.endsWith(FIFO_SUFFIX)) return "Only a FIFO queue name can end in .fifo.";
       const base = fifo ? v.slice(0, -FIFO_SUFFIX.length) : v;
-      if (!/^[A-Za-z0-9_-]+$/.test(base)) return "Solo letras, números, guiones y guiones bajos.";
+      if (!/^[A-Za-z0-9_-]+$/.test(base)) return "Only letters, numbers, hyphens and underscores.";
       return v.length > 80 ? "Hasta 80 caracteres." : null;
     });
     checkInt(errors, "visibilityTimeoutSeconds", p.visibilityTimeoutSeconds, SQS_LIMITS.visibilityTimeoutSeconds);
@@ -99,17 +99,17 @@ export const sqsBlock = defineBlock<SqsProperties, SqsSettings>()({
     checkInt(errors, "batchWindowSeconds", p.batchWindowSeconds, SQS_LIMITS.batchWindowSeconds);
     const batch = p.batchSize ?? defaults.batchSize;
     const window = p.batchWindowSeconds ?? defaults.batchWindowSeconds;
-    if (p.fifo === true && batch > SQS_FIFO_MAX_BATCH && !errors.batchSize) errors.batchSize = `Una cola FIFO entrega hasta ${SQS_FIFO_MAX_BATCH} mensajes por lote.`;
+    if (p.fifo === true && batch > SQS_FIFO_MAX_BATCH && !errors.batchSize) errors.batchSize = `A FIFO queue delivers up to ${SQS_FIFO_MAX_BATCH} messages per batch.`;
     else if (batch > SQS_FIFO_MAX_BATCH && window < 1 && !errors.batchSize && !errors.batchWindowSeconds)
-      errors.batchWindowSeconds = `Con más de ${SQS_FIFO_MAX_BATCH} mensajes por lote la ventana debe ser de al menos 1 s.`;
-    if (p.fifo === true && window > 0 && !errors.batchWindowSeconds) errors.batchWindowSeconds = "Una cola FIFO no admite ventana de espera.";
+      errors.batchWindowSeconds = `With more than ${SQS_FIFO_MAX_BATCH} messages per batch, the window must be at least 1 s.`;
+    if (p.fifo === true && window > 0 && !errors.batchWindowSeconds) errors.batchWindowSeconds = "A FIFO queue doesn't allow a batch window.";
   },
   handoff: "config",
   wiring: {
     targets: { lambda: "consumeQueue" },
     accessTarget: true,
-    sendReason: "SQS solo puede entregar mensajes a una Lambda que los consuma. Pon una Lambda entre ambos.",
+    sendReason: "SQS can only deliver messages to a Lambda that consumes them. Put a Lambda in between.",
     rejectIncoming: (kind, p) =>
-      kind === "snsSubscription" && sqsSettings(p).fifo ? "Un tema SNS estándar no puede entregar a una cola FIFO. Desactiva FIFO en la cola." : null,
+      kind === "snsSubscription" && sqsSettings(p).fifo ? "A standard SNS topic can't deliver to a FIFO queue. Turn off FIFO on the queue." : null,
   },
 });

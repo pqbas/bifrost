@@ -69,7 +69,7 @@ describe("deploy API", () => {
     expect((await app.request(DEPLOY_API.runLog(id, "nope-1"))).status).toBe(404);
 
     expect((await app.request(DEPLOY_API.start(id), post({ kind: "destroy", account }))).status).toBe(400);
-    expect((await app.request(DEPLOY_API.start(id), post({ kind: "destroy", account, confirm: "destruir" }))).status).toBe(202);
+    expect((await app.request(DEPLOY_API.start(id), post({ kind: "destroy", account, confirm: "destroy" }))).status).toBe(202);
     await deploy.idle(id);
     const gone = (await (await app.request(DEPLOY_API.status(id))).json()) as DeployStatusResponse;
     expect(gone.run?.kind).toBe("destroy");

@@ -115,7 +115,7 @@ describe("properties of the new services", () => {
   });
 
   test("invalid values are rejected with field messages", () => {
-    expect(validateProperties({ kind: "rds", masterUsername: "postgres" }).masterUsername).toContain("reserva");
+    expect(validateProperties({ kind: "rds", masterUsername: "postgres" }).masterUsername).toContain("reserves");
     expect(validateProperties({ kind: "redis", clusterId: "Bad_Name" }).clusterId).toBeDefined();
     expect(validateProperties({ kind: "s3", bucketName: "Has.Upper" }).bucketName).toBeDefined();
     expect(validateProperties({ kind: "alb", loadBalancerName: "a".repeat(33) }).loadBalancerName).toBeDefined();

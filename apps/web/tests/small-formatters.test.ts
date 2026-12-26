@@ -9,13 +9,13 @@ describe("GitHub panel formatting", () => {
   const before = (seconds: number): string => new Date(now - seconds * 1000).toISOString();
 
   test("relative times", () => {
-    expect(ago(null, now)).toBe("nunca");
-    expect(ago(before(10), now)).toBe("hace un momento");
-    expect(ago(before(-60), now)).toBe("hace un momento");
-    expect(ago(before(5 * 60), now)).toBe("hace 5 min");
-    expect(ago(before(3 * 3600), now)).toBe("hace 3 h");
-    expect(ago(before(30 * 3600), now)).toBe("ayer");
-    expect(ago(before(4 * 86400), now)).toBe("hace 4 días");
+    expect(ago(null, now)).toBe("never");
+    expect(ago(before(10), now)).toBe("just now");
+    expect(ago(before(-60), now)).toBe("just now");
+    expect(ago(before(5 * 60), now)).toBe("5 min ago");
+    expect(ago(before(3 * 3600), now)).toBe("3 h ago");
+    expect(ago(before(30 * 3600), now)).toBe("yesterday");
+    expect(ago(before(4 * 86400), now)).toBe("4 days ago");
   });
 
   test("counts pick singular or plural", () => {
@@ -29,12 +29,12 @@ describe("project cloud summary", () => {
     const cloud = { resources: 1, account: "1234", region: "us-east-1", busy: false };
     expect(isDeployed(cloud)).toBe(true);
     expect(isDeployed({ ...cloud, resources: 0 })).toBe(false);
-    expect(resourcesText(2)).toBe("2 recursos");
-    expect(whereText(cloud)).toBe("cuenta 1234 · us-east-1");
+    expect(resourcesText(2)).toBe("2 resources");
+    expect(whereText(cloud)).toBe("account 1234 · us-east-1");
     expect(whereText({ ...cloud, account: null, region: null })).toBe("");
-    expect(cloudTitle(cloud)).toBe("1 recurso desplegado en AWS (cuenta 1234 · us-east-1)");
-    expect(cloudTitle({ ...cloud, resources: 3, account: null, region: null })).toBe("3 recursos desplegados en AWS");
-    expect(cloudTitle({ ...cloud, busy: true })).toBe("Hay una operación de despliegue en curso");
+    expect(cloudTitle(cloud)).toBe("1 resource deployed in AWS (account 1234 · us-east-1)");
+    expect(cloudTitle({ ...cloud, resources: 3, account: null, region: null })).toBe("3 resources deployed in AWS");
+    expect(cloudTitle({ ...cloud, busy: true })).toBe("A deploy is in progress");
   });
 });
 

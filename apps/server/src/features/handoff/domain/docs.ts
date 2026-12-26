@@ -12,8 +12,8 @@ export const blockSummary = (t: Topology, n: NamedNode): string => serverBlock(n
 
 export function orphanDoc(slug: string): string {
   return sections(
-    `# Carpeta ${code(folderOf(slug))} sin bloque`,
-    "> Bifrost genera este documento.",
-    "El bloque de esta carpeta ya no está en el diagrama. Bifrost no borra el código de nadie, así que la carpeta queda aquí y ya no se despliega. Bórrala a mano cuando ya no la necesites.",
+    `# Folder ${code(folderOf(slug))} without a block`,
+    "> Bifrost generates this document.",
+    "The block for this folder is no longer in the diagram. Bifrost never deletes anyone's code, so the folder stays here and is no longer deployed. Delete it by hand when you no longer need it.",
   );
 }

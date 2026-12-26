@@ -7,7 +7,7 @@ import "./agent.css";
 export function McpButton(): ReactElement {
   const state = useAgentState();
   const view = agentView(state, useNow());
-  const title = view.connected ? `Conectado${view.client ? ` con ${view.client}` : ""}` : "Conectar Claude";
+  const title = view.connected ? `Connected${view.client ? ` to ${view.client}` : ""}` : "Connect Claude";
   return (
     <>
       <button type="button" className="btn ghost mcp-trigger" onClick={openAgentDialog} title={title} aria-label={title} data-testid="mcp-open" data-connected={view.connected}>

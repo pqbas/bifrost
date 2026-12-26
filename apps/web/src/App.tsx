@@ -18,7 +18,7 @@ type ProjectLoad =
 function Message({ text }: { text: string }): ReactElement {
   return (
     <div className="app">
-      <TopBar crumbs={<Crumb href={homePath}>Proyectos</Crumb>} />
+      <TopBar crumbs={<Crumb href={homePath}>Projects</Crumb>} />
       <main className="workspace">
         <div className="notice" data-testid="project-message">
           {text}
@@ -52,9 +52,9 @@ function ProjectPage({ id, theme, onToggleTheme }: { id: string; theme: Theme; o
     document.title = name ? `${name} · Bifrost` : "Bifrost";
   }, [name]);
 
-  if (load.state === "loading") return <Message text="Cargando proyecto…" />;
-  if (load.state === "missing") return <Message text="Este proyecto no existe o fue eliminado." />;
-  if (load.state === "error") return <Message text="No se pudo conectar con Bifrost." />;
+  if (load.state === "loading") return <Message text="Loading project…" />;
+  if (load.state === "missing") return <Message text="This project doesn't exist or was deleted." />;
+  if (load.state === "error") return <Message text="Couldn't connect to Bifrost." />;
   return (
     <ReactFlowProvider key={load.project.id}>
       <ProjectView
@@ -79,7 +79,7 @@ export function App(): ReactElement {
     route.page === "project" ? (
       <ProjectPage key={route.id} id={route.id} theme={theme} onToggleTheme={toggle} />
     ) : route.page === "missing" ? (
-      <Message text="Esta página no existe." />
+      <Message text="This page doesn't exist." />
     ) : (
       <Home theme={theme} onToggleTheme={toggle} />
     );

@@ -36,9 +36,9 @@ export const redisBlock = defineBlock<RedisProperties, RedisSettings>()({
   settings: redisSettings,
   nameField: "clusterId",
   fields: {
-    clusterId: derivedName("el clúster"),
-    nodeType: { type: "enum", hint: "Tipo de nodo.", values: REDIS_NODE_TYPES, default: defaults.nodeType },
-    engineVersion: { type: "enum", hint: "Versión de Redis.", values: REDIS_ENGINE_VERSIONS, default: defaults.engineVersion },
+    clusterId: derivedName("the cluster"),
+    nodeType: { type: "enum", hint: "Node type.", values: REDIS_NODE_TYPES, default: defaults.nodeType },
+    engineVersion: { type: "enum", hint: "Redis version.", values: REDIS_ENGINE_VERSIONS, default: defaults.engineVersion },
   },
   parse: (i) =>
     compact<RedisProperties>({
@@ -49,8 +49,8 @@ export const redisBlock = defineBlock<RedisProperties, RedisSettings>()({
     }),
   validate: (p, errors) => {
     checkName(errors, "clusterId", p.clusterId, lowerHyphenName(40));
-    if (p.nodeType !== undefined && !REDIS_NODE_TYPES.includes(p.nodeType)) errors.nodeType = "Tipo no soportado.";
-    if (p.engineVersion !== undefined && !REDIS_ENGINE_VERSIONS.includes(p.engineVersion)) errors.engineVersion = "Versión no soportada.";
+    if (p.nodeType !== undefined && !REDIS_NODE_TYPES.includes(p.nodeType)) errors.nodeType = "Unsupported type.";
+    if (p.engineVersion !== undefined && !REDIS_ENGINE_VERSIONS.includes(p.engineVersion)) errors.engineVersion = "Unsupported version.";
   },
   handoff: null,
   wiring: { accessTarget: true, sendReason: receiverOnlyReason(label) },

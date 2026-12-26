@@ -6,7 +6,7 @@ import { json, SAMPLE_TIME, sampleMessage } from "../../../features/handoff/doma
 import type { HandoffBehavior } from "../../model.js";
 import { RULE_NAME_MAX } from "./terraform.js";
 
-export const sampleDetailType = "EjemploCreado";
+export const sampleDetailType = "SampleCreated";
 
 export function sampleBusEvent(bus: NamedNode, place: Place): Record<string, unknown> {
   return {
@@ -38,41 +38,41 @@ function eventbridgeDoc(input: DocInput): string {
   const publishers = incoming(t, n, "access");
   const targets = outgoing(t, n);
   return sections(
-    header(input, "Bus de eventos con una regla que enruta los eventos que coinciden con su patrón."),
-    [identity(input, [bullet("Regla", code(ruleName))]), statusLine(input, "config")].join("\n"),
-    "## Patrón de la regla",
-    sections(`La regla deja pasar todo evento cuyo source sea ${code(s.eventSource)}. Se cambia en la propiedad **Fuente del evento** del bloque.`, fence("json", json({ source: [s.eventSource] }))).trimEnd(),
-    "## Destinos",
-    targets.length ? targets.map((c) => `- ${connectionEffect(c)}`).join("\n") : "La regla no tiene destinos, así que los eventos no van a ninguna parte.",
-    "## Quién publica",
+    header(input, "Event bus with a rule that routes the events matching its pattern."),
+    [identity(input, [bullet("Rule", code(ruleName))]), statusLine(input, "config")].join("\n"),
+    "## Rule pattern",
+    sections(`The rule lets through every event whose source is ${code(s.eventSource)}. Change it in the block's **Event source** property.`, fence("json", json({ source: [s.eventSource] }))).trimEnd(),
+    "## Targets",
+    targets.length ? targets.map((c) => `- ${connectionEffect(c)}`).join("\n") : "The rule has no targets, so events go nowhere.",
+    "## Who publishes",
     publishers.length
-      ? publishers.map((c) => `- ${title(c.from)}, con la variable ${code(`${n.envPrefix}_EVENT_BUS_NAME`)} y el permiso ${code("events:PutEvents")}.`).join("\n")
-      : "Nadie publica todavía en el diagrama. Se puede publicar con PutEvents desde cualquier servicio con permiso sobre el bus.",
-    "## Evento de ejemplo",
-    sections("Así llega un evento a los destinos.", fence("json", json(sampleBusEvent(n, place)))).trimEnd(),
-    "### Enviar un evento de prueba",
+      ? publishers.map((c) => `- ${title(c.from)}, with the variable ${code(`${n.envPrefix}_EVENT_BUS_NAME`)} and the ${code("events:PutEvents")} permission.`).join("\n")
+      : "Nothing in the diagram publishes yet. Any service with permission on the bus can publish with PutEvents.",
+    "## Sample event",
+    sections("This is how an event reaches the targets.", fence("json", json(sampleBusEvent(n, place)))).trimEnd(),
+    "### Send a test event",
     sections(
-      `Guarda esta entrada como ${code("entries.json")} y envíala.`,
+      `Save this entry as ${code("entries.json")} and send it.`,
       fence("json", json([samplePutEventsEntry(n, place)])),
       fence("bash", `aws events put-events --entries file://entries.json --region ${place.region}`),
     ).trimEnd(),
-    "## Pendientes por decidir",
+    "## Open decisions",
     [
-      todo("Definir los detail-type y la forma de detail de cada evento"),
-      todo("Afinar el patrón por detail-type o por campos de detail si hay destinos que no necesitan todo"),
-      todo("Decidir reintentos y cola de fallidos por destino (Bifrost todavía no los configura)"),
-      todo("Decidir si conviene un archivo del bus para poder reproducir eventos"),
+      todo("Define the detail-type values and the detail shape of each event"),
+      todo("Narrow the pattern by detail-type or detail fields if some targets do not need everything"),
+      todo("Decide retries and a dead-letter queue per target (Bifrost does not configure them yet)"),
+      todo("Decide whether a bus archive is worth having to replay events"),
     ].join("\n"),
   );
 }
 
 export const eventbridgeHandoff: HandoffBehavior = {
   doc: eventbridgeDoc,
-  summary: (_t, n) => `Regla por source ${settings.eventbridge(n).eventSource}.`,
+  summary: (_t, n) => `Rule by source ${settings.eventbridge(n).eventSource}.`,
   buildRank: 4,
   arn: (name, place, account) => `arn:aws:events:${place.region}:${account}:event-bus/${name}`,
   env: {
-    EVENT_BUS_NAME: (to, place) => ({ meaning: `Nombre del bus ${plainTitle(to)}, para PutEvents`, example: physical(to, place) }),
+    EVENT_BUS_NAME: (to, place) => ({ meaning: `Name of the bus ${plainTitle(to)}, for PutEvents`, example: physical(to, place) }),
   },
   sdk: {
     node: (env) => [
@@ -86,6 +86,6 @@ export const eventbridgeHandoff: HandoffBehavior = {
   },
   sampleEvent: (_t, trigger, place) => sampleBusEvent(trigger.from, place),
   connections: {
-    eventTarget: { effect: (c) => `La regla de ${title(c.from)} envía los eventos que coinciden a ${title(c.to)}.`, trigger: () => "eventbridge" },
+    eventTarget: { effect: (c) => `The rule on ${title(c.from)} sends matching events to ${title(c.to)}.`, trigger: () => "eventbridge" },
   },
 };

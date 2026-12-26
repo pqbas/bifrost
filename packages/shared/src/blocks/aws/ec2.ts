@@ -37,10 +37,10 @@ export const ec2Block = defineBlock<Ec2Properties, Ec2Settings>()({
   settings: ec2Settings,
   nameField: "instanceName",
   fields: {
-    instanceName: derivedName("la instancia"),
-    instanceType: { type: "enum", hint: "Tipo de instancia.", values: EC2_INSTANCE_TYPES, default: defaults.instanceType },
-    appPort: { type: "integer", hint: "Puerto donde escucha la aplicación.", range: PORT_LIMITS, default: defaults.appPort },
-    openToInternet: { type: "boolean", hint: "Abre el puerto de la aplicación a internet.", default: defaults.openToInternet },
+    instanceName: derivedName("the instance"),
+    instanceType: { type: "enum", hint: "Instance type.", values: EC2_INSTANCE_TYPES, default: defaults.instanceType },
+    appPort: { type: "integer", hint: "Port the app listens on.", range: PORT_LIMITS, default: defaults.appPort },
+    openToInternet: { type: "boolean", hint: "Opens the app port to the internet.", default: defaults.openToInternet },
   },
   parse: (i) =>
     compact<Ec2Properties>({
@@ -51,8 +51,8 @@ export const ec2Block = defineBlock<Ec2Properties, Ec2Settings>()({
       openToInternet: flag(i, "openToInternet"),
     }),
   validate: (p, errors) => {
-    checkName(errors, "instanceName", p.instanceName, (v) => (v.length <= 255 ? null : "Hasta 255 caracteres."));
-    if (p.instanceType !== undefined && !EC2_INSTANCE_TYPES.includes(p.instanceType)) errors.instanceType = "Tipo no soportado.";
+    checkName(errors, "instanceName", p.instanceName, (v) => (v.length <= 255 ? null : "Up to 255 characters."));
+    if (p.instanceType !== undefined && !EC2_INSTANCE_TYPES.includes(p.instanceType)) errors.instanceType = "Unsupported type.";
     checkInt(errors, "appPort", p.appPort, PORT_LIMITS);
   },
   handoff: "code",

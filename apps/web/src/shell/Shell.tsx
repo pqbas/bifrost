@@ -9,8 +9,8 @@ import "./shell.css";
 export function TopBar({ crumbs, actions, onOpenPalette }: { crumbs?: ReactNode; actions?: ReactNode; onOpenPalette?: () => void }): ReactElement {
   return (
     <header className="topbar">
-      <nav className="topbar-crumbs" aria-label="Ubicación">
-        <a className="topbar-brand" href={homePath} onClick={followLink(homePath)} data-testid="back-home" aria-label="Bifrost, ir a proyectos">
+      <nav className="topbar-crumbs" aria-label="Location">
+        <a className="topbar-brand" href={homePath} onClick={followLink(homePath)} data-testid="back-home" aria-label="Bifrost, go to projects">
           <LogoMark />
           <span>Bifrost</span>
         </a>
@@ -18,7 +18,7 @@ export function TopBar({ crumbs, actions, onOpenPalette }: { crumbs?: ReactNode;
       </nav>
       <div className="topbar-actions">
         {onOpenPalette && (
-          <button type="button" className="btn ghost icon" onClick={onOpenPalette} data-testid="command-palette-open" aria-label="Buscar" title={`Buscar  ${MOD_KEY}K`}>
+          <button type="button" className="btn ghost icon" onClick={onOpenPalette} data-testid="command-palette-open" aria-label="Search" title={`Search  ${MOD_KEY}K`}>
             <Search size={15} />
           </button>
         )}
@@ -78,7 +78,7 @@ export function ActivityBar({ top, bottom }: { top: ActivityItem[]; bottom?: Act
     </button>
   );
   return (
-    <nav className="activity-bar" aria-label="Vistas">
+    <nav className="activity-bar" aria-label="Views">
       <div className="activity-group">{top.map(render)}</div>
       {bottom && <div className="activity-group">{bottom.map(render)}</div>}
     </nav>
@@ -117,7 +117,7 @@ export function PanelHeader({ title, meta, actions, onClose, closeLabel }: { tit
       <div className="panel-head-actions">
         {actions}
         {onClose && (
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={closeLabel ?? "Cerrar panel"} title={closeLabel ?? "Cerrar panel"}>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={closeLabel ?? "Close panel"} title={closeLabel ?? "Close panel"}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>

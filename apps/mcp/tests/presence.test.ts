@@ -21,11 +21,11 @@ test("the MCP identifies its session and AI client, so Bifrost shows it connecte
   await Bun.sleep(5);
   expect(presence.status().sessions[0]).toMatchObject({ id: "test-session-1234", active: true });
 
-  await ai.callTool({ name: "create_project", arguments: { name: "Pedidos" } });
-  await ai.callTool({ name: "add_block", arguments: { project: "Pedidos", kind: "lambda", name: "Orders" } });
+  await ai.callTool({ name: "create_project", arguments: { name: "Orders project" } });
+  await ai.callTool({ name: "add_block", arguments: { project: "Orders project", kind: "lambda", name: "Orders" } });
   const status = presence.status();
   expect(status.sessions[0]?.client).toBe("claude-code 9.9.9");
-  expect(status.lastAction).toMatchObject({ projectName: "Pedidos" });
+  expect(status.lastAction).toMatchObject({ projectName: "Orders project" });
   expect(status.lastAction?.summary).toContain('"Orders"');
 
   await leave();

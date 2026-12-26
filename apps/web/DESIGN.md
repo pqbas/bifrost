@@ -45,7 +45,7 @@ Dots (`.dot.ok`, `.dot.run`, …) and badges (`.badge.ok`, …) carry these stat
 
 - **Less is more:** no usage hints or explanatory paragraphs in panels and dialogs, only cost or data-loss warnings. Secondary actions (theme, .zip handoff, clear) live in the `⌘K` palette.
 
-- **Top bar:** brand and breadcrumb (Proyectos / project name, renamed inline), a search icon for the command palette, MCP and the Desplegar button.
+- **Top bar:** brand and breadcrumb (Projects / project name, renamed inline), a search icon for the command palette, MCP and the Deploy button.
 - **Activity bar:** Bloques (left sidebar), Terraform, Ejecuciones and GitHub, with status badges.
 - **Left sidebar:** the block palette with a filter.
 - **Canvas:** only zoom controls. Deploy marks show while Ejecuciones is open or a run is live.

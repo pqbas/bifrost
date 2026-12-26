@@ -25,7 +25,7 @@ export const changeCount = (plan: PlanSummary | null): number => plan?.resources
 
 export function ensureRegionCanChange(deployment: Deployment | null, settings: AwsTarget): void {
   if (hasResources(deployment) && deployment && deployment.region !== settings.region)
-    throw new Conflict(`Hay recursos desplegados en ${deployment.region}. Destrúyelos antes de cambiar de región.`);
+    throw new Conflict(`There are resources deployed in ${deployment.region}. Destroy them before changing the region.`);
 }
 
 /** A deploy never starts while the diagram has wires with no AWS equivalent. Destroy always may, so infrastructure can be torn down. */
@@ -36,33 +36,33 @@ export function ensureDeployable(kind: DeployKind, diagram: Diagram): void {
   if (!first) return;
   const problem =
     invalid.length === 1
-      ? "una conexión que no existe en AWS. Corrígela o bórrala"
-      : `${invalid.length} conexiones que no existen en AWS. Corrígelas o bórralas`;
-  throw new InvalidInput(`No se puede desplegar: el diagrama tiene ${problem} en el lienzo y vuelve a desplegar. ${first.arrow}: ${first.reason}`);
+      ? "a connection that does not exist in AWS. Fix or delete it"
+      : `${invalid.length} connections that do not exist in AWS. Fix or delete them`;
+  throw new InvalidInput(`Cannot deploy: the diagram has ${problem} on the canvas and deploy again. ${first.arrow}: ${first.reason}`);
 }
 
 export function ensureSameAccount(deployment: Deployment | null, account: string): void {
   if (hasResources(deployment) && deployment && deployment.account !== account)
     throw new Conflict(
-      `El perfil apunta a la cuenta ${maskAccount(account)}, pero los recursos de este proyecto están en la cuenta ${maskAccount(deployment.account)}. Elige un perfil de esa cuenta.`,
+      `The profile points to account ${maskAccount(account)}, but this project's resources are in account ${maskAccount(deployment.account)}. Choose a profile for that account.`,
     );
 }
 
 export function ensureConfirmedAccount(confirmed: string, account: string): void {
   if (confirmed !== account)
-    throw new Conflict(`Confirmaste la cuenta ${maskAccount(confirmed)}, pero el perfil ahora apunta a ${maskAccount(account)}. Vuelve a desplegar para confirmar.`);
+    throw new Conflict(`You confirmed account ${maskAccount(confirmed)}, but the profile now points to ${maskAccount(account)}. Deploy again to confirm.`);
 }
 
 export function ensureAwaitingReview<T extends DeployRun>(run: T | null, runId: string): T {
-  if (!run || run.id !== runId) throw new Conflict("Esa ejecución ya no es la última. Vuelve a desplegar.");
-  if (run.status !== "review") throw new Conflict("Esa ejecución no está esperando revisión.");
-  if (changeCount(run.plan) === 0) throw new InvalidInput("El plan no tiene cambios que aplicar.");
+  if (!run || run.id !== runId) throw new Conflict("That run is no longer the latest. Deploy again.");
+  if (run.status !== "review") throw new Conflict("That run is not waiting for review.");
+  if (changeCount(run.plan) === 0) throw new InvalidInput("The plan has no changes to apply.");
   return run;
 }
 
 export function ensureAccountUnchanged(run: DeployRun, account: string): void {
   if (run.account !== account)
-    throw new Conflict(`El perfil ${run.profile} ahora apunta a la cuenta ${maskAccount(account)}, no a ${maskAccount(run.account)}. Vuelve a desplegar.`);
+    throw new Conflict(`The profile ${run.profile} now points to account ${maskAccount(account)}, not ${maskAccount(run.account)}. Deploy again.`);
 }
 
 export function withResourceStatus(plan: PlanSummary, address: string, status: ResourceStatus): PlanSummary {

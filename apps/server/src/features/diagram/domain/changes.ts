@@ -49,18 +49,18 @@ function findBlock(diagram: Diagram, ref: string): DiagramNode {
   if (byId) return byId;
   const matches = diagram.nodes.filter((n) => nameKey(blockLabel(n)) === nameKey(ref));
   if (matches.length === 1 && matches[0]) return matches[0];
-  if (matches.length > 1) return refuse(`Hay varios bloques llamados "${ref}". Usa su id: ${matches.map((n) => n.id).join(", ")}.`);
+  if (matches.length > 1) return refuse(`Several blocks are named "${ref}". Use their id: ${matches.map((n) => n.id).join(", ")}.`);
   const known = diagram.nodes.map((n) => `"${blockLabel(n)}" (${n.id})`).join(", ");
-  return refuse(`No existe el bloque "${ref}". ${known ? `Bloques del diagrama: ${known}.` : "El diagrama está vacío."}`);
+  return refuse(`There is no block "${ref}". ${known ? `Diagram blocks: ${known}.` : "The diagram is empty."}`);
 }
 
 function checkName(diagram: Diagram, name: string, self?: string): string {
   const trimmed = name.trim();
-  if (!trimmed) refuse("El nombre no puede estar vacío.");
+  if (!trimmed) refuse("The name cannot be empty.");
   const invalid = blockNameError(name);
   if (invalid) refuse(invalid);
   const clash = diagram.nodes.find((n) => n.id !== self && nameKey(blockLabel(n)) === nameKey(trimmed));
-  if (clash) refuse(`Ya existe un bloque llamado "${blockLabel(clash)}" (${clash.id}). Usa otro nombre.`);
+  if (clash) refuse(`A block named "${blockLabel(clash)}" (${clash.id}) already exists. Use another name.`);
   return trimmed;
 }
 
@@ -77,13 +77,13 @@ function mergeProperties(node: Pick<DiagramNode, "kind" | "properties">, input: 
   const problems: string[] = [];
   for (const [field, value] of Object.entries(input)) {
     if (field === "kind") {
-      if (value !== node.kind) problems.push(`kind: debe ser "${node.kind}" o faltar.`);
+      if (value !== node.kind) problems.push(`kind: must be "${node.kind}" or omitted.`);
       continue;
     }
     const spec = fields[field];
     if (!spec) {
       const accepted = Object.keys(fields);
-      problems.push(`${field}: ${BLOCKS[node.kind].label} no tiene esa propiedad. ${accepted.length ? `Acepta: ${accepted.join(", ")}.` : "No tiene propiedades."}`);
+      problems.push(`${field}: ${BLOCKS[node.kind].label} has no such property. ${accepted.length ? `It accepts: ${accepted.join(", ")}.` : "It has no properties."}`);
       continue;
     }
     if (value === null) {
@@ -94,11 +94,11 @@ function mergeProperties(node: Pick<DiagramNode, "kind" | "properties">, input: 
     if (shape) problems.push(`${field}: ${shape}`);
     else current[field] = value;
   }
-  if (problems.length) refuse(`Propiedades inválidas. ${problems.join(" ")}`);
+  if (problems.length) refuse(`Invalid properties. ${problems.join(" ")}`);
   const overrides = Object.keys(current).filter((k) => k !== "kind");
   if (!overrides.length) return undefined;
   const parsed = parseBlockProperties(node.kind, { ...current, kind: node.kind });
-  if (!parsed.ok) return refuse(`Propiedades inválidas. ${parsed.error}`);
+  if (!parsed.ok) return refuse(`Invalid properties. ${parsed.error}`);
   return parsed.properties;
 }
 
@@ -115,7 +115,7 @@ function checkWiresOf(diagram: Diagram, node: DiagramNode): void {
     const to = byId.get(edge.target);
     if (!from || !to) continue;
     const check = checkConnection(from, to);
-    if (!check.ok) refuse(`Ese cambio rompe la conexión ${describe(from)} -> ${describe(to)}: ${check.reason}`);
+    if (!check.ok) refuse(`That change breaks the connection ${describe(from)} -> ${describe(to)}: ${check.reason}`);
   }
 }
 
@@ -132,7 +132,7 @@ function addBlock(draft: Draft, change: AddBlockChange): DiagramChangeResult {
   }
   const node: DiagramNode = { id, kind: change.kind, position: { x: Math.round(position.x), y: Math.round(position.y) }, name, ...(properties ? { properties } : {}) };
   draft.diagram = { ...diagram, nodes: [...diagram.nodes, node] };
-  return { op: "addBlock", blockId: id, summary: `Agregado ${describe(node)} (${id}).` };
+  return { op: "addBlock", blockId: id, summary: `Added ${describe(node)} (${id}).` };
 }
 
 function updateBlock(draft: Draft, change: UpdateBlockChange): DiagramChangeResult {
@@ -142,18 +142,18 @@ function updateBlock(draft: Draft, change: UpdateBlockChange): DiagramChangeResu
   const done: string[] = [];
   if (change.name !== undefined) {
     node.name = checkName(diagram, change.name, before.id);
-    done.push(`renombrado a "${node.name}"`);
+    done.push(`renamed to "${node.name}"`);
   }
   if (change.position) {
     node.position = { x: Math.round(change.position.x), y: Math.round(change.position.y) };
     draft.auto.delete(node.id);
-    done.push("movido");
+    done.push("moved");
   }
   if (change.properties) {
     node = withProperties(node, mergeProperties(node, change.properties));
-    done.push("propiedades actualizadas");
+    done.push("properties updated");
   }
-  if (!done.length) refuse(`No indicaste qué cambiar en ${describe(before)}. Usa name, position o properties.`);
+  if (!done.length) refuse(`You did not say what to change in ${describe(before)}. Use name, position or properties.`);
   const next = { ...diagram, nodes: diagram.nodes.map((n) => (n.id === node.id ? node : n)) };
   checkWiresOf(next, node);
   draft.diagram = next;
@@ -166,23 +166,23 @@ function removeBlock(draft: Draft, block: string): DiagramChangeResult {
   const wires = diagram.edges.filter((e) => e.source === node.id || e.target === node.id).length;
   draft.diagram = { ...diagram, nodes: diagram.nodes.filter((n) => n.id !== node.id), edges: diagram.edges.filter((e) => e.source !== node.id && e.target !== node.id) };
   draft.auto.delete(node.id);
-  return { op: "removeBlock", blockId: node.id, summary: `Eliminado ${describe(node)}${wires ? ` y sus ${wires} conexiones` : ""}.` };
+  return { op: "removeBlock", blockId: node.id, summary: `Removed ${describe(node)}${wires ? ` and its ${wires} connections` : ""}.` };
 }
 
 function connect(draft: Draft, change: ConnectChange): DiagramChangeResult {
   const { diagram } = draft;
   const from = findBlock(diagram, change.from);
   const to = findBlock(diagram, change.to);
-  if (from.id !== to.id && diagram.edges.some((e) => e.source === from.id && e.target === to.id)) refuse("Estos bloques ya están conectados.");
+  if (from.id !== to.id && diagram.edges.some((e) => e.source === from.id && e.target === to.id)) refuse("These blocks are already connected.");
   const check = checkConnection(from, to);
   if (!check.ok) refuse(check.reason);
   const label = change.label?.trim();
-  if (change.label && hasForbiddenNameChars(change.label)) refuse("La etiqueta no puede tener saltos de línea, tabulaciones ni caracteres de control.");
-  if (label && label.length > EDGE_LABEL_MAX) refuse(`La etiqueta admite hasta ${EDGE_LABEL_MAX} caracteres.`);
+  if (change.label && hasForbiddenNameChars(change.label)) refuse("The label cannot contain line breaks, tabs or control characters.");
+  if (label && label.length > EDGE_LABEL_MAX) refuse(`The label allows up to ${EDGE_LABEL_MAX} characters.`);
   const edge: DiagramEdge = { id: draft.newId(), source: from.id, target: to.id, ...(label ? { label } : {}) };
   draft.diagram = { ...diagram, edges: [...diagram.edges, edge] };
   draft.wired.add(edge.id);
-  return { op: "connect", edgeId: edge.id, summary: `Conectado ${describe(from)} -> ${describe(to)} (${edge.id}).` };
+  return { op: "connect", edgeId: edge.id, summary: `Connected ${describe(from)} -> ${describe(to)} (${edge.id}).` };
 }
 
 function disconnect(draft: Draft, change: DisconnectChange): DiagramChangeResult {
@@ -190,17 +190,17 @@ function disconnect(draft: Draft, change: DisconnectChange): DiagramChangeResult
   let matches: DiagramEdge[];
   if (change.edge) {
     matches = diagram.edges.filter((e) => e.id === change.edge);
-    if (!matches.length) refuse(`No existe la conexión ${change.edge}.`);
+    if (!matches.length) refuse(`There is no connection ${change.edge}.`);
   } else {
-    if (!change.from || !change.to) return refuse("Indica edge, o from y to.");
+    if (!change.from || !change.to) return refuse("Give edge, or from and to.");
     const from = findBlock(diagram, change.from);
     const to = findBlock(diagram, change.to);
     matches = diagram.edges.filter((e) => e.source === from.id && e.target === to.id);
-    if (!matches.length) refuse(`${describe(from)} no está conectado a ${describe(to)}.`);
+    if (!matches.length) refuse(`${describe(from)} is not connected to ${describe(to)}.`);
   }
   const removed = new Set(matches.map((e) => e.id));
   draft.diagram = { ...diagram, edges: diagram.edges.filter((e) => !removed.has(e.id)) };
-  return { op: "disconnect", ...(matches[0] ? { edgeId: matches[0].id } : {}), summary: `Eliminada${removed.size > 1 ? "s" : ""} ${removed.size} conexión${removed.size > 1 ? "es" : ""}.` };
+  return { op: "disconnect", ...(matches[0] ? { edgeId: matches[0].id } : {}), summary: `Removed ${removed.size} connection${removed.size > 1 ? "s" : ""}.` };
 }
 
 function applyOne(draft: Draft, change: DiagramChange): DiagramChangeResult {
@@ -219,7 +219,7 @@ function applyOne(draft: Draft, change: DiagramChange): DiagramChangeResult {
       draft.diagram = layoutDiagram(draft.diagram);
       draft.auto.clear();
       draft.relaid = true;
-      return { op: "layout", summary: `Diagrama ordenado por capas (${draft.diagram.nodes.length} bloques).` };
+      return { op: "layout", summary: `Diagram arranged in layers (${draft.diagram.nodes.length} blocks).` };
   }
 }
 
@@ -239,8 +239,8 @@ export interface AppliedChanges {
 }
 
 export function applyChanges(diagram: Diagram, changes: readonly DiagramChange[], newId: () => string = () => crypto.randomUUID()): AppliedChanges {
-  if (!changes.length) throw new InvalidInput("No hay cambios que aplicar.");
-  if (changes.length > MAX_CHANGES) throw new InvalidInput(`Se aceptan hasta ${MAX_CHANGES} cambios por llamada.`);
+  if (!changes.length) throw new InvalidInput("There are no changes to apply.");
+  if (changes.length > MAX_CHANGES) throw new InvalidInput(`Up to ${MAX_CHANGES} changes are accepted per call.`);
   const draft: Draft = { diagram, auto: new Set(), wired: new Set(), relaid: false, newId };
   const results: DiagramChangeResult[] = [];
   changes.forEach((change, i) => {
@@ -248,7 +248,7 @@ export function applyChanges(diagram: Diagram, changes: readonly DiagramChange[]
       results.push(applyOne(draft, change));
     } catch (err) {
       if (!(err instanceof ChangeRefused)) throw err;
-      const prefix = changes.length > 1 ? `Cambio ${i + 1} (${change.op}) rechazado, no se guardó ninguno: ` : "";
+      const prefix = changes.length > 1 ? `Change ${i + 1} (${change.op}) rejected, none were saved: ` : "";
       throw new InvalidInput(`${prefix}${err.message}`);
     }
   });

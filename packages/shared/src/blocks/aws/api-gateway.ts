@@ -29,22 +29,22 @@ export const apiGatewayBlock = defineBlock<ApiGatewayProperties, ApiGatewaySetti
   settings: apiGatewaySettings,
   nameField: "apiName",
   fields: {
-    apiName: derivedName("la API"),
-    stageName: { type: "string", hint: "Etapa de la API, $default o letras, números y guiones.", default: defaults.stageName },
+    apiName: derivedName("the API"),
+    stageName: { type: "string", hint: "API stage: $default, or letters, numbers and hyphens.", default: defaults.stageName },
   },
   parse: (i) => compact<ApiGatewayProperties>({ kind: "apiGateway", apiName: text(i, "apiName"), stageName: text(i, "stageName") }),
   validate: (p, errors) => {
     checkName(errors, "apiName", p.apiName, (v) =>
-      v.length <= 128 && /^[A-Za-z0-9 _.:/-]+$/.test(v) ? null : "Hasta 128 caracteres, letras, números, espacios y . _ - : /",
+      v.length <= 128 && /^[A-Za-z0-9 _.:/-]+$/.test(v) ? null : "Up to 128 characters: letters, numbers, spaces and . _ - : /",
     );
     checkName(errors, "stageName", p.stageName, (v) =>
-      v === "$default" || /^[A-Za-z0-9_-]{1,128}$/.test(v) ? null : "Usa $default o letras, números, guiones y guiones bajos.",
+      v === "$default" || /^[A-Za-z0-9_-]{1,128}$/.test(v) ? null : "Use $default, or letters, numbers, hyphens and underscores.",
     );
   },
   handoff: null,
   wiring: {
     targets: { lambda: "apiRoute", alb: "apiToAlb" },
-    receiveReason: "API Gateway solo recibe peticiones de clientes. Dibuja la flecha desde el API Gateway hacia una Lambda o un Load Balancer.",
-    sendReason: "API Gateway solo se integra con una Lambda o un Load Balancer.",
+    receiveReason: "API Gateway only receives requests from clients. Draw the arrow from the API Gateway to a Lambda or a Load Balancer.",
+    sendReason: "API Gateway only integrates with a Lambda or a Load Balancer.",
   },
 });

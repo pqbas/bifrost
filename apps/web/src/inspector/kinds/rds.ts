@@ -6,15 +6,15 @@ export const rdsSpec: FormSpec = {
     {
       title: "PostgreSQL",
       fields: [
-        { type: "name", key: "instanceIdentifier", label: "Identificador" },
+        { type: "name", key: "instanceIdentifier", label: "Identifier" },
         [
-          { type: "select", key: "engineVersion", label: "Versión", options: RDS_ENGINE_VERSIONS.map((v) => ({ value: v, label: `PostgreSQL ${v}` })) },
-          { type: "select", key: "instanceClass", label: "Clase", options: plain(RDS_INSTANCE_CLASSES) },
+          { type: "select", key: "engineVersion", label: "Version", options: RDS_ENGINE_VERSIONS.map((v) => ({ value: v, label: `PostgreSQL ${v}` })) },
+          { type: "select", key: "instanceClass", label: "Class", options: plain(RDS_INSTANCE_CLASSES) },
         ],
-        { type: "int", key: "allocatedStorageGb", label: "Almacenamiento", suffix: "GB" },
+        { type: "int", key: "allocatedStorageGb", label: "Storage", suffix: "GB" },
         [
-          { type: "text", key: "databaseName", label: "Base de datos", mono: true },
-          { type: "text", key: "masterUsername", label: "Usuario maestro", mono: true },
+          { type: "text", key: "databaseName", label: "Database", mono: true },
+          { type: "text", key: "masterUsername", label: "Master username", mono: true },
         ],
       ],
     },

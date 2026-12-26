@@ -51,7 +51,7 @@ export interface DeployServiceDeps {
 }
 
 const STATUS_THROTTLE_MS = 60;
-const INTERRUPTED = "Interrumpido: el servidor se detuvo durante la operación. Revisa el registro y vuelve a desplegar.";
+const INTERRUPTED = "Interrupted: the server stopped during the operation. Check the log and deploy again.";
 
 const toPublic = ({ index: _index, ...run }: StoredRun): DeployRun => run;
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
@@ -111,7 +111,7 @@ export class DeployService {
 
   async updateSettings(projectId: string, settings: DeploySettings): Promise<DeployStatusResponse> {
     const folder = await this.folderOf(projectId);
-    if (this.isBusy(projectId)) throw new Conflict("Hay una operación en curso. Espera a que termine para cambiar la configuración.");
+    if (this.isBusy(projectId)) throw new Conflict("An operation is in progress. Wait for it to finish before changing the settings.");
     ensureRegionCanChange(await this.deps.workspace.readDeployment(folder), settings);
     await this.deps.workspace.writeSettings(folder, settings);
     const status = await this.statusOf(projectId, folder);
@@ -134,7 +134,7 @@ export class DeployService {
       const { folder, files } = await this.snapshot(projectId, kind);
       const settings = await this.settingsOf(folder);
       const deployment = await this.deps.workspace.readDeployment(folder);
-      if (kind === "destroy" && !hasResources(deployment)) throw new InvalidInput("No hay recursos desplegados que destruir.");
+      if (kind === "destroy" && !hasResources(deployment)) throw new InvalidInput("There are no deployed resources to destroy.");
 
       const previous = await this.latest(projectId, folder);
       if (previous?.status === "review") await this.save(projectId, folder, this.discarded(previous));
@@ -185,7 +185,7 @@ export class DeployService {
       const op = this.operation(projectId, folder, run, this.deps.workspace.runDir(folder, runId));
       this.launch(op, async (o) => {
         o.step = "review";
-        this.say(o, "note", "Bifrost: plan aprobado, aplicando.");
+        this.say(o, "note", "Bifrost: plan approved, applying.");
         await this.steps.applyAndRead(o);
       });
       return toPublic(run);
@@ -201,7 +201,7 @@ export class DeployService {
     if (current && current.run.id === runId) {
       if (!current.run.cancelRequested) {
         current.run = { ...current.run, cancelRequested: true, updatedAt: this.stamp() };
-        this.say(current, "warn", "Bifrost: cancelación pedida, esperando a que Terraform se detenga de forma segura…");
+        this.say(current, "warn", "Bifrost: cancellation requested, waiting for Terraform to stop safely…");
         await this.save(projectId, folder, current.run);
         current.abort.abort();
       }
@@ -214,7 +214,7 @@ export class DeployService {
     const folder = await this.folderOf(projectId);
     const run = await this.latest(projectId, folder);
     if (!run || run.id !== runId) throw new NotFound(`run ${runId}`);
-    if (isActive(run)) throw new Conflict("La operación sigue en curso. Cancélala primero.");
+    if (isActive(run)) throw new Conflict("The operation is still in progress. Cancel it first.");
     if (run.status !== "review") return toPublic(run);
     const discarded = this.discarded(run);
     await this.save(projectId, folder, discarded);
@@ -260,7 +260,7 @@ export class DeployService {
   private launch(op: Operation, work: (op: Operation) => Promise<void>): void {
     const done = work(op)
       .catch(async (err: unknown) => {
-        await this.steps.end(op, "failed", `Error inesperado: ${errorText(err)}`);
+        await this.steps.end(op, "failed", `Unexpected error: ${errorText(err)}`);
       })
       .finally(async () => {
         await this.feed.drained(op.projectId);

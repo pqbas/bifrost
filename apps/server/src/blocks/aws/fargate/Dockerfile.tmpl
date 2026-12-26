@@ -1,12 +1,12 @@
-# Imagen del contenedor del servicio Fargate "{{label}}".
+# Container image for the Fargate service "{{label}}".
 #
-# Bifrost no construye imágenes. Construye esta, súbela a un registro (por
-# ejemplo Amazon ECR) y pon su URI en la propiedad "Imagen" del bloque; el
-# siguiente despliegue la usa. Mientras la propiedad tenga la imagen de nginx
-# por defecto, el bloque sigue marcado como provisional.
+# Bifrost does not build images. Build this one, push it to a registry (for
+# example Amazon ECR) and put its URI in the block's "Image" property; the
+# next deploy uses it. While the property has the default nginx image, the
+# block stays marked as a placeholder.
 #
-# El contenedor debe escuchar en el puerto {{port}} y responder 200 en la ruta
-# de health check del balanceador.
+# The container must listen on port {{port}} and return 200 on the load
+# balancer's health check path.
 
 FROM public.ecr.aws/nginx/nginx:stable
 COPY index.html /usr/share/nginx/html/index.html

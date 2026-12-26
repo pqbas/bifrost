@@ -35,11 +35,11 @@ export const bedrockBlock = defineBlock<BedrockProperties, BedrockSettings>()({
   defaults,
   settings: bedrockSettings,
   fields: {
-    modelId: { type: "string", hint: "Id del modelo o perfil de inferencia, por ejemplo amazon.nova-micro-v1:0.", default: defaults.modelId },
+    modelId: { type: "string", hint: "Model or inference profile ID, for example amazon.nova-micro-v1:0.", default: defaults.modelId },
   },
   parse: (i) => compact<BedrockProperties>({ kind: "bedrock", modelId: text(i, "modelId") }),
   validate: (p, errors) => {
-    checkName(errors, "modelId", p.modelId, pattern(/^[a-z0-9-]+(\.[a-z0-9-]+)+(-v\d+)?(:[A-Za-z0-9-]+)*$/, "Un id como amazon.nova-micro-v1:0 o us.anthropic.claude-haiku-4-5-20251001-v1:0."));
+    checkName(errors, "modelId", p.modelId, pattern(/^[a-z0-9-]+(\.[a-z0-9-]+)+(-v\d+)?(:[A-Za-z0-9-]+)*$/, "An ID like amazon.nova-micro-v1:0 or us.anthropic.claude-haiku-4-5-20251001-v1:0."));
   },
   handoff: null,
   wiring: { accessTarget: true, sendReason: receiverOnlyReason(label) },

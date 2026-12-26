@@ -27,7 +27,7 @@ export const MCP_WRITER = "mcp";
 
 export class BifrostUnavailable extends Error {
   constructor(url: string) {
-    super(`No pude conectar con Bifrost en ${url}. Ejecuta \`bun run dev\` en la raíz del repo de Bifrost y vuelve a intentarlo.`);
+    super(`Couldn't connect to Bifrost at ${url}. Run \`bun run dev\` at the root of the Bifrost repo and try again.`);
   }
 }
 
@@ -42,7 +42,7 @@ export class BifrostError extends Error {
 
 export class BifrostUnauthorized extends BifrostError {
   constructor() {
-    super("Bifrost rechazó el token de acceso. Si reiniciaste Bifrost, vuelve a intentarlo; si sigue fallando, revisa que BIFROST_URL y BIFROST_TOKEN_FILE apunten al servidor en ejecución.", 401);
+    super("Bifrost rejected the access token. If you restarted Bifrost, try again. If it keeps failing, check that BIFROST_URL and BIFROST_TOKEN_FILE point to the running server.", 401);
   }
 }
 
@@ -101,7 +101,7 @@ export class BifrostClient {
       const error = body as ErrorResponse | null;
       if (res.status === 401 && error?.code === API_TOKEN_ERROR) throw new BifrostUnauthorized();
       const message = error?.error ?? `HTTP ${res.status}`;
-      if (res.status === 404 && path.startsWith("/api/projects/") && path.includes("/deploy")) throw new BifrostError("Este servidor de Bifrost no tiene la función de despliegue activa.", 404);
+      if (res.status === 404 && path.startsWith("/api/projects/") && path.includes("/deploy")) throw new BifrostError("This Bifrost server doesn't have deploys turned on.", 404);
       throw new BifrostError(message, res.status);
     }
     return body as T;
@@ -121,7 +121,7 @@ export class BifrostClient {
 
   async getDiagram(projectId: string): Promise<Diagram> {
     const parsed = parseDiagram(await this.request(API.diagram(encodeURIComponent(projectId))));
-    if (!parsed.ok) throw new BifrostError(`Bifrost devolvió un diagrama inválido: ${parsed.error}`, 500);
+    if (!parsed.ok) throw new BifrostError(`Bifrost returned an invalid diagram: ${parsed.error}`, 500);
     return parsed.diagram;
   }
 
@@ -153,6 +153,6 @@ export class BifrostClient {
     const byName = projects.filter((p) => p.name.toLowerCase() === key);
     if (byName.length === 1 && byName[0]) return byName[0];
     const known = projects.map((p) => `"${p.name}" (${p.id})`).join(", ");
-    throw new BifrostError(`No existe el proyecto "${ref}". ${known ? `Proyectos: ${known}.` : "Todavía no hay proyectos, crea uno con create_project."}`, 404);
+    throw new BifrostError(`No project named "${ref}". ${known ? `Projects: ${known}.` : "There are no projects yet. Create one with create_project."}`, 404);
   }
 }

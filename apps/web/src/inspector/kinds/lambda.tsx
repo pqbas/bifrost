@@ -71,9 +71,9 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
 
   return (
     <>
-      <Section title="Función">
+      <Section title="Function">
         <TextField
-          label="Nombre de la función"
+          label="Function name"
           value={draft.functionName}
           placeholder={derivedName({ kind: "lambda" }, context)}
           error={errors.functionName}
@@ -101,7 +101,7 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
         </Row>
         <Row>
           <TextField
-            label="Memoria"
+            label="Memory"
             value={draft.memoryMb}
             placeholder={String(DEFAULTS.lambda.memoryMb)}
             suffix="MB"
@@ -122,7 +122,7 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
           />
         </Row>
       </Section>
-      <Section title="Variables de entorno">
+      <Section title="Environment variables">
         <ul className="insp-env">
           {draft.environment.map((row, i) => {
             const error = errors[`environment.${i}.key`];
@@ -133,7 +133,7 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
                     className="insp-input mono"
                     value={row.key}
                     placeholder="NOMBRE"
-                    aria-label={`Nombre de la variable ${i + 1}`}
+                    aria-label={`Variable ${i + 1} name`}
                     aria-invalid={!!error}
                     spellCheck={false} autoCapitalize="off" autoCorrect="off"
                     autoComplete="off"
@@ -143,8 +143,8 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
                   <input
                     className="insp-input mono"
                     value={row.value}
-                    placeholder="valor"
-                    aria-label={`Valor de la variable ${i + 1}`}
+                    placeholder="value"
+                    aria-label={`Variable ${i + 1} value`}
                     spellCheck={false} autoCapitalize="off" autoCorrect="off"
                     autoComplete="off"
                     data-testid={`prop-env-value-${i}`}
@@ -153,8 +153,8 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
                   <button
                     type="button"
                     className="insp-icon-btn"
-                    aria-label={`Quitar la variable ${i + 1}`}
-                    title="Quitar"
+                    aria-label={`Remove variable ${i + 1}`}
+                    title="Remove"
                     onClick={() => update({ environment: draft.environment.filter((r) => r.id !== row.id) })}
                   >
                     ×
@@ -175,7 +175,7 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
           data-testid="prop-env-add"
           onClick={() => update({ environment: [...draft.environment, { id: nextRowId.current++, key: "", value: "" }] })}
         >
-          + Agregar variable
+          + Add variable
         </button>
       </Section>
     </>

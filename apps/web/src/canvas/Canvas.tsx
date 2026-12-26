@@ -56,7 +56,7 @@ interface Props {
 export function makeNode(item: PaletteItem, center: { x: number; y: number }): FlowNode {
   const id = crypto.randomUUID();
   if (item === "zone") {
-    return { id, type: "zone", position: { x: center.x - 240, y: center.y - 150 }, width: 480, height: 300, zIndex: ZONE_Z, data: { title: "Zona" } };
+    return { id, type: "zone", position: { x: center.x - 240, y: center.y - 150 }, width: 480, height: 300, zIndex: ZONE_Z, data: { title: "Zone" } };
   }
   return { id, type: "block", position: { x: center.x - BLOCK_W / 2, y: center.y - BLOCK_H / 2 }, data: { kind: item } };
 }
@@ -113,8 +113,8 @@ export function Canvas({ nodes, edges, setNodes, setEdges, onNodesChange, onEdge
           <button
             type="button"
             className="insp-toolbar-btn nodrag"
-            aria-label="Propiedades"
-            title="Propiedades"
+            aria-label="Properties"
+            title="Properties"
             onClick={() => onOpenBlock(soleSelectedBlock.id)}
             data-testid="open-properties"
           >

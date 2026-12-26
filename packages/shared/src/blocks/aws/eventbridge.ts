@@ -27,21 +27,21 @@ export const eventbridgeBlock = defineBlock<EventbridgeProperties, EventbridgeSe
   settings: eventbridgeSettings,
   nameField: "busName",
   fields: {
-    busName: derivedName("el bus"),
-    eventSource: { type: "string", hint: "Campo source de los eventos que la regla enruta.", default: defaults.eventSource },
+    busName: derivedName("the bus"),
+    eventSource: { type: "string", hint: "Source field of the events the rule routes.", default: defaults.eventSource },
   },
   parse: (i) => compact<EventbridgeProperties>({ kind: "eventbridge", busName: text(i, "busName"), eventSource: text(i, "eventSource") }),
   validate: (p, errors) => {
     checkName(errors, "busName", p.busName, (v) => {
-      if (!/^[A-Za-z0-9._-]{1,256}$/.test(v)) return "Hasta 256 caracteres, letras, números, puntos, guiones y guiones bajos.";
-      return v === "default" ? "El bus default ya existe en la cuenta." : null;
+      if (!/^[A-Za-z0-9._-]{1,256}$/.test(v)) return "Up to 256 characters: letters, numbers, dots, hyphens and underscores.";
+      return v === "default" ? "The default bus already exists in the account." : null;
     });
-    checkName(errors, "eventSource", p.eventSource, pattern(/^[A-Za-z0-9._\/-]{1,256}$/, "Letras, números, puntos, guiones y barras, sin espacios."));
+    checkName(errors, "eventSource", p.eventSource, pattern(/^[A-Za-z0-9._\/-]{1,256}$/, "Letters, numbers, dots, hyphens and slashes, with no spaces."));
   },
   handoff: "config",
   wiring: {
     targets: { lambda: "eventTarget", sqs: "eventTarget", stepFunctions: "eventTarget" },
     accessTarget: true,
-    sendReason: "EventBridge solo enruta eventos a una Lambda, una cola SQS o Step Functions.",
+    sendReason: "EventBridge only routes events to a Lambda, an SQS queue or Step Functions.",
   },
 });

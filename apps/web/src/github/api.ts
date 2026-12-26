@@ -16,7 +16,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await apiFetch(path, init);
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as ErrorResponse | null;
-    throw new Error(body?.error ?? `${init.method ?? "GET"} ${path} falló con ${res.status}`);
+    throw new Error(body?.error ?? `${init.method ?? "GET"} ${path} failed: ${res.status}`);
   }
   return (await res.json()) as T;
 }

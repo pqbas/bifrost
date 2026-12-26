@@ -35,7 +35,7 @@ export interface PipelineHost {
 type StepWork = () => Promise<string | null>;
 
 const PLAN_FILE = "plan.tfplan";
-const CANCELLED = "Cancelado por el usuario.";
+const CANCELLED = "Cancelled by the user.";
 
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
@@ -62,7 +62,7 @@ export class RunPipeline {
     }
     if (hasStep(op.run, "review")) {
       op.step = "review";
-      this.host.say(op, "note", "Bifrost: el plan espera tu revisión. Apruébalo para aplicarlo o descártalo.");
+      this.host.say(op, "note", "Bifrost: the plan is waiting for your review. Approve it to apply it, or discard it.");
       await this.host.patch(op, { status: "review", steps: withStep(op.run.steps, "review", "waiting", this.host.stamp()) });
       return;
     }
@@ -77,14 +77,14 @@ export class RunPipeline {
 
   private async prepare(op: Operation, { confirmedAccount, deployment, fileCount }: StartContext): Promise<string | null> {
     const { profile, region } = op.run;
-    this.host.say(op, "info", `Snapshot del diagrama: ${fileCount} archivos .tf en deploy/runs/${op.run.id}`);
-    this.host.say(op, "info", `Verificando la cuenta del perfil ${profile} en ${region}…`);
+    this.host.say(op, "info", `Diagram snapshot: ${fileCount} .tf files in deploy/runs/${op.run.id}`);
+    this.host.say(op, "info", `Checking the account of profile ${profile} in ${region}…`);
     ensureRegionCanChange(deployment, op.run);
     const identity = await this.host.aws.identity({ profile, region });
     ensureConfirmedAccount(confirmedAccount, identity.account);
     ensureSameAccount(deployment, identity.account);
     op.run = { ...op.run, account: identity.account, arn: identity.arn };
-    this.host.say(op, "ok", `Cuenta ${maskAccount(identity.account)}${identity.arn ? ` (${principalOf(identity.arn)})` : ""}, perfil ${profile}, región ${region}.`);
+    this.host.say(op, "ok", `Account ${maskAccount(identity.account)}${identity.arn ? ` (${principalOf(identity.arn)})` : ""}, profile ${profile}, region ${region}.`);
     return null;
   }
 
@@ -98,15 +98,15 @@ export class RunPipeline {
     const error = await this.tf(op, { op: "plan", destroy: op.run.kind === "destroy", planFile: PLAN_FILE }, "terraform plan");
     if (error) return error;
     const shown = await this.terraform(op, { op: "show-plan", planFile: PLAN_FILE });
-    if (shown.exitCode !== 0) return this.stepError(op) ?? `terraform show terminó con código ${shown.exitCode}.`;
+    if (shown.exitCode !== 0) return this.stepError(op) ?? `terraform show exited with code ${shown.exitCode}.`;
     const summary = summarizePlan(JSON.parse(shown.stdout), op.run.index);
     op.run = { ...op.run, plan: summary };
     this.host.say(
       op,
       "note",
       changeCount(summary) === 0
-        ? "Bifrost: sin cambios, la infraestructura ya coincide con el diagrama."
-        : `Bifrost: plan listo, ${summary.add} por crear, ${summary.change} por cambiar y ${summary.destroy} por destruir.`,
+        ? "Bifrost: no changes, the infrastructure already matches the diagram."
+        : `Bifrost: plan ready, ${summary.add} to create, ${summary.change} to change and ${summary.destroy} to destroy.`,
     );
     return null;
   }
@@ -116,7 +116,7 @@ export class RunPipeline {
     const ok = error === null && !op.abort.signal.aborted;
     if (op.run.plan) op.run = { ...op.run, plan: withAllStatuses(op.run.plan, (s) => (s === "running" ? (ok ? "done" : "failed") : s)) };
     if (!ok) {
-      this.host.say(op, "info", "Bifrost: leyendo el estado para registrar lo que sí se aplicó…");
+      this.host.say(op, "info", "Bifrost: reading the state to record what was applied…");
       await this.refreshDeployment(op).catch(() => null);
     }
     return error;
@@ -124,9 +124,9 @@ export class RunPipeline {
 
   private async readOutputs(op: Operation): Promise<string | null> {
     const outputs = await this.refreshDeployment(op);
-    if (outputs === null) return this.stepError(op) ?? "No se pudo leer el estado después de aplicar.";
+    if (outputs === null) return this.stepError(op) ?? "Could not read the state after applying.";
     op.run = { ...op.run, outputs };
-    if (!outputs.length) this.host.say(op, "info", "Sin outputs.");
+    if (!outputs.length) this.host.say(op, "info", "No outputs.");
     for (const o of outputs) this.host.say(op, "info", `${o.name} = ${o.sensitive ? "(sensible, oculto)" : o.value}`);
     return null;
   }
@@ -170,7 +170,7 @@ export class RunPipeline {
   private async tf(op: Operation, command: TerraformCommand, label: string): Promise<string | null> {
     const result = await this.terraform(op, command);
     if (result.exitCode === 0) return null;
-    return this.stepError(op) ?? `${label} terminó con código ${result.exitCode}. Revisa el registro.`;
+    return this.stepError(op) ?? `${label} exited with code ${result.exitCode}. Check the log.`;
   }
 
   private stepError(op: Operation): string | null {
@@ -206,14 +206,14 @@ export class RunPipeline {
 
   private async succeed(op: Operation): Promise<void> {
     const at = this.host.stamp();
-    const verb = op.run.kind === "destroy" ? "Destrucción completada" : "Despliegue completado";
-    this.host.say(op, "ok", `Bifrost: ${verb} en ${seconds(op.run.createdAt, at)}.`);
+    const verb = op.run.kind === "destroy" ? "Destroy complete" : "Deploy complete";
+    this.host.say(op, "ok", `Bifrost: ${verb} in ${seconds(op.run.createdAt, at)}.`);
     await this.host.patch(op, { status: "succeeded", finishedAt: at, error: null });
   }
 
   async end(op: Operation, status: "failed" | "cancelled", error: string): Promise<void> {
     const at = this.host.stamp();
-    this.host.say(op, status === "failed" ? "error" : "warn", status === "failed" ? `Bifrost: falló. ${error}` : "Bifrost: operación cancelada.");
+    this.host.say(op, status === "failed" ? "error" : "warn", status === "failed" ? `Bifrost: failed. ${error}` : "Bifrost: operation cancelled.");
     await this.host.patch(op, { status, error, finishedAt: at, steps: closeOpenSteps(op.run.steps, status, at) });
   }
 }

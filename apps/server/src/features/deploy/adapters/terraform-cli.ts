@@ -63,7 +63,7 @@ export class TerraformCli implements TerraformRunner {
         detached: true,
       });
     } catch {
-      throw new InvalidState(`No se pudo ejecutar "${this.binary}". Instala Terraform o define BIFROST_TERRAFORM_BIN.`);
+      throw new InvalidState(`Could not run "${this.binary}". Install Terraform or set BIFROST_TERRAFORM_BIN.`);
     }
     const pid = proc.pid;
     this.running.add(pid);

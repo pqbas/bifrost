@@ -50,7 +50,7 @@ describe("one lock per project for deploy and GitHub", () => {
     for (const route of [GITHUB_API.pull(id), GITHUB_API.push(id)]) {
       const busy = await app.request(route, { method: "POST" });
       expect(busy.status).toBe(409);
-      expect(await errorOf(busy)).toMatch(/despliegue en curso/);
+      expect(await errorOf(busy)).toMatch(/deploy is in progress/);
     }
     const publish = await app.request(GITHUB_API.publish(id), post({ owner: "maria-dev", name: "orders", visibility: "private" }));
     expect(publish.status).toBe(409);
@@ -64,7 +64,7 @@ describe("one lock per project for deploy and GitHub", () => {
     const github = locks.with(id, "github", () => new Promise<void>((resolve) => (finish = resolve)));
     const busy = await app.request(DEPLOY_API.start(id), post({ kind: "deploy", account: ACCOUNT }));
     expect(busy.status).toBe(409);
-    expect(await errorOf(busy)).toMatch(/operación de GitHub en curso/);
+    expect(await errorOf(busy)).toMatch(/GitHub operation is in progress/);
     expect(deploy.isBusy(id)).toBe(false);
     finish();
     await github;

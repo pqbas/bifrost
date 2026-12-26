@@ -3,14 +3,14 @@ import { Conflict } from "../../../src/shared/errors.js";
 import { ProjectLocks } from "../../../src/shared/project-locks.js";
 
 describe("ProjectLocks", () => {
-  test("one operation per project, with a Spanish message naming the busy one", () => {
+  test("one operation per project, with a message naming the busy one", () => {
     const locks = new ProjectLocks();
     locks.acquire("a", "deploy");
     expect(() => locks.acquire("a", "github")).toThrow(Conflict);
-    expect(() => locks.acquire("a", "github")).toThrow(/despliegue en curso/);
-    expect(() => locks.acquire("a", "deploy")).toThrow(/despliegue en curso/);
+    expect(() => locks.acquire("a", "github")).toThrow(/deploy is in progress/);
+    expect(() => locks.acquire("a", "deploy")).toThrow(/deploy is in progress/);
     locks.acquire("b", "github");
-    expect(() => locks.acquire("b", "deploy")).toThrow(/operación de GitHub en curso/);
+    expect(() => locks.acquire("b", "deploy")).toThrow(/GitHub operation is in progress/);
     expect(locks.holds("a", "deploy")).toBe(true);
     expect(locks.holdsAny("github")).toBe(true);
   });

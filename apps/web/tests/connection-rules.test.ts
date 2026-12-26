@@ -23,29 +23,29 @@ describe("connectionProblem", () => {
   });
 
   test("only blocks connect, never zones or missing nodes", () => {
-    expect(connectionProblem(nodes, [], "z", "fn")).toBe("Solo los bloques se conectan entre sí.");
-    expect(connectionProblem(nodes, [], "fn", "z")).toBe("Solo los bloques se conectan entre sí.");
-    expect(connectionProblem(nodes, [], "fn", "ghost")).toBe("Solo los bloques se conectan entre sí.");
+    expect(connectionProblem(nodes, [], "z", "fn")).toBe("Only blocks can be connected.");
+    expect(connectionProblem(nodes, [], "fn", "z")).toBe("Only blocks can be connected.");
+    expect(connectionProblem(nodes, [], "fn", "ghost")).toBe("Only blocks can be connected.");
   });
 
   test("refuses a duplicate wire in the same direction but allows the reverse when AWS has it", () => {
     const edges = [wire("e1", "fn", "table")];
-    expect(connectionProblem(nodes, edges, "fn", "table")).toBe("Estos bloques ya están conectados.");
+    expect(connectionProblem(nodes, edges, "fn", "table")).toBe("These blocks are already connected.");
     expect(connectionProblem(nodes, [wire("e2", "fn", "queue")], "queue", "fn")).toBeNull();
   });
 
   test("refuses a block wired to itself", () => {
-    expect(connectionProblem(nodes, [], "fn", "fn")).toBe("Un bloque no puede conectarse consigo mismo.");
+    expect(connectionProblem(nodes, [], "fn", "fn")).toBe("A block can't connect to itself.");
   });
 
   test("explains why an unsupported direction is refused", () => {
-    expect(connectionProblem(nodes, [], "fn", "api")).toContain("API Gateway solo recibe peticiones de clientes");
-    expect(connectionProblem(nodes, [], "queue", "table")).toContain("SQS solo puede entregar mensajes a una Lambda");
-    expect(connectionProblem(nodes, [], "table", "fn")).toContain("DynamoDB no llama a otros servicios");
-    expect(connectionProblem(nodes, [], "vm", "task")).toBe("Para llamar a Fargate pon un Load Balancer delante.");
+    expect(connectionProblem(nodes, [], "fn", "api")).toContain("API Gateway only receives requests from clients");
+    expect(connectionProblem(nodes, [], "queue", "table")).toContain("SQS can only deliver messages to a Lambda");
+    expect(connectionProblem(nodes, [], "table", "fn")).toContain("DynamoDB doesn't call other services");
+    expect(connectionProblem(nodes, [], "vm", "task")).toBe("To call Fargate, put a Load Balancer in front.");
   });
 
   test("applies property-dependent rules, so SNS never feeds a FIFO queue", () => {
-    expect(connectionProblem(nodes, [], "topic", "fifo")).toContain("cola FIFO");
+    expect(connectionProblem(nodes, [], "topic", "fifo")).toContain("FIFO queue");
   });
 });

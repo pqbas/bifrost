@@ -75,7 +75,7 @@ describe("deployLabels", () => {
       version: 1,
       name: "D",
       nodes: [
-        { id: "fn", kind: "lambda", position: { x: 0, y: 0 }, name: "  Procesar  " },
+        { id: "fn", kind: "lambda", position: { x: 0, y: 0 }, name: "  Process  " },
         { id: "db", kind: "dynamodb", position: { x: 0, y: 0 }, name: "   " },
       ],
       edges: [
@@ -85,10 +85,10 @@ describe("deployLabels", () => {
       zones: [],
     };
     const labels = deployLabels(diagram);
-    expect(labels.get("fn")).toBe("Procesar");
+    expect(labels.get("fn")).toBe("Process");
     expect(labels.get("db")).toBe("DynamoDB");
-    expect(labels.get("e1")).toBe("Procesar → DynamoDB");
-    expect(labels.get("e2")).toBe("Procesar → ?");
+    expect(labels.get("e1")).toBe("Process → DynamoDB");
+    expect(labels.get("e2")).toBe("Process → ?");
     expect(deployLabels(null).size).toBe(0);
   });
 });

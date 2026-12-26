@@ -52,7 +52,7 @@ function apiMessage(r: Result): string {
 
 function apiError(r: Result, what: string): Error {
   const status = Number(/HTTP (\d{3})/.exec(r.stderr)?.[1] ?? 0);
-  const message = `GitHub no permitió ${what}: ${apiMessage(r)}`;
+  const message = `GitHub refused to ${what}: ${apiMessage(r)}`;
   if (status === 404) return new NotFound(message);
   if (status === 422) return new InvalidInput(message);
   return new Unavailable(message);
@@ -83,7 +83,7 @@ export class GhCli implements GitHubHost {
 
   private async api(args: string[], what: string): Promise<string> {
     const r = await this.run(["api", "--hostname", HOST, ...args]);
-    if (!r) throw new Unavailable("no se encontró la CLI de GitHub (gh)");
+    if (!r) throw new Unavailable("the GitHub CLI (gh) was not found");
     if (r.code !== 0) throw apiError(r, what);
     return r.stdout;
   }
@@ -93,18 +93,18 @@ export class GhCli implements GitHubHost {
     try {
       return JSON.parse(out);
     } catch {
-      throw new Unavailable(`GitHub respondió algo inesperado al ${what}`);
+      throw new Unavailable(`GitHub returned something unexpected when trying to ${what}`);
     }
   }
 
   private async detect(): Promise<GitHubAccount> {
     const version = await this.run(["--version"]);
-    if (!version || version.code !== 0) return { state: "missing", login: null, detail: "no se encontró la CLI de GitHub (gh)" };
+    if (!version || version.code !== 0) return { state: "missing", login: null, detail: "the GitHub CLI (gh) was not found" };
     const auth = await this.run(["auth", "status", "--hostname", HOST]);
-    if (!auth || auth.code !== 0) return { state: "logged-out", login: null, detail: "gh está instalado pero no tiene una sesión activa en github.com" };
+    if (!auth || auth.code !== 0) return { state: "logged-out", login: null, detail: "gh is installed but has no active session on github.com" };
     const user = await this.run(["api", "--hostname", HOST, "user", "--jq", ".login"]);
     const login = user?.code === 0 ? user.stdout.trim() : "";
-    if (!login) return { state: "error", login: null, detail: scrub(user?.stderr.split("\n")[0] ?? "") || "gh no pudo leer tu usuario de GitHub" };
+    if (!login) return { state: "error", login: null, detail: scrub(user?.stderr.split("\n")[0] ?? "") || "gh could not read your GitHub user" };
     return { state: "ready", login, detail: null };
   }
 
@@ -118,7 +118,7 @@ export class GhCli implements GitHubHost {
   async owners(): Promise<GitHubOwner[]> {
     const account = await this.account();
     if (!account.login) return [];
-    const orgs = await this.json(["user/orgs?per_page=100"], "listar tus organizaciones").catch(() => []);
+    const orgs = await this.json(["user/orgs?per_page=100"], "list your organizations").catch(() => []);
     const logins = Array.isArray(orgs) ? orgs.map((o) => (isRecord(o) ? text(o.login) : "")).filter(Boolean) : [];
     return [{ login: account.login, kind: "user" }, ...logins.map((login): GitHubOwner => ({ login, kind: "org" }))];
   }
@@ -133,11 +133,11 @@ export class GhCli implements GitHubHost {
     const personal = account.login?.toLowerCase() === repo.owner.toLowerCase();
     const path = personal ? "user/repos" : `orgs/${repo.owner}/repos`;
     const fields = ["-f", `name=${repo.name}`, "-F", `private=${repo.visibility === "private"}`, ...(repo.description ? ["-f", `description=${repo.description}`] : [])];
-    const created = await this.json(["-X", "POST", path, ...fields], "crear el repositorio").catch((err: unknown) => {
-      if (err instanceof InvalidInput && /already exists/i.test(err.message)) throw new InvalidInput(`Ya existe ${repo.owner}/${repo.name} en GitHub. Elige otro nombre.`);
+    const created = await this.json(["-X", "POST", path, ...fields], "create the repository").catch((err: unknown) => {
+      if (err instanceof InvalidInput && /already exists/i.test(err.message)) throw new InvalidInput(`${repo.owner}/${repo.name} already exists on GitHub. Choose another name.`);
       throw err;
     });
-    if (!isRecord(created) || !isRecord(created.owner)) throw new Unavailable("GitHub respondió algo inesperado al crear el repositorio");
+    if (!isRecord(created) || !isRecord(created.owner)) throw new Unavailable("GitHub returned something unexpected when trying to create the repository");
     const ssh = (await this.protocol()) === "ssh";
     return {
       owner: text(created.owner.login) || repo.owner,
@@ -149,12 +149,12 @@ export class GhCli implements GitHubHost {
   }
 
   async collaborators(owner: string, name: string): Promise<GitHubCollaborator[]> {
-    const list = await this.json([`repos/${owner}/${name}/collaborators?affiliation=direct&per_page=100`], "listar los colaboradores");
+    const list = await this.json([`repos/${owner}/${name}/collaborators?affiliation=direct&per_page=100`], "list the collaborators");
     return (Array.isArray(list) ? list : []).filter(isRecord).map((c) => ({ login: text(c.login), permission: permissionOf(c.role_name) }));
   }
 
   async invitations(owner: string, name: string): Promise<GitHubInvitation[]> {
-    const list = await this.json([`repos/${owner}/${name}/invitations?per_page=100`], "listar las invitaciones");
+    const list = await this.json([`repos/${owner}/${name}/invitations?per_page=100`], "list the invitations");
     return (Array.isArray(list) ? list : []).filter(isRecord).map((i) => ({
       id: String(i.id ?? ""),
       login: isRecord(i.invitee) ? text(i.invitee.login) : "",
@@ -164,15 +164,15 @@ export class GhCli implements GitHubHost {
   }
 
   async invite(owner: string, name: string, login: string, permission: CollaboratorPermission): Promise<InviteOutcome> {
-    const out = await this.api(["-X", "PUT", `repos/${owner}/${name}/collaborators/${login}`, "-f", `permission=${permission}`], `invitar a ${login}`);
+    const out = await this.api(["-X", "PUT", `repos/${owner}/${name}/collaborators/${login}`, "-f", `permission=${permission}`], `invite ${login}`);
     return out.trim() ? "invited" : "updated";
   }
 
   async removeCollaborator(owner: string, name: string, login: string): Promise<void> {
-    await this.api(["-X", "DELETE", `repos/${owner}/${name}/collaborators/${login}`], `quitar a ${login}`);
+    await this.api(["-X", "DELETE", `repos/${owner}/${name}/collaborators/${login}`], `remove ${login}`);
   }
 
   async cancelInvitation(owner: string, name: string, invitationId: string): Promise<void> {
-    await this.api(["-X", "DELETE", `repos/${owner}/${name}/invitations/${invitationId}`], "cancelar la invitación");
+    await this.api(["-X", "DELETE", `repos/${owner}/${name}/invitations/${invitationId}`], "cancel the invitation");
   }
 }

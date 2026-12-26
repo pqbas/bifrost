@@ -11,13 +11,13 @@ interface Props {
 }
 
 const STATUS_LABEL: Record<StepStatus, string> = {
-  pending: "Pendiente",
-  running: "En curso",
-  waiting: "Esperando",
-  succeeded: "Listo",
-  failed: "Falló",
-  skipped: "Omitido",
-  cancelled: "Cancelado",
+  pending: "Pending",
+  running: "Running",
+  waiting: "Waiting",
+  succeeded: "Done",
+  failed: "Failed",
+  skipped: "Skipped",
+  cancelled: "Cancelled",
 };
 
 const opensByItself = (status: StepStatus): boolean => status === "running" || status === "failed" || status === "waiting";
@@ -47,7 +47,7 @@ function LogView({ lines, raw, live }: { lines: LogLine[]; raw: boolean; live: b
       }}
     >
       {lines.length === 0 ? (
-        <div className="pl-line pl-empty">{live ? "Esperando salida…" : "Sin salida."}</div>
+        <div className="pl-line pl-empty">{live ? "Waiting for output…" : "No output."}</div>
       ) : (
         lines.map((l, i) => (
           <div key={i} className={`pl-line lv-${l.level}${/Still \w+\.\.\./.test(l.text) ? " lv-progress" : ""}`}>
@@ -93,7 +93,7 @@ function StepRow({
           {step.status === "failed" && firstError && !open && <span className="pl-hint">{maskAccountIds(firstError)}</span>}
         </span>
         {progress && <span className="pl-progress">{progress}</span>}
-        <span className="pl-time">{step.status === "skipped" ? "omitido" : step.status === "pending" ? "" : elapsed}</span>
+        <span className="pl-time">{step.status === "skipped" ? "skipped" : step.status === "pending" ? "" : elapsed}</span>
       </button>
       {open && (
         <div className="pl-body">
@@ -102,7 +102,7 @@ function StepRow({
             <div className="pl-tools">
               <label className="pl-raw">
                 <input type="checkbox" checked={raw} onChange={(e) => setRaw(e.target.checked)} data-testid={`step-${step.id}-raw`} />
-                Salida cruda (JSON)
+                Raw output (JSON)
               </label>
             </div>
           )}

@@ -269,8 +269,8 @@ describe("invalid edges", () => {
       [edge("d", "f"), edge("f", "v"), edge("s", "q")],
     );
     expect(warnings.map((w) => w.edgeIds[0])).toEqual(["d-f", "f-v", "s-q"]);
-    expect(warnings[0]?.message).toContain("no llama a otros servicios");
+    expect(warnings[0]?.message).toContain("doesn't call other services");
     expect(warnings[1]?.message).toContain("Load Balancer");
-    expect(warnings[2]?.message).toContain("S3 solo notifica");
+    expect(warnings[2]?.message).toContain("S3 only notifies");
   });
 });

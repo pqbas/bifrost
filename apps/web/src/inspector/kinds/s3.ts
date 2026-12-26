@@ -5,8 +5,8 @@ export const s3Spec: FormSpec = {
     {
       title: "Bucket",
       fields: [
-        { type: "name", key: "bucketName", label: "Nombre del bucket" },
-        { type: "switch", key: "versioning", label: "Versionado" },
+        { type: "name", key: "bucketName", label: "Bucket name" },
+        { type: "switch", key: "versioning", label: "Versioning" },
       ],
     },
   ],

@@ -2,13 +2,13 @@ import { useSyncExternalStore } from "react";
 import type { DeployKind, DeployRun, LogLine, RunStatus, RunStep, StepId } from "@bifrost/shared";
 
 const TITLES: Record<StepId, (kind: DeployKind) => string> = {
-  prepare: () => "Preparar",
+  prepare: () => "Prepare",
   init: () => "terraform init",
   validate: () => "terraform validate",
   plan: (k) => (k === "destroy" ? "terraform plan -destroy" : "terraform plan"),
-  review: () => "Revisión del plan",
+  review: () => "Plan review",
   apply: (k) => (k === "destroy" ? "terraform destroy" : "terraform apply"),
-  outputs: (k) => (k === "destroy" ? "Leer estado" : "Leer outputs"),
+  outputs: (k) => (k === "destroy" ? "Read state" : "Read outputs"),
 };
 
 export const stepTitle = (id: StepId, kind: DeployKind): string => TITLES[id](kind);
@@ -43,19 +43,19 @@ export function linesByStep(lines: LogLine[]): Map<StepId, LogLine[]> {
 export const isLive = (run: DeployRun | null | undefined): boolean => run?.status === "running";
 
 const STATUS_TEXT: Record<RunStatus, (kind: DeployKind) => string> = {
-  running: (k) => (k === "destroy" ? "Destruyendo" : "Desplegando"),
-  review: () => "Esperando revisión",
-  succeeded: (k) => (k === "destroy" ? "Destruido" : "Desplegado"),
-  failed: () => "Falló",
-  cancelled: () => "Cancelado",
-  discarded: () => "Descartado",
+  running: (k) => (k === "destroy" ? "Destroying" : "Deploying"),
+  review: () => "Awaiting review",
+  succeeded: (k) => (k === "destroy" ? "Destroyed" : "Deployed"),
+  failed: () => "Failed",
+  cancelled: () => "Cancelled",
+  discarded: () => "Discarded",
 };
 
 export const runStatusText = (run: DeployRun): string => STATUS_TEXT[run.status](run.kind);
 
 export function runWhen(run: DeployRun): string {
   const d = new Date(run.createdAt);
-  return d.toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString("en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 const TICK_MS = 1000;

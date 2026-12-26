@@ -59,7 +59,7 @@ function ToolRow({ tool }: { tool: ToolStatusResponse }): ReactElement {
       <div className="tools-head">
         <span className={tool.found ? "dot ok" : tool.required ? "dot danger" : "dot hollow"} aria-hidden="true" />
         <strong>{tool.label}</strong>
-        <span className="tools-meta">{tool.found ? (tool.version ?? tool.path) : tool.required ? "No encontrado" : "No encontrado, es opcional"}</span>
+        <span className="tools-meta">{tool.found ? (tool.version ?? tool.path) : tool.required ? "Not found" : "Not found, optional"}</span>
       </div>
       <p className="dialog-hint">{tool.purpose}</p>
       {!tool.found && (
@@ -85,10 +85,10 @@ export function ToolsCheck(): ReactElement | null {
   };
 
   return (
-    <Dialog title="Faltan herramientas para desplegar" wide onClose={later}>
+    <Dialog title="Missing tools for deploying" wide onClose={later}>
       <div className="tools-check" data-testid="tools-check">
         <p className="dialog-text">
-          Puedes diseñar sin ellas, pero para desplegar en AWS Bifrost usa programas instalados en tu computadora. Instala los que faltan en una terminal y presiona Revisar de nuevo.
+          You can design without them, but Bifrost deploys to AWS with programs installed on your computer. Install the missing ones in a terminal, then click Check again.
         </p>
         <ul className="tools-list">
           {tools.tools.map((tool) => (
@@ -98,10 +98,10 @@ export function ToolsCheck(): ReactElement | null {
       </div>
       <div className="dialog-actions">
         <button type="button" className="btn" onClick={later}>
-          Ahora no
+          Not now
         </button>
         <button type="button" className="btn primary" onClick={check} disabled={checking}>
-          {checking ? "Revisando…" : "Revisar de nuevo"}
+          {checking ? "Checking…" : "Check again"}
         </button>
       </div>
     </Dialog>

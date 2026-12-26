@@ -25,7 +25,7 @@ function CopyButton({ text, label, testId }: { text: string; label: string; test
   return (
     <button type="button" className={`btn small${state === "copied" ? " on" : ""}`} onClick={copy} aria-label={label} data-testid={testId}>
       {state === "copied" ? <Check size={13} /> : <Copy size={13} />}
-      {state === "copied" ? "Copiado" : state === "failed" ? "No se pudo copiar" : "Copiar"}
+      {state === "copied" ? "Copied" : state === "failed" ? "Couldn't copy" : "Copy"}
     </button>
   );
 }
@@ -47,10 +47,10 @@ function StatusLine({ view }: { view: AgentView }): ReactElement {
       <span className={view.connected ? "dot ok" : "dot hollow"} aria-hidden="true" />
       {view.connected ? (
         <span>
-          Conectado{view.client && <> con <code>{view.client}</code></>}
+          Connected{view.client && <> to <code>{view.client}</code></>}
         </span>
       ) : (
-        <span>Sin conectar</span>
+        <span>Not connected</span>
       )}
     </p>
   );
@@ -62,11 +62,11 @@ function SetupBody({ setup }: { setup: AgentSetupResponse }): ReactElement {
     <>
       {!setup.entryFound && (
         <p className="mcp-warn" role="alert">
-          No encontré el servidor MCP en <code>{setup.entryPath}</code>.{" "}
-          {setup.autoStart ? "Cierra Bifrost y vuelve a abrirlo para reinstalarlo." : <>Revisa que la carpeta <code>apps/mcp</code> exista en esta instalación.</>}
+          Couldn't find the MCP server at <code>{setup.entryPath}</code>.{" "}
+          {setup.autoStart ? "Quit and reopen Bifrost to reinstall it." : <>Check that the <code>apps/mcp</code> folder exists in this install.</>}
         </p>
       )}
-      <div className="mcp-tabs" role="tablist" aria-label="Aplicación de Claude">
+      <div className="mcp-tabs" role="tablist" aria-label="Claude app">
         <button type="button" role="tab" aria-selected={target === "code"} className={target === "code" ? "active" : undefined} onClick={() => setTarget("code")} data-testid="mcp-tab-code">
           Claude Code
         </button>
@@ -76,19 +76,19 @@ function SetupBody({ setup }: { setup: AgentSetupResponse }): ReactElement {
       </div>
       {target === "code" ? (
         <div className="mcp-step" role="tabpanel" key={target}>
-          <Snippet text={setup.claudeCode.command} label="Copiar el comando de Claude Code" testId="mcp-claude-code" wrap />
+          <Snippet text={setup.claudeCode.command} label="Copy the Claude Code command" testId="mcp-claude-code" wrap />
         </div>
       ) : (
         <div className="mcp-step" role="tabpanel" key={target}>
           <p className="dialog-hint">
-            Agrégalo a <code>{setup.claudeDesktop.configPath ?? "claude_desktop_config.json"}</code> y reinicia.
+            Add it to <code>{setup.claudeDesktop.configPath ?? "claude_desktop_config.json"}</code> and restart.
           </p>
-          <Snippet text={setup.claudeDesktop.config} label="Copiar la configuración de Claude Desktop" testId="mcp-claude-desktop" />
+          <Snippet text={setup.claudeDesktop.config} label="Copy the Claude Desktop config" testId="mcp-claude-desktop" />
         </div>
       )}
       <div className="mcp-step">
-        <span className="field-label">Prueba con este mensaje</span>
-        <Snippet text={setup.examplePrompt} label="Copiar el mensaje de ejemplo" testId="mcp-prompt" wrap />
+        <span className="field-label">Try this prompt</span>
+        <Snippet text={setup.examplePrompt} label="Copy the example prompt" testId="mcp-prompt" wrap />
       </div>
     </>
   );
@@ -109,10 +109,10 @@ export function McpDialog({ onClose }: { onClose: () => void }): ReactElement {
     };
   }, []);
   return (
-    <Dialog title="Conectar Claude" wide onClose={onClose}>
+    <Dialog title="Connect Claude" wide onClose={onClose}>
       <div className="mcp-dialog" data-testid="mcp-dialog">
         <StatusLine view={view} />
-        {setup ? <SetupBody setup={setup} /> : <p className="dialog-hint">{error ? "No se pudo leer la configuración." : "Cargando…"}</p>}
+        {setup ? <SetupBody setup={setup} /> : <p className="dialog-hint">{error ? "Couldn't read the setup." : "Loading…"}</p>}
       </div>
     </Dialog>
   );

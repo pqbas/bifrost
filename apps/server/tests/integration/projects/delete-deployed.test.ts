@@ -63,7 +63,7 @@ describe("deleting a deployed project over HTTP", () => {
 
     const refused = await remove(id);
     expect(refused.status).toBe(409);
-    expect(((await refused.json()) as ErrorResponse).error).toContain(`${cloud?.resources} recursos desplegados`);
+    expect(((await refused.json()) as ErrorResponse).error).toContain(`${cloud?.resources} deployed resources`);
     expect((await remove(id, "orders")).status).toBe(409);
     expect(await summaryOf(id)).toBeDefined();
 
@@ -78,7 +78,7 @@ describe("deleting a deployed project over HTTP", () => {
     expect((await summaryOf(id))?.cloud.busy).toBe(true);
     const refused = await remove(id, "Orders");
     expect(refused.status).toBe(409);
-    expect(((await refused.json()) as ErrorResponse).error).toContain("operación de despliegue en curso");
+    expect(((await refused.json()) as ErrorResponse).error).toContain("deploy operation is in progress");
     gate.release();
     await deploy.idle(id);
     expect((await remove(id, "Orders")).status).toBe(204);

@@ -104,7 +104,7 @@ describe("a teammate's malicious slug in code/.bifrost-code.json", () => {
     const commands = new RecordingCommands();
     const opener = new SystemFolderOpener(commands.run);
     for (const target of [join(code, "run-command"), join(code, "tool.app"), join(code, "linked"), join(dir, "elsewhere"), join(code, "missing")])
-      await expect(opener.open(target, code)).rejects.toThrow("no es una carpeta real");
+      await expect(opener.open(target, code)).rejects.toThrow("not a real block folder");
     expect(commands.commands).toEqual([]);
     expect(await verifiedBlockFolder(join(code, "process-order"), code)).toMatch(/\/code\/process-order$/);
   });
@@ -126,7 +126,7 @@ describe("symlinks under code/", () => {
     const res = await ctx.pull();
     expect(res.status).toBe(409);
     const body = (await res.json()) as SyncBody;
-    expect(body.error).toContain("enlaces simbólicos");
+    expect(body.error).toContain("symlinks");
     expect(body.error).toContain("code/process-order/x");
     expect(await lstat(join(ctx.project.folder, "code", "process-order", "x")).catch(() => null)).toBeNull();
     expect(await Bun.file(join(ctx.project.folder, "code", "process-order", "index.mjs")).text()).toContain("SQSEvent");
@@ -158,7 +158,7 @@ describe("symlinks under code/", () => {
     await rm(block, { recursive: true });
     await symlink(join(credentials, ".."), block);
     await expect(new FileDeployWorkspace().createRun(project.folder, "run-1", generateTerraform(orderPipeline(), { projectName: "Orders" }).files)).rejects.toThrow(
-      "enlace simbólico en code/process-order",
+      "symlink at code/process-order",
     );
   });
 
@@ -185,7 +185,7 @@ describe("symlinks under code/", () => {
     const block = join(project.folder, "code", "process-order");
     await rm(block, { recursive: true });
     await symlink(outside, block);
-    await expect(saveDiagram(uow, project.id, { ...orderPipeline(), name: "Orders v2" })).rejects.toThrow("enlace simbólico");
+    await expect(saveDiagram(uow, project.id, { ...orderPipeline(), name: "Orders v2" })).rejects.toThrow("symlink");
     expect(await Bun.file(join(outside, "HANDOFF.md")).text()).toBe("keep me");
     expect(await readdir(outside)).toEqual(["HANDOFF.md"]);
   });

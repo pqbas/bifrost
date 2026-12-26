@@ -50,7 +50,7 @@ export function BlockInspector({ node, context, onRename, onPropertiesChange, on
   return (
     <aside
       className="insp-panel"
-      aria-label={`Propiedades de ${spec.label}`}
+      aria-label={`${spec.label} properties`}
       data-testid="block-inspector"
       data-kind={node.data.kind}
       ref={closeOnEscape}
@@ -62,17 +62,17 @@ export function BlockInspector({ node, context, onRename, onPropertiesChange, on
           {node.data.name?.trim() && <div className="insp-sub">{spec.label}</div>}
         </div>
         {customized && (
-          <button className="icon-btn" onClick={reset} aria-label="Restablecer valores por defecto" title="Restablecer" data-testid="inspector-reset">
+          <button className="icon-btn" onClick={reset} aria-label="Reset to defaults" title="Reset" data-testid="inspector-reset">
             <RotateCcw size={14} />
           </button>
         )}
-        <button className="icon-btn" onClick={onClose} aria-label="Cerrar propiedades" title="Cerrar" data-testid="inspector-close">
+        <button className="icon-btn" onClick={onClose} aria-label="Close properties" title="Close" data-testid="inspector-close">
           <X size={14} />
         </button>
       </header>
       <div className="insp-body">
         <TextField
-          label="Nombre del bloque"
+          label="Block name"
           value={shownName}
           placeholder={spec.label}
           error={nameError ?? undefined}

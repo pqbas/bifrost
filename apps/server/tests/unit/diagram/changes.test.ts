@@ -42,15 +42,15 @@ describe("diagram changes", () => {
     expect(new Set(d.nodes.map((n) => `${n.position.x},${n.position.y}`)).size).toBe(3);
   });
 
-  test("a wire the canvas refuses is refused with the same Spanish reason and nothing is applied", () => {
+  test("a wire the canvas refuses is refused with the same reason and nothing is applied", () => {
     const message = refused(api(), [
       { op: "addBlock", kind: "sqs", name: "Jobs" },
       { op: "connect", from: "Orders table", to: "Jobs" },
     ]);
-    expect(message).toContain("Cambio 2 (connect) rechazado, no se guardó ninguno");
-    expect(message).toContain("DynamoDB no llama a otros servicios");
-    expect(refused(api(), [{ op: "connect", from: "Orders", to: "Public API" }])).toContain("API Gateway solo recibe peticiones de clientes");
-    expect(refused(api(), [{ op: "connect", from: "Public API", to: "Orders" }])).toBe("Estos bloques ya están conectados.");
+    expect(message).toContain("Change 2 (connect) rejected, none were saved");
+    expect(message).toContain("DynamoDB doesn't call other services");
+    expect(refused(api(), [{ op: "connect", from: "Orders", to: "Public API" }])).toContain("API Gateway only receives requests from clients");
+    expect(refused(api(), [{ op: "connect", from: "Public API", to: "Orders" }])).toBe("These blocks are already connected.");
   });
 
   test("properties are sparse, validated like the inspector and null resets a field", () => {
@@ -58,9 +58,9 @@ describe("diagram changes", () => {
     expect(d.nodes[1]?.properties).toEqual({ kind: "lambda", memoryMb: 1024, runtime: "python3.13" });
     const reset = apply(d, [{ op: "updateBlock", block: "Orders", properties: { memoryMb: null, runtime: null } }]).diagram;
     expect(reset.nodes[1]?.properties).toBeUndefined();
-    expect(refused(d, [{ op: "updateBlock", block: "Orders", properties: { memoryMb: 50 } }])).toContain("memoryMb: Debe estar entre 128 y 10240.");
-    expect(refused(d, [{ op: "updateBlock", block: "Orders", properties: { runtime: "go1.x" } }])).toContain("runtime: Debe ser uno de");
-    expect(refused(d, [{ op: "updateBlock", block: "Orders", properties: { color: "red" } }])).toContain("Acepta: functionName, runtime");
+    expect(refused(d, [{ op: "updateBlock", block: "Orders", properties: { memoryMb: 50 } }])).toContain("memoryMb: Must be between 128 and 10240.");
+    expect(refused(d, [{ op: "updateBlock", block: "Orders", properties: { runtime: "go1.x" } }])).toContain("runtime: Must be one of");
+    expect(refused(d, [{ op: "updateBlock", block: "Orders", properties: { color: "red" } }])).toContain("It accepts: functionName, runtime");
   });
 
   test("a property change that would break an existing wire is refused", () => {
@@ -69,15 +69,15 @@ describe("diagram changes", () => {
       { op: "addBlock", kind: "sqs", name: "Queue" },
       { op: "connect", from: "Topic", to: "Queue" },
     ]).diagram;
-    expect(refused(d, [{ op: "updateBlock", block: "Queue", properties: { fifo: true, queueName: "q.fifo" } }])).toContain("rompe la conexión SNS \"Topic\" -> SQS \"Queue\": Un tema SNS estándar no puede entregar a una cola FIFO.");
+    expect(refused(d, [{ op: "updateBlock", block: "Queue", properties: { fifo: true, queueName: "q.fifo" } }])).toContain("breaks the connection SNS \"Topic\" -> SQS \"Queue\": A standard SNS topic can't deliver to a FIFO queue.");
     expect(invalidConnections(d)).toEqual([]);
   });
 
   test("names stay unique so the AI can refer to blocks by name", () => {
     const d = apply(api(), [{ op: "addBlock", kind: "lambda" }, { op: "addBlock", kind: "lambda" }]).diagram;
     expect(d.nodes.slice(3).map((n) => n.name)).toEqual(["Lambda", "Lambda 2"]);
-    expect(refused(api(), [{ op: "addBlock", kind: "lambda", name: "orders" }])).toContain('Ya existe un bloque llamado "Orders"');
-    expect(refused(api(), [{ op: "removeBlock", block: "Nope" }])).toContain('No existe el bloque "Nope"');
+    expect(refused(api(), [{ op: "addBlock", kind: "lambda", name: "orders" }])).toContain('A block named "Orders"');
+    expect(refused(api(), [{ op: "removeBlock", block: "Nope" }])).toContain('There is no block "Nope"');
   });
 
   test("new blocks connected to existing ones go next to them without moving the user's blocks", () => {

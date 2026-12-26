@@ -6,10 +6,10 @@ export const redisSpec: FormSpec = {
     {
       title: "Redis",
       fields: [
-        { type: "name", key: "clusterId", label: "Id del clúster" },
+        { type: "name", key: "clusterId", label: "Cluster ID" },
         [
-          { type: "select", key: "nodeType", label: "Nodo", options: plain(REDIS_NODE_TYPES) },
-          { type: "select", key: "engineVersion", label: "Versión", options: plain(REDIS_ENGINE_VERSIONS) },
+          { type: "select", key: "nodeType", label: "Node", options: plain(REDIS_NODE_TYPES) },
+          { type: "select", key: "engineVersion", label: "Version", options: plain(REDIS_ENGINE_VERSIONS) },
         ],
       ],
     },

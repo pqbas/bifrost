@@ -9,36 +9,36 @@ function dynamodbDoc(input: DocInput): string {
   const { t, n, place } = input;
   const s = settings.dynamodb(n);
   const users = incoming(t, n, "access");
-  const item: Record<string, unknown> = { [s.partitionKey.name]: s.partitionKey.type === "N" ? 1001 : "PEDIDO#1001" };
+  const item: Record<string, unknown> = { [s.partitionKey.name]: s.partitionKey.type === "N" ? 1001 : "ORDER#1001" };
   if (s.sortKey) item[s.sortKey.name] = s.sortKey.type === "N" ? 1 : "META";
-  item.datos = "...";
+  item.data = "...";
   return sections(
-    header(input, "Tabla clave-valor. Su diseño depende de cómo se va a leer."),
+    header(input, "Key-value table. Its design depends on how it will be read."),
     [
       identity(input, [
-        bullet("Clave de partición", `${code(s.partitionKey.name)} (${s.partitionKey.type})`),
-        bullet("Clave de orden", s.sortKey ? `${code(s.sortKey.name)} (${s.sortKey.type})` : "ninguna"),
-        bullet("Facturación", s.billingMode === "PAY_PER_REQUEST" ? "bajo demanda" : `aprovisionada, ${s.readCapacity} lecturas y ${s.writeCapacity} escrituras`),
+        bullet("Partition key", `${code(s.partitionKey.name)} (${s.partitionKey.type})`),
+        bullet("Sort key", s.sortKey ? `${code(s.sortKey.name)} (${s.sortKey.type})` : "none"),
+        bullet("Billing", s.billingMode === "PAY_PER_REQUEST" ? "on demand" : `provisioned, ${s.readCapacity} reads and ${s.writeCapacity} writes`),
       ]),
       statusLine(input, "config"),
     ].join("\n"),
-    "## Quién la usa",
+    "## Who uses it",
     users.length
-      ? users.map((c) => `- ${title(c.from)}, con la variable ${code(`${n.envPrefix}_TABLE_NAME`)} y permisos de GetItem, PutItem, UpdateItem, DeleteItem y Query.`).join("\n")
-      : "Nadie la usa todavía en el diagrama.",
-    "## Claves y patrones de acceso",
+      ? users.map((c) => `- ${title(c.from)}, with the variable ${code(`${n.envPrefix}_TABLE_NAME`)} and GetItem, PutItem, UpdateItem, DeleteItem and Query permissions.`).join("\n")
+      : "Nothing in the diagram uses it yet.",
+    "## Keys and access patterns",
     sections(
-      "Antes de escribir código, listen cada lectura y escritura que necesita la app y comprueben que cada una se resuelve con la clave o con un índice. Completen esta tabla.",
-      ["| Patrón de acceso | Operación | Clave o índice | Quién |", "| --- | --- | --- | --- |", ...users.map((c) => `| (por definir) | Query o GetItem | ${code(s.partitionKey.name)} | ${title(c.from)} |`), "| (por definir) |  |  |  |"].join("\n"),
+      "Before writing code, list every read and write the app needs and check that each one is served by the key or an index. Fill in this table.",
+      ["| Access pattern | Operation | Key or index | Who |", "| --- | --- | --- | --- |", ...users.map((c) => `| (to define) | Query or GetItem | ${code(s.partitionKey.name)} | ${title(c.from)} |`), "| (to define) |  |  |  |"].join("\n"),
     ).trimEnd(),
-    "### Ítem de ejemplo",
+    "### Sample item",
     fence("json", json(item)),
-    "## Pendientes por decidir",
+    "## Open decisions",
     [
-      todo("Definir los patrones de acceso y, con ellos, las claves definitivas (cambiar una clave recrea la tabla)"),
-      todo("Decidir si hacen falta índices secundarios globales"),
-      todo("Decidir TTL, respaldo continuo (PITR) y protección contra borrado"),
-      todo("Decidir si otros servicios necesitan reaccionar a cambios (DynamoDB Streams, todavía no soportado en Bifrost)"),
+      todo("Define the access patterns and, from them, the final keys (changing a key recreates the table)"),
+      todo("Decide whether global secondary indexes are needed"),
+      todo("Decide on TTL, point-in-time recovery (PITR) and deletion protection"),
+      todo("Decide whether other services need to react to changes (DynamoDB Streams, not supported in Bifrost yet)"),
     ].join("\n"),
   );
 }
@@ -46,11 +46,11 @@ function dynamodbDoc(input: DocInput): string {
 export const dynamodbHandoff: HandoffBehavior = {
   doc: dynamodbDoc,
   summary: (_t, n) =>
-    `Clave ${settings.dynamodb(n).partitionKey.name}${settings.dynamodb(n).sortKey ? ` + ${settings.dynamodb(n).sortKey?.name}` : ""}, patrones de acceso por definir.`,
+    `Key ${settings.dynamodb(n).partitionKey.name}${settings.dynamodb(n).sortKey ? ` + ${settings.dynamodb(n).sortKey?.name}` : ""}, access patterns to define.`,
   buildRank: 0,
   arn: (name, place, account) => `arn:aws:dynamodb:${place.region}:${account}:table/${name}`,
   env: {
-    TABLE_NAME: (to, place) => ({ meaning: `Nombre de la tabla ${plainTitle(to)}`, example: physical(to, place) }),
+    TABLE_NAME: (to, place) => ({ meaning: `Name of the table ${plainTitle(to)}`, example: physical(to, place) }),
   },
   sdk: {
     node: (env) => [

@@ -5,7 +5,7 @@ import { StorageError } from "../shared/errors.js";
 export const IGNORED_CODE_DIRS: ReadonlySet<string> = new Set(["node_modules", ".git", "__pycache__", ".venv", "venv", ".terraform", "dist", "build"]);
 
 export const symlinkMessage = (path: string): string =>
-  `el código del proyecto tiene un enlace simbólico en ${path} y Bifrost no lo empaqueta ni lo sigue, porque podría apuntar a archivos fuera del proyecto (como tus credenciales). Reemplázalo por el archivo real o bórralo y vuelve a intentar.`;
+  `the project code has a symlink at ${path} and Bifrost does not package or follow it, because it could point to files outside the project (such as your credentials). Replace it with the real file or delete it and try again.`;
 
 export class UnsafeCodeLink extends StorageError {}
 

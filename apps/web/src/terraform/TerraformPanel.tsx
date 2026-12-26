@@ -89,9 +89,9 @@ export function TerraformPanel({ state, selectedIds, projectSlug, onClose }: Pro
     <aside className="tf-panel" aria-label="Terraform" data-testid="terraform-panel">
       <PanelHeader
         title="Terraform"
-        meta={state.status === "loading" || state.status === "error" ? <span className={`tf-state ${state.status}`}>{state.status === "loading" ? "generando…" : "no se pudo generar"}</span> : undefined}
+        meta={state.status === "loading" || state.status === "error" ? <span className={`tf-state ${state.status}`}>{state.status === "loading" ? "generating…" : "couldn't generate"}</span> : undefined}
         onClose={onClose}
-        closeLabel="Cerrar panel de Terraform"
+        closeLabel="Close Terraform panel"
       />
 
       {result && result.warnings.length > 0 && (
@@ -118,8 +118,8 @@ export function TerraformPanel({ state, selectedIds, projectSlug, onClose }: Pro
             className="icon-btn tf-icon-btn"
             onClick={() => void copy()}
             disabled={!file}
-            aria-label={copied ? "Copiado" : "Copiar"}
-            title={copied ? "Copiado" : "Copiar"}
+            aria-label={copied ? "Copied" : "Copy"}
+            title={copied ? "Copied" : "Copy"}
             data-testid="terraform-copy"
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
@@ -127,8 +127,8 @@ export function TerraformPanel({ state, selectedIds, projectSlug, onClose }: Pro
           <button
             className="icon-btn tf-icon-btn"
             disabled={!result}
-            aria-label="Descargar .zip"
-            title="Descargar .zip"
+            aria-label="Download .zip"
+            title="Download .zip"
             onClick={() => result && downloadBlob(zipStored(result.files), `${projectSlug}-terraform.zip`)}
           >
             <ZipIcon />
@@ -138,7 +138,7 @@ export function TerraformPanel({ state, selectedIds, projectSlug, onClose }: Pro
 
       <div className="tf-code-wrap" ref={codeRef} data-testid="terraform-code">
         {state.status === "error" && !result && <div className="tf-empty">{state.message}</div>}
-        {!result && state.status !== "error" && <div className="tf-empty">Generando Terraform…</div>}
+        {!result && state.status !== "error" && <div className="tf-empty">Generating Terraform…</div>}
         {lines.map((text, i) => (
           <CodeLine key={i} n={i + 1} text={text} hl={hl.has(i + 1)} />
         ))}

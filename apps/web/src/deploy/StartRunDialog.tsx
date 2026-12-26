@@ -29,23 +29,23 @@ export function StartRunDialog({ kind, store, state, status, saving, onStarted, 
   const resources = deployment?.resources.length ?? 0;
 
   return (
-    <Dialog title={destroy ? "¿Destruir la infraestructura?" : "Desplegar en AWS"} onClose={onClose}>
+    <Dialog title={destroy ? "Destroy infrastructure?" : "Deploy to AWS"} onClose={onClose}>
       <dl className="dp-confirm-table" data-testid="deploy-confirm">
-        <dt>Cuenta</dt>
+        <dt>Account</dt>
         <dd data-testid="deploy-confirm-account">
           {identity.state === "ready" ? (
             <code>{maskAccount(identity.identity.account)}</code>
           ) : identity.state === "loading" ? (
-            <span className="dp-muted">verificando…</span>
+            <span className="dp-muted">verifying…</span>
           ) : identity.state === "error" ? (
             <span className="dp-err-text">{identity.message}</span>
           ) : (
             <button className="link-btn" onClick={() => store.checkIdentity()}>
-              Verificar
+              Verify
             </button>
           )}
         </dd>
-        <dt>Perfil</dt>
+        <dt>Profile</dt>
         <dd>
           <select
             className="dp-select"
@@ -61,13 +61,13 @@ export function StartRunDialog({ kind, store, state, status, saving, onStarted, 
             ))}
           </select>
         </dd>
-        <dt>Región</dt>
+        <dt>Region</dt>
         <dd>
           <select
             className="dp-select"
             value={settings.region}
             disabled={status.busy || state.pending || locked}
-            title={locked ? "Hay recursos desplegados en esta región. Destrúyelos para cambiarla." : undefined}
+            title={locked ? "Resources are deployed in this region. Destroy them to change it." : undefined}
             onChange={(e) => store.updateSettings({ ...settings, region: e.target.value })}
             data-testid="deploy-region"
           >
@@ -80,16 +80,16 @@ export function StartRunDialog({ kind, store, state, status, saving, onStarted, 
         </dd>
         {destroy && (
           <>
-            <dt>Recursos</dt>
+            <dt>Resources</dt>
             <dd>
-              {resources} {resources === 1 ? "recurso se borrará" : "recursos se borrarán"}
+              {resources} {resources === 1 ? "resource will be deleted" : "resources will be deleted"}
             </dd>
           </>
         )}
       </dl>
       {wrongAccount && deployment && (
         <p className="dp-confirm-warn">
-          Los recursos de este proyecto están en la cuenta {maskAccount(deployment.account)}. Elige un perfil de esa cuenta.
+          This project's resources are in account {maskAccount(deployment.account)}. Choose a profile for that account.
         </p>
       )}
       <label className="dp-check">
@@ -100,13 +100,13 @@ export function StartRunDialog({ kind, store, state, status, saving, onStarted, 
           onChange={(e) => store.updateSettings({ ...settings, reviewPlan: e.target.checked })}
           data-testid="deploy-review-setting"
         />
-        Revisar el plan antes de aplicar
+        Review the plan before applying
       </label>
-      {destroy && <p className="dialog-hint">Los recursos y sus datos se borrarán.</p>}
+      {destroy && <p className="dialog-hint">The resources and their data will be deleted.</p>}
       {destroy && (
         <label className="field dp-confirm-type">
           <span>
-            Escribe <strong>{DESTROY_WORD}</strong> para confirmar
+            Type <strong>{DESTROY_WORD}</strong> to confirm
           </span>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} autoCapitalize="off" autoCorrect="off" data-testid="deploy-confirm-input" />
         </label>
@@ -114,17 +114,17 @@ export function StartRunDialog({ kind, store, state, status, saving, onStarted, 
       {state.error && <p className="dp-confirm-warn">{state.error}</p>}
       <div className="dialog-actions">
         <button type="button" className="btn" onClick={onClose}>
-          Cancelar
+          Cancel
         </button>
         <button
           type="button"
           className={`btn ${destroy ? "danger" : "primary"}`}
           disabled={!ready}
-          title={saving ? "Espera a que se guarde el diagrama" : undefined}
+          title={saving ? "Wait for the diagram to save" : undefined}
           onClick={() => account && store.start(kind, account, onStarted, destroy ? typed.trim().toLowerCase() : undefined)}
           data-testid="deploy-confirm-start"
         >
-          {destroy ? "Destruir" : "Desplegar"}
+          {destroy ? "Destroy" : "Deploy"}
         </button>
       </div>
     </Dialog>

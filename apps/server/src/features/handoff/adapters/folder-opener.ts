@@ -18,7 +18,7 @@ const spawnDetached: RunCommand = async (command) => {
 };
 
 const refused = (folder: string): InvalidInput =>
-  new InvalidInput(`Bifrost no abre ${folder} porque no es una carpeta real de un bloque dentro de code/ (un enlace o un archivo podría ejecutarse al abrirlo).`);
+  new InvalidInput(`Bifrost will not open ${folder} because it is not a real block folder inside code/ (a link or a file could run when opened).`);
 
 export async function verifiedBlockFolder(folder: string, codeFolder: string): Promise<string> {
   const name = basename(folder);

@@ -102,41 +102,41 @@ export class GitHubStore {
   }
 
   async publish(request: PublishRequest): Promise<boolean> {
-    const status = await this.act("publish", () => api.publishRepo(this.projectId, request), "No se pudo publicar");
+    const status = await this.act("publish", () => api.publishRepo(this.projectId, request), "Couldn't publish");
     if (!status) return false;
     this.applyStatus(status);
-    this.set({ notice: { tone: "ok", title: "Publicado en GitHub", text: `${status.repo?.owner}/${status.repo?.name} ya tiene el código, la entrega y el Terraform. Invita al equipo abajo.` } });
+    this.set({ notice: { tone: "ok", title: "Published to GitHub", text: `${status.repo?.owner}/${status.repo?.name} now has the code, the handoff and the Terraform. Invite your team below.` } });
     return true;
   }
 
   async pull(): Promise<void> {
-    const result = await this.act("pull", () => api.pullChanges(this.projectId), "No se pudieron traer los cambios");
+    const result = await this.act("pull", () => api.pullChanges(this.projectId), "Couldn't pull changes");
     if (!result) return this.refresh();
     this.applyStatus(result.status);
-    this.set({ notice: { tone: "ok", title: "Cambios traídos", text: result.message } });
+    this.set({ notice: { tone: "ok", title: "Changes pulled", text: result.message } });
   }
 
   async push(): Promise<void> {
-    const result = await this.act("push", () => api.pushChanges(this.projectId), "No se pudieron subir los cambios");
+    const result = await this.act("push", () => api.pushChanges(this.projectId), "Couldn't push changes");
     if (!result) return this.refresh();
     this.applyStatus(result.status);
-    this.set({ notice: { tone: "ok", title: "Cambios subidos", text: result.message } });
+    this.set({ notice: { tone: "ok", title: "Changes pushed", text: result.message } });
   }
 
   async invite(username: string, permission: CollaboratorPermission): Promise<boolean> {
-    const collaborators = await this.act("invite", () => api.inviteCollaborator(this.projectId, username, permission), "No se pudo invitar");
+    const collaborators = await this.act("invite", () => api.inviteCollaborator(this.projectId, username, permission), "Couldn't invite");
     if (!collaborators) return false;
     this.set({ collaborators, collaboratorsError: null });
     return true;
   }
 
   async remove(login: string): Promise<void> {
-    const collaborators = await this.act("remove", () => api.removeCollaborator(this.projectId, login), `No se pudo quitar a ${login}`);
+    const collaborators = await this.act("remove", () => api.removeCollaborator(this.projectId, login), `Couldn't remove ${login}`);
     if (collaborators) this.set({ collaborators });
   }
 
   async cancel(invitationId: string): Promise<void> {
-    const collaborators = await this.act("remove", () => api.cancelInvitation(this.projectId, invitationId), "No se pudo cancelar la invitación");
+    const collaborators = await this.act("remove", () => api.cancelInvitation(this.projectId, invitationId), "Couldn't cancel the invite");
     if (collaborators) this.set({ collaborators });
   }
 }

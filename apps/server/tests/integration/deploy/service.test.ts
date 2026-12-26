@@ -88,7 +88,7 @@ describe("deploy pipeline", () => {
     expect(lines.some((l) => l.text.includes(ACCOUNT))).toBe(false);
     expect(of("init").some((l) => l.text.includes("successfully initialized"))).toBe(true);
     expect(of("validate").some((l) => l.text.includes("configuration is valid") && l.level === "ok")).toBe(true);
-    expect(of("plan").some((l) => l.text.includes("plan listo"))).toBe(true);
+    expect(of("plan").some((l) => l.text.includes("plan ready"))).toBe(true);
     const creating = of("apply").find((l) => l.text.endsWith("Creating..."));
     expect(creating?.raw).toContain('"type":"apply_start"');
     expect(of("apply").some((l) => l.text.includes("complete") && l.level === "ok")).toBe(true);
@@ -163,7 +163,7 @@ describe("deploy pipeline", () => {
     expect(stepStatuses(status.run)).toMatchObject({ plan: "succeeded", apply: "cancelled", outputs: "skipped" });
     expect(terraform.ops().at(-1)).toBe("show-state");
     expect(status.busy).toBe(false);
-    expect((await deploy.log(projectId))?.lines.some((l) => l.step === "apply" && l.text.includes("cancelación pedida"))).toBe(true);
+    expect((await deploy.log(projectId))?.lines.some((l) => l.step === "apply" && l.text.includes("cancellation requested"))).toBe(true);
   });
 
   test("cancel during init marks init cancelled and never plans", async () => {
@@ -243,7 +243,7 @@ describe("deploy pipeline", () => {
 
     const refusal = deploy.start(projectId, "deploy", ACCOUNT);
     await expect(refusal).rejects.toBeInstanceOf(InvalidInput);
-    await expect(refusal).rejects.toThrow(/No se puede desplegar: el diagrama tiene 2 conexiones que no existen en AWS/);
+    await expect(refusal).rejects.toThrow(/Cannot deploy: the diagram has 2 connections that do not exist in AWS/);
     await expect(refusal).rejects.toThrow('DynamoDB "Orders table" -> Lambda "Process order"');
     expect(terraform.calls).toEqual([]);
     expect(deploy.isBusy(projectId)).toBe(false);
@@ -305,7 +305,7 @@ describe("deploy pipeline", () => {
     await gate.reached;
     const status = await service(new ScriptedTerraform()).status(projectId);
     expect(status.run?.status).toBe("failed");
-    expect(status.run?.error).toContain("Interrumpido");
+    expect(status.run?.error).toContain("Interrupted");
     expect(stepStatuses(status.run)).toMatchObject({ plan: "succeeded", apply: "failed", outputs: "skipped" });
     gate.release();
     await deploy.idle(projectId);

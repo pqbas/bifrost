@@ -10,33 +10,33 @@ function rdsDoc(input: DocInput): string {
   const s = settings.rds(n);
   const users = incoming(t, n, "access");
   return sections(
-    header(input, "PostgreSQL administrado. La contraseña maestra vive en Secrets Manager."),
+    header(input, "Managed PostgreSQL. The master password lives in Secrets Manager."),
     [
-      identity(input, [bullet("Motor", `PostgreSQL ${s.engineVersion}`), bullet("Clase", code(s.instanceClass)), bullet("Base de datos", code(s.databaseName)), bullet("Usuario maestro", code(s.masterUsername))]),
+      identity(input, [bullet("Engine", `PostgreSQL ${s.engineVersion}`), bullet("Class", code(s.instanceClass)), bullet("Database", code(s.databaseName)), bullet("Master user", code(s.masterUsername))]),
       statusLine(input, "config"),
     ].join("\n"),
-    "## Quién la usa",
-    users.length ? users.map((c) => `- ${title(c.from)}, con host, puerto, nombre y ARN del secreto en variables de entorno.`).join("\n") : "Nadie la usa todavía en el diagrama.",
-    "## Pendientes por decidir",
+    "## Who uses it",
+    users.length ? users.map((c) => `- ${title(c.from)}, with host, port, name and secret ARN in environment variables.`).join("\n") : "Nothing in the diagram uses it yet.",
+    "## Open decisions",
     [
-      todo("Definir el esquema y una herramienta de migraciones, y quién las corre en cada despliegue"),
-      todo("Crear un usuario de aplicación con permisos mínimos en vez de usar el maestro"),
-      todo("Decidir respaldos, ventana de mantenimiento y Multi-AZ para producción"),
+      todo("Define the schema and a migration tool, and who runs migrations on each deploy"),
+      todo("Create an application user with least privilege instead of using the master user"),
+      todo("Decide backups, maintenance window and Multi-AZ for production"),
     ].join("\n"),
   );
 }
 
 export const rdsHandoff: HandoffBehavior = {
   doc: rdsDoc,
-  summary: () => "Esquema y migraciones por definir.",
+  summary: () => "Schema and migrations to define.",
   buildRank: 1,
   arn: (name, place, account) => `arn:aws:rds:${place.region}:${account}:db:${name}`,
   env: {
-    DB_HOST: (to, place) => ({ meaning: `Host de la base ${plainTitle(to)}`, example: `${physical(to, place)}.abcdefghijkl.${place.region}.rds.amazonaws.com` }),
-    DB_PORT: (to) => ({ meaning: `Puerto de la base ${plainTitle(to)}`, example: "5432" }),
-    DB_NAME: (to) => ({ meaning: `Nombre de la base de datos en ${plainTitle(to)}`, example: settings.rds(to).databaseName }),
+    DB_HOST: (to, place) => ({ meaning: `Host of the database ${plainTitle(to)}`, example: `${physical(to, place)}.abcdefghijkl.${place.region}.rds.amazonaws.com` }),
+    DB_PORT: (to) => ({ meaning: `Port of the database ${plainTitle(to)}`, example: "5432" }),
+    DB_NAME: (to) => ({ meaning: `Name of the database in ${plainTitle(to)}`, example: settings.rds(to).databaseName }),
     DB_SECRET_ARN: (to, place) => ({
-      meaning: `ARN del secreto de Secrets Manager con el usuario y la contraseña maestros de ${plainTitle(to)}`,
+      meaning: `ARN of the Secrets Manager secret with the master user and password of ${plainTitle(to)}`,
       example: `arn:aws:secretsmanager:${place.region}:${SAMPLE_ACCOUNT}:secret:rds!db-0000-AbCdEf`,
     }),
   },
@@ -45,12 +45,12 @@ export const rdsHandoff: HandoffBehavior = {
       'import { SecretsManagerClient, GetSecretValueCommand } from "@aws-sdk/client-secrets-manager";',
       `const secret = await new SecretsManagerClient({}).send(new GetSecretValueCommand({ SecretId: ${env("DB_SECRET_ARN")} }));`,
       "const { username, password } = JSON.parse(secret.SecretString);",
-      `Conecta con un cliente PostgreSQL (por ejemplo "pg") a ${env("DB_HOST")}:${env("DB_PORT")}, base ${env("DB_NAME")}, con TLS.`,
+      `Connect with a PostgreSQL client (for example "pg") to ${env("DB_HOST")}:${env("DB_PORT")}, database ${env("DB_NAME")}, over TLS.`,
     ],
     python: (env) => [
       "import boto3",
       `secret = json.loads(boto3.client("secretsmanager").get_secret_value(SecretId=${env("DB_SECRET_ARN")})["SecretString"])`,
-      `Conecta con psycopg a ${env("DB_HOST")}:${env("DB_PORT")}, base ${env("DB_NAME")}, con secret["username"] y secret["password"] y sslmode=require.`,
+      `Connect with psycopg to ${env("DB_HOST")}:${env("DB_PORT")}, database ${env("DB_NAME")}, with secret["username"], secret["password"] and sslmode=require.`,
     ],
   },
 };
