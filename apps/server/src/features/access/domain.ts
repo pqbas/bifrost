@@ -86,15 +86,15 @@ export class ApiAccess {
     if (!this.hostAllowed(req.header("host"))) throw new Forbidden("Host no permitido: Bifrost solo atiende en 127.0.0.1, localhost o [::1] en su propio puerto.");
     if (req.path !== "/api" && !req.path.startsWith("/api/")) return;
     const site = req.header("sec-fetch-site");
-    if (site !== undefined && !OWN_SITES.has(site)) throw new Forbidden("Petición de otro sitio rechazada.");
+    if (site !== undefined && !OWN_SITES.has(site)) throw new Forbidden("Cross-site request rejected.");
     if (!SAFE_METHODS.has(req.method)) {
       const origin = req.header("origin");
       if (origin !== undefined && !this.originAllowed(origin)) throw new Forbidden("Origin no permitido.");
       const type = req.header("content-type")?.split(";")[0]?.trim().toLowerCase();
-      if (type !== "application/json") throw new UnsupportedMedia("Content-Type debe ser application/json.");
+      if (type !== "application/json") throw new UnsupportedMedia("Content-Type must be application/json.");
     }
     if (this.tokenMatches(req.header(API_TOKEN_HEADER))) return;
     if (req.method === "GET" && this.redeemTicket(req.query(API_TICKET_PARAM))) return;
-    throw new Unauthorized("Falta el token de Bifrost o no es válido.");
+    throw new Unauthorized("The Bifrost token is missing or invalid.");
   }
 }

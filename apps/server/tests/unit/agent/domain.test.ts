@@ -54,18 +54,18 @@ describe("agent setup", () => {
 
 describe("agent request descriptions", () => {
   test("summarizes diagram changes without internal ids", () => {
-    const body = { results: [{ summary: 'Agregado Lambda "Orders" (n1).' }, { summary: 'Agregado DynamoDB "Pedidos" (n2).' }, { summary: "Conectado a -> b (e1)." }] };
+    const body = { results: [{ summary: 'Added Lambda "Orders" (n1).' }, { summary: 'Added DynamoDB "Pedidos" (n2).' }, { summary: "Connected a -> b (e1)." }] };
     expect(describeAgentRequest({ method: "POST", path: "/api/projects/p1/diagram/changes", status: 200, body })).toEqual({
-      summary: 'Agregado Lambda "Orders", Agregado DynamoDB "Pedidos" y 1 cambio más',
+      summary: 'Added Lambda "Orders", Added DynamoDB "Pedidos" and 1 more change',
       projectId: "p1",
       kind: "write",
     });
   });
 
   test("reports rejected changes and ignores listings", () => {
-    expect(describeAgentRequest({ method: "POST", path: "/api/projects/p1/diagram/changes", status: 400, body: { error: "no se puede" } })?.summary).toBe("Intentó un cambio y Bifrost lo rechazó: no se puede");
+    expect(describeAgentRequest({ method: "POST", path: "/api/projects/p1/diagram/changes", status: 400, body: { error: "not allowed" } })?.summary).toBe("Tried a change and Bifrost rejected it: not allowed");
     expect(describeAgentRequest({ method: "GET", path: "/api/projects", status: 200, body: null })).toBeNull();
-    expect(describeAgentRequest({ method: "GET", path: "/api/projects/p1/terraform", status: 200, body: null })?.summary).toBe("Revisó el Terraform generado");
+    expect(describeAgentRequest({ method: "GET", path: "/api/projects/p1/terraform", status: 200, body: null })?.summary).toBe("Reviewed the generated Terraform");
   });
 });
 
@@ -74,11 +74,11 @@ describe("agent presence", () => {
     let now = new Date("2026-01-01T00:00:00Z");
     const presence = new AgentPresence(() => now);
     presence.act({ kind: "write", summary: "Agregado Lambda", projectId: "p", projectName: "P" });
-    presence.act({ kind: "read", summary: "Leyó el diagrama", projectId: "p", projectName: "P" });
+    presence.act({ kind: "read", summary: "Read the diagram", projectId: "p", projectName: "P" });
     expect(presence.status().lastAction?.summary).toBe("Agregado Lambda");
     now = new Date(now.getTime() + 60_000);
-    presence.act({ kind: "read", summary: "Leyó el diagrama", projectId: "p", projectName: "P" });
-    expect(presence.status().lastAction?.summary).toBe("Leyó el diagrama");
+    presence.act({ kind: "read", summary: "Read the diagram", projectId: "p", projectName: "P" });
+    expect(presence.status().lastAction?.summary).toBe("Read the diagram");
   });
 
   test("a session is active until it goes quiet for the active window, and is forgotten later", () => {

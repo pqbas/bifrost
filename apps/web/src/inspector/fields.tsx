@@ -16,7 +16,7 @@ export function optionalInt(value: string, field: string, errors: PropertyErrors
   const trimmed = value.trim();
   if (trimmed === "") return undefined;
   if (!/^-?\d+$/.test(trimmed)) {
-    errors[field] = "Debe ser un número entero.";
+    errors[field] = "Must be a whole number.";
     return undefined;
   }
   return Number(trimmed);

@@ -37,19 +37,19 @@ describe("connection rules", () => {
     for (const from of COMPUTE_KINDS) for (const to of ACCESS_TARGETS) expect(checkConnection(end(from), end(to))).toEqual({ ok: true, kind: "access" });
   });
 
-  test("unsupported wires explain why in Spanish", () => {
+  test("unsupported wires explain why", () => {
     const same = end("lambda");
-    expect(reasonOf(same, same)).toBe("Un bloque no puede conectarse consigo mismo.");
-    expect(reasonOf(end("lambda"), end("apiGateway"))).toContain("API Gateway solo recibe peticiones de clientes");
-    expect(reasonOf(end("dynamodb"), end("lambda"))).toContain("DynamoDB no llama a otros servicios");
+    expect(reasonOf(same, same)).toBe("A block can't connect to itself.");
+    expect(reasonOf(end("lambda"), end("apiGateway"))).toContain("API Gateway only receives requests from clients");
+    expect(reasonOf(end("dynamodb"), end("lambda"))).toContain("DynamoDB doesn't call other services");
     expect(reasonOf(end("rds"), end("lambda"))).toContain("RDS");
-    expect(reasonOf(end("lambda"), end("ec2"))).toContain("pon un Load Balancer delante");
-    expect(reasonOf(end("sqs"), end("dynamodb"))).toContain("Pon una Lambda entre ambos");
+    expect(reasonOf(end("lambda"), end("ec2"))).toContain("put a Load Balancer in front");
+    expect(reasonOf(end("sqs"), end("dynamodb"))).toContain("Put a Lambda in between");
   });
 
   test("SNS can feed a standard queue but not a FIFO one", () => {
     expect(checkConnection(end("sns"), end("sqs", { kind: "sqs", fifo: false })).ok).toBe(true);
-    expect(reasonOf(end("sns"), end("sqs", { kind: "sqs", fifo: true }))).toContain("cola FIFO");
+    expect(reasonOf(end("sns"), end("sqs", { kind: "sqs", fifo: true }))).toContain("FIFO queue");
     expect(checkConnection(end("eventbridge"), end("sqs", { kind: "sqs", fifo: true })).ok).toBe(true);
   });
 

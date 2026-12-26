@@ -44,13 +44,13 @@ export async function linkOf(deps: GitHubDeps, folder: string): Promise<RepoLink
 
 export async function requireLink(deps: GitHubDeps, folder: string): Promise<RepoLink> {
   const link = await linkOf(deps, folder);
-  if (!link) throw new InvalidState("este proyecto todavía no está publicado en GitHub");
+  if (!link) throw new InvalidState("this project is not published on GitHub yet");
   return link;
 }
 
 export async function requireAccount(deps: GitHubDeps): Promise<string> {
   const account = await deps.host.account();
-  if (account.state !== "ready" || !account.login) throw new Unavailable(account.detail ?? "la CLI de GitHub (gh) no está lista");
+  if (account.state !== "ready" || !account.login) throw new Unavailable(account.detail ?? "the GitHub CLI (gh) is not ready");
   return account.login;
 }
 

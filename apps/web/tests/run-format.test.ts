@@ -23,9 +23,9 @@ describe("run formatting", () => {
     expect(stepTitle("apply", "deploy")).toBe("terraform apply");
     expect(stepTitle("apply", "destroy")).toBe("terraform destroy");
     expect(stepTitle("plan", "destroy")).toBe("terraform plan -destroy");
-    expect(runStatusText(run({ status: "succeeded" }))).toBe("Desplegado");
-    expect(runStatusText(run({ status: "succeeded", kind: "destroy" }))).toBe("Destruido");
-    expect(runStatusText(run({ status: "review" }))).toBe("Esperando revisión");
+    expect(runStatusText(run({ status: "succeeded" }))).toBe("Deployed");
+    expect(runStatusText(run({ status: "succeeded", kind: "destroy" }))).toBe("Destroyed");
+    expect(runStatusText(run({ status: "review" }))).toBe("Awaiting review");
   });
 
   test("log lines group by step in order", () => {

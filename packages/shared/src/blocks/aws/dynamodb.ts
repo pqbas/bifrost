@@ -32,9 +32,9 @@ export function dynamodbSettings(p?: DynamodbProperties): DynamodbSettings {
 
 function checkKey(errors: PropertyErrors, field: string, key: KeyAttribute | undefined): void {
   if (!key) return;
-  if (!key.name.trim()) errors[`${field}.name`] = "Falta el nombre.";
-  else if (key.name.length > 255) errors[`${field}.name`] = "Hasta 255 caracteres.";
-  if (!KEY_TYPES.includes(key.type)) errors[`${field}.type`] = "Tipo no soportado.";
+  if (!key.name.trim()) errors[`${field}.name`] = "Name is required.";
+  else if (key.name.length > 255) errors[`${field}.name`] = "Up to 255 characters.";
+  if (!KEY_TYPES.includes(key.type)) errors[`${field}.type`] = "Unsupported type.";
 }
 
 export const dynamodbBlock = defineBlock<DynamodbProperties, DynamodbSettings>()({
@@ -51,12 +51,12 @@ export const dynamodbBlock = defineBlock<DynamodbProperties, DynamodbSettings>()
   settings: dynamodbSettings,
   nameField: "tableName",
   fields: {
-    tableName: derivedName("la tabla"),
-    partitionKey: { type: "keyAttribute", hint: `Clave de partición {name, type}, type en ${KEY_TYPES.join(", ")}.`, default: defaults.partitionKey },
-    sortKey: { type: "keyAttribute", hint: `Clave de ordenamiento opcional {name, type}, por ejemplo ${JSON.stringify(DEFAULT_SORT_KEY)}.` },
-    billingMode: { type: "enum", hint: "Modo de cobro.", values: BILLING_MODES, default: defaults.billingMode },
-    readCapacity: { type: "integer", hint: "Capacidad de lectura, solo con PROVISIONED.", range: DYNAMODB_CAPACITY_LIMITS, default: defaults.readCapacity },
-    writeCapacity: { type: "integer", hint: "Capacidad de escritura, solo con PROVISIONED.", range: DYNAMODB_CAPACITY_LIMITS, default: defaults.writeCapacity },
+    tableName: derivedName("the table"),
+    partitionKey: { type: "keyAttribute", hint: `Partition key {name, type}, with type in ${KEY_TYPES.join(", ")}.`, default: defaults.partitionKey },
+    sortKey: { type: "keyAttribute", hint: `Optional sort key {name, type}, for example ${JSON.stringify(DEFAULT_SORT_KEY)}.` },
+    billingMode: { type: "enum", hint: "Billing mode.", values: BILLING_MODES, default: defaults.billingMode },
+    readCapacity: { type: "integer", hint: "Read capacity, only with PROVISIONED.", range: DYNAMODB_CAPACITY_LIMITS, default: defaults.readCapacity },
+    writeCapacity: { type: "integer", hint: "Write capacity, only with PROVISIONED.", range: DYNAMODB_CAPACITY_LIMITS, default: defaults.writeCapacity },
   },
   parse: (i) =>
     compact<DynamodbProperties>({
@@ -70,16 +70,16 @@ export const dynamodbBlock = defineBlock<DynamodbProperties, DynamodbSettings>()
     }),
   validate: (p, errors) => {
     checkName(errors, "tableName", p.tableName, (v) =>
-      /^[A-Za-z0-9_.-]{3,255}$/.test(v) ? null : "Entre 3 y 255 caracteres, solo letras, números, puntos, guiones y guiones bajos.",
+      /^[A-Za-z0-9_.-]{3,255}$/.test(v) ? null : "3 to 255 characters: only letters, numbers, dots, hyphens and underscores.",
     );
     checkKey(errors, "partitionKey", p.partitionKey);
     checkKey(errors, "sortKey", p.sortKey);
     const partition = p.partitionKey?.name ?? defaults.partitionKey.name;
-    if (p.sortKey && p.sortKey.name === partition && !errors["sortKey.name"]) errors["sortKey.name"] = "Debe ser distinta de la clave de partición.";
-    if (p.billingMode !== undefined && !BILLING_MODES.includes(p.billingMode)) errors.billingMode = "Modo no soportado.";
+    if (p.sortKey && p.sortKey.name === partition && !errors["sortKey.name"]) errors["sortKey.name"] = "Must differ from the partition key.";
+    if (p.billingMode !== undefined && !BILLING_MODES.includes(p.billingMode)) errors.billingMode = "Unsupported mode.";
     checkInt(errors, "readCapacity", p.readCapacity, DYNAMODB_CAPACITY_LIMITS);
     checkInt(errors, "writeCapacity", p.writeCapacity, DYNAMODB_CAPACITY_LIMITS);
   },
   handoff: "config",
-  wiring: { accessTarget: true, sendReason: "DynamoDB no llama a otros servicios (DynamoDB Streams todavía no está soportado)." },
+  wiring: { accessTarget: true, sendReason: "DynamoDB doesn't call other services (DynamoDB Streams isn't supported yet)." },
 });

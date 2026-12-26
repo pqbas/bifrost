@@ -18,9 +18,9 @@ export const derivedName = (p: BlockProperties, c: BlockContext): string => deri
 
 export function humanDuration(seconds: number): string {
   const units: Array<[number, string, string]> = [
-    [86400, "día", "días"],
-    [3600, "hora", "horas"],
-    [60, "minuto", "minutos"],
+    [86400, "day", "days"],
+    [3600, "hour", "hours"],
+    [60, "minute", "minutes"],
   ];
   for (const [size, one, many] of units) {
     if (seconds >= size && seconds % size === 0) {

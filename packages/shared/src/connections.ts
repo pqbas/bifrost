@@ -36,8 +36,8 @@ export type ConnectionCheck = { ok: true; kind: ConnectionKind } | { ok: false; 
 function whyUnsupported(from: ConnectionEnd, to: ConnectionEnd): string {
   const reason = wiringOf(to.kind).receiveReason ?? wiringOf(from.kind).sendReason;
   if (reason) return reason;
-  if (isCompute(from.kind) && isCompute(to.kind)) return `Para llamar a ${BLOCKS[to.kind].label} pon un Load Balancer delante.`;
-  return "Esta conexión todavía no tiene un equivalente en AWS.";
+  if (isCompute(from.kind) && isCompute(to.kind)) return `To call ${BLOCKS[to.kind].label}, put a Load Balancer in front.`;
+  return "This connection has no AWS equivalent yet.";
 }
 
 function whyRejected(kind: ConnectionKind, to: ConnectionEnd): string | null {
@@ -46,7 +46,7 @@ function whyRejected(kind: ConnectionKind, to: ConnectionEnd): string | null {
 }
 
 export function checkConnection(from: ConnectionEnd, to: ConnectionEnd): ConnectionCheck {
-  if (from.id === to.id) return { ok: false, reason: "Un bloque no puede conectarse consigo mismo." };
+  if (from.id === to.id) return { ok: false, reason: "A block can't connect to itself." };
   const kind = SUPPORTED[`${from.kind}->${to.kind}`];
   if (!kind) return { ok: false, reason: whyUnsupported(from, to) };
   const problem = whyRejected(kind, to);

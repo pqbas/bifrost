@@ -42,7 +42,7 @@ describe("live diagram editing", () => {
 
     const refused = await send(`/api/projects/${project.id}/diagram/changes`, { changes: [{ op: "connect", from: "Worker", to: "Worker" }] });
     expect(refused.status).toBe(400);
-    expect(((await refused.json()) as ErrorResponse).error).toBe("Un bloque no puede conectarse consigo mismo.");
+    expect(((await refused.json()) as ErrorResponse).error).toBe("A block can't connect to itself.");
     expect(events).toHaveLength(1);
     expect((await send(`/api/projects/${project.id}/diagram/changes`, { changes: [{ op: "explode" }] })).status).toBe(400);
   });

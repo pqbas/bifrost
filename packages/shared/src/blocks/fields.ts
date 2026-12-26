@@ -47,22 +47,22 @@ export function overridesOf<P extends { kind: string }>(p: P | undefined): Parti
 
 export function checkInt(errors: PropertyErrors, field: string, value: number | undefined, [min, max]: readonly [number, number]): void {
   if (value === undefined) return;
-  if (!Number.isInteger(value)) errors[field] = "Debe ser un número entero.";
-  else if (value < min || value > max) errors[field] = `Debe estar entre ${min} y ${max}.`;
+  if (!Number.isInteger(value)) errors[field] = "Must be a whole number.";
+  else if (value < min || value > max) errors[field] = `Must be between ${min} and ${max}.`;
 }
 
 export function checkName(errors: PropertyErrors, field: string, value: string | undefined, rule: (v: string) => string | null): void {
   if (value === undefined) return;
-  const problem = value.trim() === "" ? "No puede estar vacío." : rule(value);
+  const problem = value.trim() === "" ? "Can't be empty." : rule(value);
   if (problem) errors[field] = problem;
 }
 
 export const pattern = (re: RegExp, message: string) => (v: string): string | null => (re.test(v) ? null : message);
 
 export const lowerHyphenName = (max: number) => (v: string): string | null => {
-  if (!new RegExp(`^[a-z][a-z0-9-]{0,${max - 1}}$`).test(v)) return `Hasta ${max} caracteres, empieza con letra minúscula y usa minúsculas, números o guiones.`;
-  return v.includes("--") || v.endsWith("-") ? "Sin guiones dobles ni guion al final." : null;
+  if (!new RegExp(`^[a-z][a-z0-9-]{0,${max - 1}}$`).test(v)) return `Up to ${max} characters. Start with a lowercase letter and use lowercase letters, numbers or hyphens.`;
+  return v.includes("--") || v.endsWith("-") ? "No double hyphens or trailing hyphen." : null;
 };
 
-export const derivedName = (what: string): PropertyField => ({ type: "string", hint: `Nombre físico de ${what} en AWS. Si falta, se deriva del proyecto y del nombre del bloque.` });
+export const derivedName = (what: string): PropertyField => ({ type: "string", hint: `Physical name of ${what} in AWS. If empty, it's derived from the project and block names.` });
 

@@ -16,20 +16,20 @@ import nodeTemplate from "./handler.mjs.tmpl" with { type: "text" };
 import pythonTemplate from "./handler.py.tmpl" with { type: "text" };
 
 const TRIGGER_TEXT: Record<TriggerKind, (from: NamedNode) => string> = {
-  http: (from) => `Responde peticiones HTTP de ${plainTitle(from)}.`,
-  alb: (from) => `Responde peticiones HTTP de ${plainTitle(from)}.`,
-  sqs: (from) => `Consume en lotes los mensajes de ${plainTitle(from)}.`,
-  sns: (from) => `Recibe cada mensaje publicado en ${plainTitle(from)}.`,
-  eventbridge: (from) => `Recibe los eventos de ${plainTitle(from)} que coinciden con su regla.`,
-  s3: (from) => `Se ejecuta cuando se crea un objeto en ${plainTitle(from)}.`,
-  sfn: (from) => `Es un paso del flujo ${plainTitle(from)}.`,
-  invoke: (from) => `La invoca directamente ${plainTitle(from)} con el SDK.`,
+  http: (from) => `Answers HTTP requests from ${plainTitle(from)}.`,
+  alb: (from) => `Answers HTTP requests from ${plainTitle(from)}.`,
+  sqs: (from) => `Consumes messages from ${plainTitle(from)} in batches.`,
+  sns: (from) => `Receives every message published to ${plainTitle(from)}.`,
+  eventbridge: (from) => `Receives the events from ${plainTitle(from)} that match its rule.`,
+  s3: (from) => `Runs when an object is created in ${plainTitle(from)}.`,
+  sfn: (from) => `Is a step of the ${plainTitle(from)} workflow.`,
+  invoke: (from) => `Invoked directly by ${plainTitle(from)} through the SDK.`,
 };
 
 export const triggerSentence = (tr: TriggerFact): string => TRIGGER_TEXT[tr.kind](tr.from);
 
 export function lambdaSummary(triggers: readonly TriggerFact[]): string {
-  if (!triggers.length) return "Todavía no tiene disparadores en el diagrama, así que solo se ejecuta si alguien la invoca.";
+  if (!triggers.length) return "It has no triggers in the diagram yet, so it only runs when someone invokes it.";
   return triggers.map(triggerSentence).join(" ");
 }
 
@@ -74,7 +74,7 @@ function lambdaStarter(t: Topology, fn: NamedNode, place: Place): Starter {
     sfn: typed === "sfn",
     resultKey: codeIdentifierOr(fn.tfName, "result"),
     generic: typed === undefined,
-    genericDoc: kinds.length > 1 ? `Recibe eventos de varias fuentes (${kinds.join(", ")}). Distingue cada forma antes de procesarla.` : "Recibe el payload con que la invocan.",
+    genericDoc: kinds.length > 1 ? `Receives events from several sources (${kinds.join(", ")}). Tell each shape apart before processing it.` : "Receives the payload it is invoked with.",
   };
   const python = family === "python";
   const entry = `${file}.${python ? "py" : "mjs"}`;
@@ -82,7 +82,7 @@ function lambdaStarter(t: Topology, fn: NamedNode, place: Place): Starter {
     { path: entry, content: renderTemplate(python ? pythonTemplate : nodeTemplate, view, python ? pyDocstring : jsComment) },
     { path: SAMPLE_EVENT_FILE, content: json(sampleEvent(t, triggers[0], place)) },
     python
-      ? { path: "requirements.txt", content: "# Dependencias extra de esta Lambda. boto3 ya viene en el runtime.\n" }
+      ? { path: "requirements.txt", content: "# Extra dependencies for this Lambda. boto3 is already in the runtime.\n" }
       : {
           path: "package.json",
           content: json({
@@ -101,21 +101,21 @@ function triggerDetails(t: Topology, tr: TriggerFact, place: Place): string[] {
   const base = markdown(triggerSentence(tr));
   switch (tr.kind) {
     case "http":
-      return [`${base} Ruta ${code(routeKey(t, tr.connection))} con payload 2.0. API Gateway corta la petición a los ${HTTP_API_INTEGRATION_TIMEOUT_SECONDS} s.`];
+      return [`${base} Route ${code(routeKey(t, tr.connection))} with payload 2.0. API Gateway cuts the request off after ${HTTP_API_INTEGRATION_TIMEOUT_SECONDS} s.`];
     case "sqs": {
       const q = settings.sqs(tr.from);
-      const window = q.batchWindowSeconds > 0 ? `, esperando hasta ${q.batchWindowSeconds} s para juntarlos` : "";
+      const window = q.batchWindowSeconds > 0 ? `, waiting up to ${q.batchWindowSeconds} s to gather them` : "";
       const dlq = q.deadLetterQueue
-        ? `Un mensaje que falla ${q.maxReceiveCount} veces pasa a la cola de fallidos ${code(dlqName(tr.from, place))}.`
-        : "La cola no tiene cola de mensajes fallidos, así que un mensaje que siempre falla se reintenta hasta que vence su retención.";
+        ? `A message that fails ${q.maxReceiveCount} times moves to the dead-letter queue ${code(dlqName(tr.from, place))}.`
+        : "The queue has no dead-letter queue, so a message that always fails is retried until its retention expires.";
       return [
-        `${base} Recibe hasta ${q.batchSize} mensajes por invocación${window}. La conexión usa ReportBatchItemFailures, así que la función devuelve solo los mensajes que fallaron y el resto se borra de la cola. ${dlq}`,
+        `${base} Receives up to ${q.batchSize} messages per invocation${window}. The connection uses ReportBatchItemFailures, so the function returns only the failed messages and the rest are deleted from the queue. ${dlq}`,
       ];
     }
     case "sns":
     case "eventbridge":
     case "s3":
-      return [`${base} Es una invocación asíncrona, así que si la función lanza un error Lambda la reintenta hasta 2 veces y después descarta el evento.`];
+      return [`${base} It is an asynchronous invocation, so if the function throws, Lambda retries it up to 2 times and then drops the event.`];
     default:
       return [base];
   }
@@ -124,19 +124,19 @@ function triggerDetails(t: Topology, tr: TriggerFact, place: Place): string[] {
 function outputContract(kinds: readonly string[], family: "node" | "python"): string {
   if (kinds.includes("sqs"))
     return sections(
-      "Debe devolver los mensajes que fallaron, y solo esos. Una lista vacía significa que todo el lote salió bien. Si la función lanza un error, se reintenta el lote completo.",
+      "It must return the failed messages, and only those. An empty list means the whole batch succeeded. If the function throws, the whole batch is retried.",
       fence("json", json({ batchItemFailures: [{ itemIdentifier: "059f36b4-87a3-44ab-83d2-661975345671" }] })),
     );
   if (kinds.includes("http") || kinds.includes("alb"))
     return sections(
-      "Debe devolver una respuesta HTTP con statusCode, headers y body como texto.",
+      "It must return an HTTP response with statusCode, headers and body as text.",
       fence("json", json({ statusCode: 200, headers: { "content-type": "application/json" }, body: JSON.stringify({ ok: true }) })),
     );
   if (kinds.includes("sfn"))
-    return "Lo que devuelve se convierte en la entrada del siguiente estado del flujo (el estado usa OutputPath $.Payload). Si lanza un error, el estado lo reintenta y después el flujo falla.";
+    return "What it returns becomes the input of the next workflow state (the state uses OutputPath $.Payload). If it throws, the state retries it and then the workflow fails.";
   if (kinds.length)
-    return `No se usa lo que devuelve, porque la invocación es asíncrona. Para marcar un evento como fallido, ${family === "python" ? "lanza una excepción" : "lanza un error"}.`;
-  return "Quien la invoque recibe lo que devuelva. Acuerda la forma con ese consumidor.";
+    return `Its return value is ignored, because the invocation is asynchronous. To mark an event as failed, ${family === "python" ? "raise an exception" : "throw an error"}.`;
+  return "The caller receives whatever it returns. Agree on the shape with that consumer.";
 }
 
 function lambdaLocalRun(entry: string, fn: string, python: boolean): string {
@@ -159,87 +159,87 @@ function lambdaDoc(input: DocInput): string {
   const env = lambdaEnv(t, n, place);
   const inVpc = reachesPrivateNetwork(t, n);
   const perms: PermissionFact[] = [
-    { sid: "WriteOwnLogs", actions: ["logs:CreateLogStream", "logs:PutLogEvents"], on: `su grupo de logs ${code(`/aws/lambda/${physical(n, place)}`)}` },
+    { sid: "WriteOwnLogs", actions: ["logs:CreateLogStream", "logs:PutLogEvents"], on: `its log group ${code(`/aws/lambda/${physical(n, place)}`)}` },
     ...mdAccessPermissions(t, n),
     ...incoming(t, n, "consumeQueue").map((c) => ({
       sid: `ConsumeFrom${c.from.statementId}`,
       actions: ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
       on: title(c.from),
     })),
-    ...(inVpc ? [{ sid: "AWSLambdaVPCAccessExecutionRole", actions: ["ec2:CreateNetworkInterface", "ec2:DescribeNetworkInterfaces", "ec2:DeleteNetworkInterface"], on: "la VPC por defecto" }] : []),
+    ...(inVpc ? [{ sid: "AWSLambdaVPCAccessExecutionRole", actions: ["ec2:CreateNetworkInterface", "ec2:DescribeNetworkInterfaces", "ec2:DeleteNetworkInterface"], on: "the default VPC" }] : []),
   ];
   const sqsTrigger = triggers.find((tr) => tr.kind === "sqs");
   const checklist = [
-    todo(`Reemplazar la lógica de partida de ${code(entry)} por la real`, !input.placeholder),
-    todo("Acordar con quien produce los eventos la forma exacta del mensaje y validarla al entrar"),
+    todo(`Replace the starter logic in ${code(entry)} with the real one`, !input.placeholder),
+    todo("Agree on the exact message shape with the event producer and validate it on input"),
     ...(kinds.some((k) => k === "sqs" || k === "sns" || k === "eventbridge" || k === "s3")
-      ? [todo("Hacer el procesamiento idempotente, porque el mismo evento puede llegar más de una vez")]
+      ? [todo("Make processing idempotent, because the same event can arrive more than once")]
       : []),
     ...(sqsTrigger
-      ? [todo(`Confirmar el tamaño de lote (${settings.sqs(sqsTrigger.from).batchSize}) y la ventana (${settings.sqs(sqsTrigger.from).batchWindowSeconds} s) en las propiedades de la cola`)]
+      ? [todo(`Confirm the batch size (${settings.sqs(sqsTrigger.from).batchSize}) and window (${settings.sqs(sqsTrigger.from).batchWindowSeconds} s) in the queue properties`)]
       : []),
     ...(kinds.some((k) => k === "sns" || k === "eventbridge" || k === "s3")
-      ? [todo("Decidir qué pasa con los eventos que fallan tras los reintentos (destino on-failure o cola de fallidos, que Bifrost todavía no configura)")]
+      ? [todo("Decide what happens to events that fail after retries (on-failure destination or dead-letter queue, which Bifrost does not configure yet)")]
       : []),
-    ...(kinds.includes("http") ? [todo("Definir autenticación (la API no tiene autorizador), CORS y validación de la entrada")] : []),
-    todo(`Ajustar memoria (${s.memoryMb} MB) y timeout (${s.timeoutSeconds} s) con mediciones reales`),
-    todo("Agregar alarmas de errores y duración en CloudWatch"),
-    todo("Guardar secretos en Secrets Manager, nunca en variables de entorno ni en el código"),
-    ...(inVpc ? [todo("Si llama a APIs de AWS fuera de la base, agregar endpoints de VPC o un NAT, porque en la VPC por defecto no tiene salida a internet")] : []),
+    ...(kinds.includes("http") ? [todo("Define authentication (the API has no authorizer), CORS and input validation")] : []),
+    todo(`Tune memory (${s.memoryMb} MB) and timeout (${s.timeoutSeconds} s) with real measurements`),
+    todo("Add CloudWatch alarms for errors and duration"),
+    todo("Store secrets in Secrets Manager, never in environment variables or code"),
+    ...(inVpc ? [todo("If it calls AWS APIs other than the database, add VPC endpoints or a NAT, because it has no internet access in the default VPC")] : []),
   ];
   return sections(
     header(input, markdown(lambdaSummary(triggers))),
     [
       identity(input, [
         bullet("Runtime", code(s.runtime)),
-        bullet("Handler", `${code(s.handler)}, es decir la función ${code(fn)} del archivo ${code(entry)}`),
-        bullet("Memoria", `${s.memoryMb} MB`),
+        bullet("Handler", `${code(s.handler)}, that is, the function ${code(fn)} in the file ${code(entry)}`),
+        bullet("Memory", `${s.memoryMb} MB`),
         bullet("Timeout", `${s.timeoutSeconds} s`),
-        bullet("Logs", `${code(`/aws/lambda/${physical(n, place)}`)}, con retención de 14 días`),
-        ...(inVpc ? [bullet("Red", "corre en la VPC por defecto para llegar a la base de datos")] : []),
+        bullet("Logs", `${code(`/aws/lambda/${physical(n, place)}`)}, with 14-day retention`),
+        ...(inVpc ? [bullet("Network", "runs in the default VPC to reach the database")] : []),
       ]),
       statusLine(input, "code"),
     ].join("\n"),
-    "## Qué la dispara",
+    "## What triggers it",
     triggers.length ? triggers.flatMap((tr) => triggerDetails(t, tr, place)).map((x) => `- ${x}`).join("\n") : markdown(lambdaSummary(triggers)),
-    "### Evento de ejemplo",
-    `Así llega el evento a la función. Está también en ${code(SAMPLE_EVENT_FILE)}, para probar en local.`,
+    "### Sample event",
+    `This is how the event reaches the function. It is also in ${code(SAMPLE_EVENT_FILE)}, for local testing.`,
     fence("json", json(sampleEvent(t, triggers[0], place))),
-    "## A qué tiene acceso",
-    "### Variables de entorno",
+    "## What it can access",
+    "### Environment variables",
     envTable(env),
-    "### Permisos IAM",
+    "### IAM permissions",
     permissionList(perms),
-    "### Recursos conectados",
+    "### Connected resources",
     connectedList(t, n, place),
-    "## Contrato de salida",
+    "## Output contract",
     outputContract(kinds, python ? "python" : "node"),
-    "## Código",
+    "## Code",
     [
-      `La carpeta ${code(folderOf(input.slug))} es la fuente de verdad. En cada despliegue Bifrost la comprime entera, sin ${code(HANDOFF_FILE)} ni ${code(SAMPLE_EVENT_FILE)}, y la sube como el código de la función.\n`,
+      `The folder ${code(folderOf(input.slug))} is the source of truth. On every deploy Bifrost zips the whole folder, without ${code(HANDOFF_FILE)} or ${code(SAMPLE_EVENT_FILE)}, and uploads it as the function code.\n`,
       python
-        ? `- Las dependencias extra van en ${code("requirements.txt")} y se instalan dentro de la carpeta con ${code("pip install -r requirements.txt -t .")}, porque el zip debe llevarlas. boto3 ya viene en el runtime.`
-        : `- Las dependencias extra se instalan dentro de la carpeta (por ejemplo ${code("pnpm install --prod --config.node-linker=hoisted")}), porque el zip debe llevar ${code("node_modules")}. El AWS SDK v3 ya viene en el runtime.`,
-      python ? "" : `- Los tipos de los eventos salen de ${code("@types/aws-lambda")}, ya listado en ${code("package.json")}.`,
-      `- Si cambias el nombre del archivo o de la función, cambia también el handler en las propiedades del bloque.`,
+        ? `- Extra dependencies go in ${code("requirements.txt")} and are installed inside the folder with ${code("pip install -r requirements.txt -t .")}, because the zip must include them. boto3 is already in the runtime.`
+        : `- Extra dependencies are installed inside the folder (for example ${code("pnpm install --prod --config.node-linker=hoisted")}), because the zip must include ${code("node_modules")}. The AWS SDK v3 is already in the runtime.`,
+      python ? "" : `- Event types come from ${code("@types/aws-lambda")}, already listed in ${code("package.json")}.`,
+      `- If you rename the file or the function, also change the handler in the block properties.`,
     ]
       .filter((l) => l !== "")
       .join("\n"),
-    "## Probar en local",
-    `Desde ${code(folderOf(input.slug))}, con el evento de ejemplo. Para llamar a servicios reales necesitas credenciales de AWS y las variables de entorno de la tabla de arriba.`,
+    "## Run locally",
+    `From ${code(folderOf(input.slug))}, with the sample event. To call real services you need AWS credentials and the environment variables from the table above.`,
     lambdaLocalRun(entry, fn, python),
-    "## Desplegar",
+    "## Deploy",
     sections(
-      "Guarda los cambios y pulsa **Desplegar** en Bifrost. El plan muestra la función con cambios solo si su carpeta cambió. Después del despliegue puedes invocarla y ver sus logs así.",
+      "Save your changes and click **Deploy** in Bifrost. The plan shows changes to the function only if its folder changed. After the deploy you can invoke it and watch its logs like this.",
       fence(
         "bash",
         [
-          `aws lambda invoke --function-name ${physical(n, place)} --payload fileb://${SAMPLE_EVENT_FILE} --region ${place.region} respuesta.json`,
+          `aws lambda invoke --function-name ${physical(n, place)} --payload fileb://${SAMPLE_EVENT_FILE} --region ${place.region} response.json`,
           `aws logs tail /aws/lambda/${physical(n, place)} --follow --region ${place.region}`,
         ].join("\n"),
       ),
     ).trimEnd(),
-    "## Pendientes por decidir",
+    "## Open decisions",
     checklist.join("\n"),
   );
 }
@@ -251,7 +251,7 @@ export const lambdaHandoff: HandoffBehavior = {
   accessTrigger: "invoke",
   arn: (name, place, account) => `arn:aws:lambda:${place.region}:${account}:function:${name}`,
   env: {
-    FUNCTION_NAME: (to, place) => ({ meaning: `Nombre de la función ${plainTitle(to)}, para Invoke`, example: physical(to, place) }),
+    FUNCTION_NAME: (to, place) => ({ meaning: `Name of the function ${plainTitle(to)}, for Invoke`, example: physical(to, place) }),
   },
   sdk: {
     node: (env) => [

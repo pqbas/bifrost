@@ -15,10 +15,10 @@ interface Props {
 type Tone = "ok" | "run" | "danger" | "warn" | "idle";
 
 export function stackState(project: ProjectSummaryResponse): { tone: Tone; text: string } {
-  if (project.cloud.busy) return { tone: "run", text: "Desplegando" };
-  if (isDeployed(project.cloud)) return { tone: "ok", text: "Desplegado" };
-  if (project.lastRun?.status === "failed") return { tone: "danger", text: "Falló" };
-  return { tone: "idle", text: "Borrador" };
+  if (project.cloud.busy) return { tone: "run", text: "Deploying" };
+  if (isDeployed(project.cloud)) return { tone: "ok", text: "Deployed" };
+  if (project.lastRun?.status === "failed") return { tone: "danger", text: "Failed" };
+  return { tone: "idle", text: "Draft" };
 }
 
 export function ProjectRow({ project, onRenamed, onDelete }: Props): ReactElement {
@@ -66,7 +66,7 @@ export function ProjectRow({ project, onRenamed, onDelete }: Props): ReactElemen
     >
       <div className="stack-cell stack-name">
         {draft === null ? (
-          <a className="project-open" href={href} onClick={followLink(href)} aria-label={`Abrir ${project.name}`}>
+          <a className="project-open" href={href} onClick={followLink(href)} aria-label={`Open ${project.name}`}>
             <span className="project-name">{project.name}</span>
           </a>
         ) : (
@@ -77,7 +77,7 @@ export function ProjectRow({ project, onRenamed, onDelete }: Props): ReactElemen
               value={draft}
               maxLength={PROJECT_NAME_MAX}
               disabled={busy}
-              aria-label="Nuevo nombre del proyecto"
+              aria-label="New project name"
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
@@ -103,19 +103,19 @@ export function ProjectRow({ project, onRenamed, onDelete }: Props): ReactElemen
       <div className="stack-cell stack-actions">
         {draft === null ? (
           <>
-            <button type="button" className="icon-btn" onClick={() => setDraft(project.name)} aria-label="Renombrar" title="Renombrar" data-testid="rename-project">
+            <button type="button" className="icon-btn" onClick={() => setDraft(project.name)} aria-label="Rename" title="Rename" data-testid="rename-project">
               <Pencil size={13} />
             </button>
-            <button type="button" className="icon-btn danger" onClick={() => onDelete(project)} aria-label="Eliminar" title="Eliminar" data-testid="delete-project">
+            <button type="button" className="icon-btn danger" onClick={() => onDelete(project)} aria-label="Delete" title="Delete" data-testid="delete-project">
               <Trash size={13} />
             </button>
           </>
         ) : (
           <>
-            <button type="button" className="icon-btn" onClick={save} disabled={busy} aria-label="Guardar" title="Guardar" data-testid="rename-save">
+            <button type="button" className="icon-btn" onClick={save} disabled={busy} aria-label="Save" title="Save" data-testid="rename-save">
               <Check size={14} />
             </button>
-            <button type="button" className="icon-btn" onClick={stopEditing} disabled={busy} aria-label="Cancelar" title="Cancelar">
+            <button type="button" className="icon-btn" onClick={stopEditing} disabled={busy} aria-label="Cancel" title="Cancel">
               <X size={14} />
             </button>
           </>

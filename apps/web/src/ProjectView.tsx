@@ -236,7 +236,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
   );
 
   const clear = useCallback(() => {
-    if (!window.confirm("¿Borrar todo el diagrama?")) return;
+    if (!window.confirm("Clear the whole diagram?")) return;
     setNodes([]);
     setEdges([]);
   }, [project.id, setNodes, setEdges]);
@@ -256,7 +256,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
   const blockers = useMemo(() => deployBlockers(terraformResult?.warnings ?? []), [terraformResult]);
   const deployBlocked = blockers.length > 0;
   const blockedReason = deployBlocked
-    ? `${blockers.length === 1 ? "Hay una conexión que no existe" : `Hay ${blockers.length} conexiones que no existen`} en AWS. Corrige o borra las conexiones en rojo para desplegar.`
+    ? `${blockers.length === 1 ? "1 connection doesn't exist" : `${blockers.length} connections don't exist`} in AWS. Fix or delete the red connections to deploy.`
     : null;
   const repo = github.state.status?.repo ?? null;
   const githubReady = github.state.status?.account.state === "ready";
@@ -293,16 +293,16 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
 
   const deployTone = deployBusy ? "run" : run?.status === "failed" ? "danger" : deployedCount > 0 ? "ok" : "";
   const deployText = deployBusy
-    ? `${run?.kind === "destroy" ? "Destruyendo" : "Desplegando"}…`
+    ? `${run?.kind === "destroy" ? "Destroying" : "Deploying"}…`
     : run?.status === "failed"
-      ? "Última ejecución falló"
+      ? "Last run failed"
       : deployedCount > 0
-        ? `Desplegado · ${deployedCount} ${deployedCount === 1 ? "recurso" : "recursos"}`
-        : "Sin desplegar";
+        ? `Deployed · ${deployedCount} ${deployedCount === 1 ? "resource" : "resources"}`
+        : "Not deployed";
   const runningStep = deployBusy ? run?.steps.find((s) => s.status === "running" || s.status === "waiting") : undefined;
 
   const activity: ActivityItem[] = [
-    { id: "blocks", label: "Bloques", icon: <Blocks size={18} />, active: sidebarOpen, shortcut: `${MOD_KEY}B`, testId: "blocks-toggle", onClick: toggleSidebar },
+    { id: "blocks", label: "Blocks", icon: <Blocks size={18} />, active: sidebarOpen, shortcut: `${MOD_KEY}B`, testId: "blocks-toggle", onClick: toggleSidebar },
     {
       id: "terraform",
       label: "Terraform",
@@ -315,7 +315,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     },
     {
       id: "deploy",
-      label: "Ejecuciones",
+      label: "Runs",
       icon: <ScrollText size={18} />,
       active: dock === "deploy",
       disabled: !ready,
@@ -336,31 +336,31 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
   ];
 
   const commands: PaletteCommand[] = [
-    { id: "deploy", group: "Acciones", label: "Desplegar", icon: <Rocket size={15} />, disabled: !ready || !deployStatus, run: startDeploy },
-    { id: "destroy", group: "Acciones", label: "Destruir la infraestructura…", icon: <Bomb size={15} />, disabled: !ready || deployBusy || deployedCount === 0, run: () => askToStart("destroy") },
-    { id: "handoff", group: "Acciones", label: "Descargar entrega .zip", icon: <FileArchive size={15} />, run: () => downloadHandoff(project.id) },
-    { id: "clear", group: "Acciones", label: "Limpiar el diagrama", icon: <Eraser size={15} />, disabled: !ready, run: clear },
-    { id: "mcp", group: "Acciones", label: "Conectar Claude", keywords: ["mcp", "claude", "ia", "agente"], icon: <Plug size={15} />, run: openAgentDialog },
-    { id: "theme", group: "Acciones", label: theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro", icon: <SunMoon size={15} />, run: onToggleTheme },
-    { id: "view-terraform", group: "Vistas", label: "Terraform", icon: <FileCode size={15} />, disabled: !ready, run: () => setDock("terraform") },
-    { id: "view-deploy", group: "Vistas", label: "Ejecuciones", icon: <ScrollText size={15} />, disabled: !ready, run: () => setDock("deploy") },
-    { id: "view-github", group: "Vistas", label: "GitHub", icon: <GitHubMark size={14} />, disabled: !ready, run: () => setDock("github") },
-    { id: "publish", group: "Acciones", label: "Publicar en GitHub", icon: <GitHubMark size={14} />, disabled: !ready || Boolean(repo), run: startPublish },
-    { id: "view-inspector", group: "Vistas", label: "Propiedades del bloque", icon: <SlidersHorizontal size={15} />, shortcut: `${MOD_KEY}I`, disabled: !canInspect, run: toggleInspector },
-    { id: "view-blocks", group: "Vistas", label: sidebarOpen ? "Ocultar bloques" : "Mostrar bloques", icon: <PanelLeft size={15} />, shortcut: `${MOD_KEY}B`, run: toggleSidebar },
-    { id: "home", group: "Vistas", label: "Ir a proyectos", icon: <LayoutGrid size={15} />, run: () => navigate(homePath) },
+    { id: "deploy", group: "Actions", label: "Deploy", icon: <Rocket size={15} />, disabled: !ready || !deployStatus, run: startDeploy },
+    { id: "destroy", group: "Actions", label: "Destroy infrastructure…", icon: <Bomb size={15} />, disabled: !ready || deployBusy || deployedCount === 0, run: () => askToStart("destroy") },
+    { id: "handoff", group: "Actions", label: "Download handoff .zip", icon: <FileArchive size={15} />, run: () => downloadHandoff(project.id) },
+    { id: "clear", group: "Actions", label: "Clear diagram", icon: <Eraser size={15} />, disabled: !ready, run: clear },
+    { id: "mcp", group: "Actions", label: "Connect Claude", keywords: ["mcp", "claude", "ai", "agent"], icon: <Plug size={15} />, run: openAgentDialog },
+    { id: "theme", group: "Actions", label: theme === "dark" ? "Switch to light mode" : "Switch to dark mode", icon: <SunMoon size={15} />, run: onToggleTheme },
+    { id: "view-terraform", group: "Views", label: "Terraform", icon: <FileCode size={15} />, disabled: !ready, run: () => setDock("terraform") },
+    { id: "view-deploy", group: "Views", label: "Runs", icon: <ScrollText size={15} />, disabled: !ready, run: () => setDock("deploy") },
+    { id: "view-github", group: "Views", label: "GitHub", icon: <GitHubMark size={14} />, disabled: !ready, run: () => setDock("github") },
+    { id: "publish", group: "Actions", label: "Publish to GitHub", icon: <GitHubMark size={14} />, disabled: !ready || Boolean(repo), run: startPublish },
+    { id: "view-inspector", group: "Views", label: "Block properties", icon: <SlidersHorizontal size={15} />, shortcut: `${MOD_KEY}I`, disabled: !canInspect, run: toggleInspector },
+    { id: "view-blocks", group: "Views", label: sidebarOpen ? "Hide blocks" : "Show blocks", icon: <PanelLeft size={15} />, shortcut: `${MOD_KEY}B`, run: toggleSidebar },
+    { id: "home", group: "Views", label: "Go to projects", icon: <LayoutGrid size={15} />, run: () => navigate(homePath) },
     ...BLOCK_KINDS.map(
       (kind): PaletteCommand => ({
         id: `add-${kind}`,
-        group: "Agregar bloque",
+        group: "Add block",
         label: `${BLOCKS[kind].label}`,
         icon: <BlockIcon kind={kind} size={16} />,
-        keywords: [kind, BLOCKS[kind].tech, "agregar"],
+        keywords: [kind, BLOCKS[kind].tech, "add"],
         disabled: !ready,
         run: () => addAtCenter(kind),
       }),
     ),
-    { id: "add-zone", group: "Agregar bloque", label: "Zona", icon: <Layers size={15} />, disabled: !ready, run: () => addAtCenter("zone") },
+    { id: "add-zone", group: "Add block", label: "Zone", icon: <Layers size={15} />, disabled: !ready, run: () => addAtCenter("zone") },
   ];
 
   return (
@@ -369,7 +369,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         onOpenPalette={() => setPaletteOpen(true)}
         crumbs={
           <>
-            <Crumb href={homePath}>Proyectos</Crumb>
+            <Crumb href={homePath}>Projects</Crumb>
             <Crumb current>
               <EditableText value={project.name} className="project-title" onCommit={rename} />
             </Crumb>
@@ -385,7 +385,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
             {!repo && (
               <button className="btn ghost" onClick={startPublish} disabled={!ready || !github.state.status || github.state.action !== null} data-testid="github-publish">
                 <GitHubMark size={14} />
-                Publicar
+                Publish
               </button>
             )}
             <button
@@ -397,7 +397,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
               data-testid="deploy-start"
             >
               {deployBusy ? <span className="spinner" aria-hidden="true" /> : deployBlocked ? <TriangleExclamationPoint size={14} /> : <Rocket size={14} />}
-              {deployBusy ? "Desplegando…" : "Desplegar"}
+              {deployBusy ? "Deploying…" : "Deploy"}
             </button>
           </>
         }
@@ -405,15 +405,15 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
       <div className="workspace">
         <ActivityBar top={activity} />
         {sidebarOpen && (
-          <aside className="sidebar" aria-label="Bloques">
+          <aside className="sidebar" aria-label="Blocks">
             <Palette onDrop={dropAt} />
           </aside>
         )}
         <section className="canvas">
-          {load.state === "loading" && <div className="notice">Cargando diagrama…</div>}
+          {load.state === "loading" && <div className="notice">Loading diagram…</div>}
           {load.state === "error" && (
             <div className="notice">
-              No se pudo conectar con Bifrost.
+              Couldn't connect to Bifrost.
             </div>
           )}
           {ready && (
@@ -446,7 +446,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         )}
         {dock && ready && (
           <div className="dock" style={{ width: dockWidth }}>
-            <div className="dock-resizer" onPointerDown={startResize} role="separator" aria-orientation="vertical" aria-label="Cambiar el ancho del panel" />
+            <div className="dock-resizer" onPointerDown={startResize} role="separator" aria-orientation="vertical" aria-label="Resize panel" />
             {dock === "deploy" && (
               <DeployPanel
                 store={deploy.store}
@@ -481,7 +481,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
               {deployBusy ? <span className="spinner" aria-hidden="true" /> : <span className={`dot${deployTone ? ` ${deployTone}` : " hollow"}`} aria-hidden="true" />}
               {deployText}
               {runningStep && <span className="mono">{runningStep.id}</span>}
-              {deployStatus?.simulated && <span className="badge mono warn">simulado</span>}
+              {deployStatus?.simulated && <span className="badge mono warn">simulated</span>}
             </StatusItem>
             {repo && (
               <StatusItem onClick={() => setDock("github")} tone={githubPending ? "warn" : ""} testId="status-git">
@@ -508,7 +508,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         right={
           status === "error" ? (
             <StatusItem tone="danger" testId="save-status">
-              No se pudo guardar
+              Couldn't save
             </StatusItem>
           ) : null
         }

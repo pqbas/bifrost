@@ -41,11 +41,11 @@ function Option({ id, title, description, meta, checked, disabled, onChange, ico
 export function TemplatePicker({ templates, selected, disabled, onSelect }: Props): ReactElement {
   const list = templates;
   return (
-    <div className="template-list" role="radiogroup" aria-label="Punto de partida">
+    <div className="template-list" role="radiogroup" aria-label="Starting point">
       <Option
         id={EMPTY_TEMPLATE}
-        title="Proyecto vacío"
-        description="Un lienzo en blanco para dibujar tu propia arquitectura."
+        title="Empty project"
+        description="A blank canvas to draw your own architecture."
         checked={selected === EMPTY_TEMPLATE}
         disabled={disabled}
         onChange={() => onSelect(null)}
@@ -57,7 +57,7 @@ export function TemplatePicker({ templates, selected, disabled, onSelect }: Prop
           id={t.id}
           title={t.name}
           description={t.description}
-          meta={`${plural(t.blocks, "bloque", "bloques")} · ${plural(t.connections, "conexión", "conexiones")}`}
+          meta={`${plural(t.blocks, "block", "blocks")} · ${plural(t.connections, "connection", "connections")}`}
           checked={selected === t.id}
           disabled={disabled}
           onChange={() => onSelect(t)}

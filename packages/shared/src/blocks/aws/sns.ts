@@ -25,15 +25,15 @@ export const snsBlock = defineBlock<SnsProperties, SnsSettings>()({
   defaults,
   settings: snsSettings,
   nameField: "topicName",
-  fields: { topicName: derivedName("el tema") },
+  fields: { topicName: derivedName("the topic") },
   parse: (i) => compact<SnsProperties>({ kind: "sns", topicName: text(i, "topicName") }),
   validate: (p, errors) => {
-    checkName(errors, "topicName", p.topicName, pattern(/^[A-Za-z0-9_-]{1,256}$/, "Hasta 256 caracteres, letras, números, guiones y guiones bajos."));
+    checkName(errors, "topicName", p.topicName, pattern(/^[A-Za-z0-9_-]{1,256}$/, "Up to 256 characters: letters, numbers, hyphens and underscores."));
   },
   handoff: "config",
   wiring: {
     targets: { sqs: "snsSubscription", lambda: "snsSubscription" },
     accessTarget: true,
-    sendReason: "SNS solo entrega mensajes a una cola SQS o a una Lambda.",
+    sendReason: "SNS only delivers messages to an SQS queue or a Lambda.",
   },
 });

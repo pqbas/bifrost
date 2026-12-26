@@ -29,14 +29,14 @@ const refusal = (run: () => unknown): string => {
 };
 
 describe("block name validation", () => {
-  test("refuses control characters, newlines, bidi overrides and long names with a Spanish reason", () => {
+  test("refuses control characters, newlines, bidi overrides and long names with a reason", () => {
     expect(blockNameError("Pedidos")).toBeNull();
     expect(blockNameError("")).toBeNull();
-    expect(blockNameError("a\nb")).toContain("saltos de línea");
-    expect(blockNameError("a\tb")).toContain("caracteres de control");
+    expect(blockNameError("a\nb")).toContain("line breaks");
+    expect(blockNameError("a\tb")).toContain("control characters");
     expect(blockNameError("a\u2028b")).not.toBeNull();
     expect(blockNameError("a\u202Eb")).not.toBeNull();
-    expect(blockNameError("x".repeat(BLOCK_NAME_MAX + 1))).toBe(`El nombre admite hasta ${BLOCK_NAME_MAX} caracteres.`);
+    expect(blockNameError("x".repeat(BLOCK_NAME_MAX + 1))).toBe(`The name can have up to ${BLOCK_NAME_MAX} characters.`);
   });
 
   test("a stored diagram with bad texts still loads, cleaned, without losing blocks", () => {
@@ -50,7 +50,7 @@ describe("block name validation", () => {
   });
 
   test("a diagram sent to be saved with a bad name is refused", () => {
-    expect(refusal(() => toDiagram(storedWithBadTexts()))).toContain("saltos de línea");
+    expect(refusal(() => toDiagram(storedWithBadTexts()))).toContain("line breaks");
     const ok = toDiagram({ version: 1, name: "Shop", nodes: [{ id: "a", kind: "lambda", position: { x: 0, y: 0 }, name: "Pedidos" }], edges: [] });
     expect(ok.nodes[0]?.name).toBe("Pedidos");
   });
@@ -59,16 +59,16 @@ describe("block name validation", () => {
     const base: Diagram = emptyDiagram("Shop");
     let i = 0;
     const apply = (changes: DiagramChange[]) => applyChanges(base, changes, () => `id${++i}`);
-    expect(refusal(() => apply([{ op: "addBlock", kind: "lambda", name: "a\nimport os" }]))).toContain("saltos de línea");
+    expect(refusal(() => apply([{ op: "addBlock", kind: "lambda", name: "a\nimport os" }]))).toContain("line breaks");
     const added = apply([{ op: "addBlock", kind: "lambda", name: "Uno" }, { op: "addBlock", kind: "sqs", name: "Dos" }]).diagram;
     const on = (changes: DiagramChange[]) => applyChanges(added, changes, () => `id${++i}`);
-    expect(refusal(() => on([{ op: "updateBlock", block: "Uno", name: "x */ evil /*\n" }]))).toContain("saltos de línea");
-    expect(refusal(() => on([{ op: "connect", from: "Dos", to: "Uno", label: "lee\ntodo" }]))).toContain("saltos de línea");
+    expect(refusal(() => on([{ op: "updateBlock", block: "Uno", name: "x */ evil /*\n" }]))).toContain("line breaks");
+    expect(refusal(() => on([{ op: "connect", from: "Dos", to: "Uno", label: "lee\ntodo" }]))).toContain("line breaks");
   });
 
   test("project names refuse control characters too", () => {
-    expect(refusal(() => parseNameBody({ name: "Shop\nevil" }))).toContain("caracteres de control");
-    expect(refusal(() => parseCreateBody({ name: "Shop\u0000" }))).toContain("caracteres de control");
+    expect(refusal(() => parseNameBody({ name: "Shop\nevil" }))).toContain("control characters");
+    expect(refusal(() => parseCreateBody({ name: "Shop\u0000" }))).toContain("control characters");
     expect(parseNameBody({ name: "  Tienda  " })).toEqual({ name: "Tienda" });
   });
 });

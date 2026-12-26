@@ -25,9 +25,9 @@ export function ApiGatewayForm({ properties: p, context, onCommit }: FormProps<A
   );
 
   return (
-    <Section title="API HTTP">
+    <Section title="HTTP API">
       <TextField
-        label="Nombre de la API"
+        label="API name"
         value={draft.apiName}
         placeholder={derivedName({ kind: "apiGateway" }, context)}
         error={errors.apiName}
@@ -36,7 +36,7 @@ export function ApiGatewayForm({ properties: p, context, onCommit }: FormProps<A
         onChange={(apiName) => update({ apiName })}
       />
       <TextField
-        label="Etapa"
+        label="Stage"
         value={draft.stageName}
         placeholder={DEFAULTS.apiGateway.stageName}
         error={errors.stageName}

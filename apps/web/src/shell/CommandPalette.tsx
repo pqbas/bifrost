@@ -25,7 +25,7 @@ export function CommandPalette({ commands, onClose }: Props): ReactElement {
     <div className="cmdk-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <Command
         className="cmdk"
-        label="Paleta de comandos"
+        label="Command palette"
         loop
         onKeyDown={(e) => {
           if (e.key !== "Escape") return;
@@ -37,11 +37,11 @@ export function CommandPalette({ commands, onClose }: Props): ReactElement {
       >
         <div className="cmdk-input-row">
           <Search size={15} />
-          <Command.Input autoFocus className="cmdk-input" placeholder="Buscar…" />
+          <Command.Input autoFocus className="cmdk-input" placeholder="Search…" />
           <kbd>esc</kbd>
         </div>
         <Command.List className="cmdk-list">
-          <Command.Empty className="cmdk-empty">Sin resultados.</Command.Empty>
+          <Command.Empty className="cmdk-empty">No results.</Command.Empty>
           {groups.map((group) => (
             <Command.Group key={group} heading={group} className="cmdk-group">
               {commands

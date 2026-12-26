@@ -31,7 +31,7 @@ export function placeOf(projectName: string, target: DeployTarget): Place {
 
 export const physical = (n: NamedNode, place: Place): string => n.awsName.replace("${var.project}", place.project);
 
-export const accountText = (place: Place): string => (place.accountKnown ? place.account : "<cuenta>");
+export const accountText = (place: Place): string => (place.accountKnown ? place.account : "<account>");
 
 export function arnOf(n: NamedNode, place: Place, account = accountText(place)): string {
   return serverBlock(n.kind).handoff.arn?.(physical(n, place), place, account) ?? "";
@@ -47,7 +47,7 @@ export interface EnvVarFact {
 function envMeaning(key: string, to: NamedNode, place: Place): { meaning: string; example: string } {
   const suffix = key.slice(to.envPrefix.length + 1);
   const describe = serverBlock(to.kind).handoff.env?.[suffix];
-  return describe ? describe(to, place) : { meaning: `Valor de ${title(to)}`, example: "" };
+  return describe ? describe(to, place) : { meaning: `Value of ${title(to)}`, example: "" };
 }
 
 export function wiredEnv(t: Topology, n: NamedNode, place: Place): EnvVarFact[] {
@@ -62,7 +62,7 @@ export function manualEnv(n: NamedNode, wired: readonly EnvVarFact[]): EnvVarFac
   return settings
     .lambda(n)
     .environment.filter((v) => !taken.has(v.key))
-    .map((v) => ({ key: v.key, meaning: "Variable manual definida en las propiedades del bloque", example: v.value, target: null }));
+    .map((v) => ({ key: v.key, meaning: "Manual variable set in the block properties", example: v.value, target: null }));
 }
 
 export interface PermissionFact {

@@ -17,42 +17,42 @@ export function diagramText(diagram: Diagram): string {
     return n ? `"${blockLabel(n)}"` : id;
   };
   const blocks = diagram.nodes.map((n) => {
-    const props = hasOverrides(n.properties) ? ` propiedades=${JSON.stringify(Object.fromEntries(Object.entries(n.properties ?? {}).filter(([k]) => k !== "kind")))}` : "";
-    return `- "${blockLabel(n)}" [${n.kind}, ${BLOCKS[n.kind].label}] id=${n.id} en (${n.position.x}, ${n.position.y})${props}`;
+    const props = hasOverrides(n.properties) ? ` properties=${JSON.stringify(Object.fromEntries(Object.entries(n.properties ?? {}).filter(([k]) => k !== "kind")))}` : "";
+    return `- "${blockLabel(n)}" [${n.kind}, ${BLOCKS[n.kind].label}] id=${n.id} at (${n.position.x}, ${n.position.y})${props}`;
   });
   const wires = diagram.edges.map((e) => `- ${name(e.source)} -> ${name(e.target)}${e.label ? ` "${e.label}"` : ""} id=${e.id}`);
-  const zones = diagram.zones.map((z) => `- zona "${z.title}" id=${z.id}`);
+  const zones = diagram.zones.map((z) => `- zone "${z.title}" id=${z.id}`);
   return [
-    `Diagrama "${diagram.name}"${diagram.updatedAt ? ` (revisión ${diagram.updatedAt})` : ""}: ${diagram.nodes.length} bloques, ${diagram.edges.length} conexiones.`,
-    blocks.length ? `Bloques:\n${blocks.join("\n")}` : "Sin bloques.",
-    wires.length ? `Conexiones:\n${wires.join("\n")}` : "Sin conexiones.",
-    ...(zones.length ? [`Zonas:\n${zones.join("\n")}`] : []),
+    `Diagram "${diagram.name}"${diagram.updatedAt ? ` (revision ${diagram.updatedAt})` : ""}: ${diagram.nodes.length} block${diagram.nodes.length === 1 ? "" : "s"}, ${diagram.edges.length} connection${diagram.edges.length === 1 ? "" : "s"}.`,
+    blocks.length ? `Blocks:\n${blocks.join("\n")}` : "No blocks.",
+    wires.length ? `Connections:\n${wires.join("\n")}` : "No connections.",
+    ...(zones.length ? [`Zones:\n${zones.join("\n")}`] : []),
   ].join("\n");
 }
 
 export function warningsText(warnings: readonly TerraformWarning[]): string {
-  if (!warnings.length) return "Terraform sin advertencias.";
+  if (!warnings.length) return "Terraform has no warnings.";
   const blockers = deployBlockers(warnings).length;
   return [
-    `Terraform con ${warnings.length} advertencia${warnings.length === 1 ? "" : "s"}${blockers ? `, ${blockers} impide${blockers === 1 ? "" : "n"} desplegar` : ""}:`,
-    ...warnings.map((w) => `- ${w.blocksDeploy ? "[bloquea el despliegue] " : ""}${w.message}`),
+    `Terraform has ${warnings.length} warning${warnings.length === 1 ? "" : "s"}${blockers ? `, ${blockers} block${blockers === 1 ? "s" : ""} the deploy` : ""}:`,
+    ...warnings.map((w) => `- ${w.blocksDeploy ? "[blocks deploy] " : ""}${w.message}`),
   ].join("\n");
 }
 
 const STEP_TEXT: Record<string, string> = {
-  pending: "pendiente",
-  running: "en curso",
-  waiting: "esperando aprobación",
+  pending: "pending",
+  running: "running",
+  waiting: "waiting for approval",
   succeeded: "ok",
-  failed: "falló",
-  skipped: "omitido",
-  cancelled: "cancelado",
+  failed: "failed",
+  skipped: "skipped",
+  cancelled: "cancelled",
 };
 
 export function runText(run: DeployRun): string {
   const lines = [
-    `Ejecución ${run.id} (${run.kind === "deploy" ? "despliegue" : "destrucción"}): ${run.status}, creada ${run.createdAt}${run.finishedAt ? `, terminó ${run.finishedAt}` : ""}.`,
-    `Pasos: ${run.steps.map((s) => `${s.id} ${STEP_TEXT[s.status] ?? s.status}`).join(", ")}.`,
+    `Run ${run.id} (${run.kind === "deploy" ? "deploy" : "destroy"}): ${run.status}, created ${run.createdAt}${run.finishedAt ? `, finished ${run.finishedAt}` : ""}.`,
+    `Steps: ${run.steps.map((s) => `${s.id} ${STEP_TEXT[s.status] ?? s.status}`).join(", ")}.`,
   ];
   if (run.plan) lines.push(`Plan: +${run.plan.add} ~${run.plan.change} -${run.plan.destroy}.`);
   if (run.error) lines.push(`Error: ${run.error}`);
@@ -62,13 +62,13 @@ export function runText(run: DeployRun): string {
 
 export function deployStatusText(status: DeployStatusResponse): string {
   const lines = [
-    `Destino: perfil ${status.settings.profile}, región ${status.settings.region}${status.simulated ? " (nube simulada)" : ""}.`,
-    status.busy ? "Hay una ejecución en curso." : "No hay ejecuciones en curso.",
+    `Target: profile ${status.settings.profile}, region ${status.settings.region}${status.simulated ? " (simulated cloud)" : ""}.`,
+    status.busy ? "A run is in progress." : "No run in progress.",
   ];
   const deployment = status.deployment;
-  lines.push(deployment ? `Desplegado: ${deployment.resources.length} recursos en ${deployment.region}, actualizado ${deployment.updatedAt}.` : "Nada desplegado todavía.");
-  if (deployment?.outputs.length) lines.push(`Salidas:\n${deployment.outputs.map((o) => `- ${o.name} = ${o.sensitive ? "(sensible)" : o.value}`).join("\n")}`);
-  lines.push(status.run ? `Última ejecución:\n${runText(status.run)}` : "Sin ejecuciones.");
+  lines.push(deployment ? `Deployed: ${deployment.resources.length} resources in ${deployment.region}, updated ${deployment.updatedAt}.` : "Nothing deployed yet.");
+  if (deployment?.outputs.length) lines.push(`Outputs:\n${deployment.outputs.map((o) => `- ${o.name} = ${o.sensitive ? "(sensitive)" : o.value}`).join("\n")}`);
+  lines.push(status.run ? `Last run:\n${runText(status.run)}` : "No runs.");
   return lines.join("\n");
 }
 

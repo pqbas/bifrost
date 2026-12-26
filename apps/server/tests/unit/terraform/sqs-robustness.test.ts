@@ -40,8 +40,8 @@ describe("SQS robustness defaults", () => {
   });
 
   test("batch settings follow the AWS limits", () => {
-    expect(validateProperties({ kind: "sqs", batchSize: 50 }).batchWindowSeconds).toContain("al menos 1 s");
-    expect(validateProperties({ kind: "sqs", fifo: true, batchSize: 20 }).batchSize).toContain("hasta 10");
+    expect(validateProperties({ kind: "sqs", batchSize: 50 }).batchWindowSeconds).toContain("at least 1 s");
+    expect(validateProperties({ kind: "sqs", fifo: true, batchSize: 20 }).batchSize).toContain("up to 10");
     expect(validateProperties({ kind: "sqs", fifo: true, batchWindowSeconds: 2 }).batchWindowSeconds).toContain("FIFO");
     expect(validateProperties({ kind: "sqs", maxReceiveCount: 0 }).maxReceiveCount).toBeDefined();
     expect(validateProperties({ kind: "sqs", batchSize: 50, batchWindowSeconds: 1 })).toEqual({});

@@ -56,7 +56,7 @@ describe("agent API", () => {
   test("records the agent's last action with the project name, and ignores browser requests", async () => {
     const { app, status } = setup();
     const created = (await (await app.request("/api/projects", { method: "POST", headers: agentHeaders, body: JSON.stringify({ name: "Tienda" }) })).json()) as ProjectResponse;
-    expect((await status()).lastAction).toMatchObject({ summary: "Creó el proyecto", projectId: created.id, projectName: "Tienda" });
+    expect((await status()).lastAction).toMatchObject({ summary: "Created the project", projectId: created.id, projectName: "Tienda" });
 
     const changes = { changes: [{ op: "addBlock", kind: "lambda", name: "Orders" }] };
     const res = await app.request(`/api/projects/${created.id}/diagram/changes`, { method: "POST", headers: agentHeaders, body: JSON.stringify(changes) });

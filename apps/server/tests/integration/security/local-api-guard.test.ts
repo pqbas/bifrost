@@ -107,7 +107,7 @@ describe("local API guard", () => {
     const created = (await (await app.request(url(API.projects), { method: "POST", headers: write(), body: JSON.stringify({ name: "Destruible" }) })).json()) as { id: string };
     const res = await app.request(url(DEPLOY_API.start(created.id)), { method: "POST", headers: write(), body: JSON.stringify({ kind: "destroy", account: "123456789012" }) });
     expect(res.status).toBe(400);
-    expect((await errorOf(res)).error).toContain("destruir");
+    expect((await errorOf(res)).error).toContain("destroy");
   });
 });
 

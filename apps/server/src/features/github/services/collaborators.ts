@@ -20,7 +20,7 @@ export async function listCollaborators(deps: GitHubDeps, projectId: string): Pr
 
 export async function inviteCollaborator(deps: GitHubDeps, projectId: string, login: string, permission: CollaboratorPermission): Promise<CollaboratorsResponse> {
   const owner = await requireAccount(deps);
-  if (owner.toLowerCase() === login.toLowerCase()) throw new InvalidInput("no hace falta invitarte: ya eres dueño del repositorio");
+  if (owner.toLowerCase() === login.toLowerCase()) throw new InvalidInput("no need to invite yourself: you already own the repository");
   const link = await linked(deps, projectId);
   await deps.host.invite(link.owner, link.name, login, permission);
   return listFor(deps, link);
@@ -28,7 +28,7 @@ export async function inviteCollaborator(deps: GitHubDeps, projectId: string, lo
 
 export async function removeCollaborator(deps: GitHubDeps, projectId: string, login: string): Promise<CollaboratorsResponse> {
   const owner = await requireAccount(deps);
-  if (owner.toLowerCase() === login.toLowerCase()) throw new InvalidInput("no puedes quitarte a ti mismo del repositorio");
+  if (owner.toLowerCase() === login.toLowerCase()) throw new InvalidInput("you cannot remove yourself from the repository");
   const link = await linked(deps, projectId);
   await deps.host.removeCollaborator(link.owner, link.name, login);
   return listFor(deps, link);

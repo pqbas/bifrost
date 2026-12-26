@@ -4,11 +4,11 @@ import { plain, portField, type FormSpec } from "./spec-form";
 export const ec2Spec: FormSpec = {
   sections: [
     {
-      title: "Instancia",
+      title: "Instance",
       fields: [
-        { type: "name", key: "instanceName", label: "Nombre (tag Name)" },
-        [{ type: "select", key: "instanceType", label: "Tipo", options: plain(EC2_INSTANCE_TYPES) }, portField("appPort", "Puerto de la app")],
-        { type: "switch", key: "openToInternet", label: "Abrir el puerto a internet" },
+        { type: "name", key: "instanceName", label: "Name (Name tag)" },
+        [{ type: "select", key: "instanceType", label: "Type", options: plain(EC2_INSTANCE_TYPES) }, portField("appPort", "App port")],
+        { type: "switch", key: "openToInternet", label: "Open port to the internet" },
       ],
     },
   ],

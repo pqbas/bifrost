@@ -3,13 +3,13 @@ import { BLOCKS, BLOCK_CATEGORIES, BLOCK_KINDS, COMPUTE_KINDS, allowedTargets, p
 const describeField = (name: string, field: PropertyField): string => {
   const parts = [field.type === "enum" ? (field.values ?? []).join(" | ") : field.type];
   if (field.range) parts.push(`${field.range[0]}..${field.range[1]}`);
-  if (field.default !== undefined) parts.push(`por defecto ${JSON.stringify(field.default)}`);
+  if (field.default !== undefined) parts.push(`default ${JSON.stringify(field.default)}`);
   return `    - ${name} (${parts.join(", ")}): ${field.hint}`;
 };
 
 export const connectionLine = (kind: BlockKind): string => {
   const targets = allowedTargets(kind);
-  return targets.length ? `${kind} -> ${targets.join(", ")}` : `${kind} -> (no inicia conexiones, solo las recibe)`;
+  return targets.length ? `${kind} -> ${targets.join(", ")}` : `${kind} -> (starts no connections, only receives them)`;
 };
 
 export const kindLine = (kind: BlockKind): string => `${kind}: ${BLOCKS[kind].label} (${BLOCKS[kind].tech}), ${BLOCKS[kind].description}`;
@@ -24,30 +24,30 @@ export function blockCatalog(kinds: readonly BlockKind[] = BLOCK_KINDS): string 
       const fields = Object.entries(propertyFields(kind));
       return [
         `- ${kindLine(kind)}`,
-        `  Categoría: ${BLOCK_CATEGORIES[BLOCKS[kind].category]}.`,
-        `  Puede conectar a: ${allowedTargets(kind).join(", ") || "nada, solo recibe flechas"}.`,
-        fields.length ? `  Propiedades (todas opcionales):\n${fields.map(([n, f]) => describeField(n, f)).join("\n")}` : "  Sin propiedades.",
+        `  Category: ${BLOCK_CATEGORIES[BLOCKS[kind].category]}.`,
+        `  Can connect to: ${allowedTargets(kind).join(", ") || "nothing, only receives arrows"}.`,
+        fields.length ? `  Properties (all optional):\n${fields.map(([n, f]) => describeField(n, f)).join("\n")}` : "  No properties.",
       ].join("\n");
     })
     .join("\n");
 }
 
 export const DESIGN_RULES = [
-  "Las flechas van en la dirección en que fluye la llamada o el evento: API Gateway -> Lambda, SQS -> Lambda que consume, Lambda -> DynamoDB que usa.",
-  `Una flecha desde ${COMPUTE_KINDS.join(", ")} hacia un servicio de datos, mensajería o IA da a ese cómputo acceso (IAM, variables de entorno, puerto).`,
-  "Cada cola SQS lleva una cola de mensajes fallidos y su Lambda consumidora reporta fallos parciales del lote.",
-  "Los bloques con red usan la VPC por defecto de la cuenta.",
+  "Arrows point in the direction the call or event flows: API Gateway -> Lambda, SQS -> the Lambda that consumes it, Lambda -> the DynamoDB it uses.",
+  `An arrow from ${COMPUTE_KINDS.join(", ")} to a data, messaging or AI service gives that compute access to it (IAM, environment variables, port).`,
+  "Every SQS queue gets a dead-letter queue, and its consuming Lambda reports partial batch failures.",
+  "Networked blocks use the account's default VPC.",
 ].join("\n");
 
 export function fullCatalog(): string {
   return [
-    "# Bloques de Bifrost",
+    "# Bifrost blocks",
     blockCatalog(),
     "",
-    "# Conexiones permitidas (origen -> destinos)",
+    "# Allowed connections (source -> targets)",
     connectionRules(),
     "",
-    "# Reglas de diseño",
+    "# Design rules",
     DESIGN_RULES,
   ].join("\n");
 }

@@ -29,7 +29,7 @@ describe("deleting a project with deployed resources", () => {
     const { uow, deployments } = setup();
     const refused = deleteProject(uow, deployments, "live");
     await expect(refused).rejects.toBeInstanceOf(Conflict);
-    await expect(refused).rejects.toThrow(/7 recursos desplegados en AWS \(la cuenta 123456789012, la región us-east-1\)/);
+    await expect(refused).rejects.toThrow(/7 deployed resources in AWS \(account 123456789012, region us-east-1\)/);
     await expect(deleteProject(uow, deployments, "live", "orders")).rejects.toBeInstanceOf(Conflict);
     expect(uow.projects.stored.has("live")).toBe(true);
   });
@@ -44,7 +44,7 @@ describe("deleting a project with deployed resources", () => {
     const { uow, deployments } = setup();
     deployments.busy.add("live");
     deployments.busy.add("idle");
-    await expect(deleteProject(uow, deployments, "live", "Orders")).rejects.toThrow(/operación de despliegue en curso/);
+    await expect(deleteProject(uow, deployments, "live", "Orders")).rejects.toThrow(/deploy operation is in progress/);
     await expect(deleteProject(uow, deployments, "idle")).rejects.toBeInstanceOf(Conflict);
     expect(uow.projects.stored.size).toBe(2);
   });

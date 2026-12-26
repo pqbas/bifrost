@@ -21,43 +21,43 @@ function guarded<A>(work: (args: A) => Promise<string>): (args: A) => Promise<To
       return reply(await work(args));
     } catch (err) {
       if (err instanceof BifrostUnavailable || err instanceof BifrostError) return failure(err.message);
-      return failure(`Error inesperado: ${err instanceof Error ? err.message : String(err)}`);
+      return failure(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 }
 
-const kind = z.enum(BLOCK_KINDS as [BlockKind, ...BlockKind[]]).describe("Tipo de bloque. Usa get_catalog para ver qué hace cada uno.");
-const project = z.string().min(1).describe("Id o nombre exacto del proyecto.");
-const blockRef = z.string().min(1).describe("Id o nombre exacto del bloque.");
+const kind = z.enum(BLOCK_KINDS as [BlockKind, ...BlockKind[]]).describe("Block type. Use get_catalog to see what each one does.");
+const project = z.string().min(1).describe("Project ID or exact name.");
+const blockRef = z.string().min(1).describe("Block ID or exact name.");
 const singleLine = (what: string) =>
-  z.string().refine((text) => !hasForbiddenNameChars(text), { message: `${what} no puede tener saltos de línea, tabulaciones ni caracteres de control.` });
+  z.string().refine((text) => !hasForbiddenNameChars(text), { message: `${what} can't contain line breaks, tabs or control characters.` });
 const blockName = z
   .string()
-  .max(BLOCK_NAME_MAX, { message: `El nombre admite hasta ${BLOCK_NAME_MAX} caracteres.` })
-  .refine((text) => blockNameError(text) === null, { message: "El nombre no puede tener saltos de línea, tabulaciones ni caracteres de control." });
-const position = z.object({ x: z.number(), y: z.number() }).describe("Posición en el lienzo. Omítela para que Bifrost ubique el bloque de forma legible.");
+  .max(BLOCK_NAME_MAX, { message: `The name can have up to ${BLOCK_NAME_MAX} characters.` })
+  .refine((text) => blockNameError(text) === null, { message: "The name can't contain line breaks, tabs or control characters." });
+const position = z.object({ x: z.number(), y: z.number() }).describe("Position on the canvas. Leave it out so Bifrost places the block where it reads well.");
 const properties = z
   .record(z.string(), z.unknown())
-  .describe("Propiedades parciales del bloque, sin kind. Solo los campos que cambian; null vuelve un campo a su valor por defecto. get_catalog lista los campos de cada tipo.");
+  .describe("Partial block properties, without kind. Only the fields that change; null resets a field to its default. get_catalog lists the fields of each type.");
 
 const addBlock = z.object({
   op: z.literal("addBlock"),
   kind,
-  name: blockName.optional().describe("Nombre único en el diagrama. Si falta, se usa el nombre del servicio."),
+  name: blockName.optional().describe("Unique name in the diagram. Defaults to the service name."),
   properties: properties.optional(),
   position: position.optional(),
-  near: blockRef.optional().describe("Ubica el bloque a la derecha de este bloque."),
+  near: blockRef.optional().describe("Places the block to the right of this block."),
 });
 const updateBlock = z.object({ op: z.literal("updateBlock"), block: blockRef, name: blockName.optional(), position: position.optional(), properties: properties.optional() });
 const removeBlock = z.object({ op: z.literal("removeBlock"), block: blockRef });
-const connect = z.object({ op: z.literal("connect"), from: blockRef, to: blockRef, label: singleLine("La etiqueta").optional().describe("Verbo corto, por ejemplo publica o lee.") });
+const connect = z.object({ op: z.literal("connect"), from: blockRef, to: blockRef, label: singleLine("The label").optional().describe("Short verb, for example publishes or reads.") });
 const disconnect = z.object({ op: z.literal("disconnect"), edge: z.string().optional(), from: blockRef.optional(), to: blockRef.optional() });
 const layout = z.object({ op: z.literal("layout") });
 const change = z.discriminatedUnion("op", [addBlock, updateBlock, removeBlock, connect, disconnect, layout]);
 
 const toChange = (o: object): DiagramChange => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as unknown as DiagramChange;
 
-const CONNECTIONS = `Conexiones permitidas (origen -> destinos):\n${connectionRules()}`;
+const CONNECTIONS = `Allowed connections (source -> targets):\n${connectionRules()}`;
 
 export function registerTools(server: McpServer, { client, webUrl }: ToolContext): void {
   const canvasUrl = (id: string): string => new URL(`/projects/${encodeURIComponent(id)}`, webUrl).href;
@@ -69,9 +69,9 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
       "",
       diagramText(response.diagram),
       "",
-      terraform ? warningsText(terraform.warnings) : "No pude leer el Terraform generado.",
+      terraform ? warningsText(terraform.warnings) : "Couldn't read the generated Terraform.",
       "",
-      `Si el proyecto está abierto en ${canvasUrl(projectId)}, el lienzo ya muestra los cambios.`,
+      `If the project is open at ${canvasUrl(projectId)}, the canvas already shows the changes.`,
     ].join("\n");
   }
 
@@ -83,8 +83,8 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
   server.registerTool(
     "get_catalog",
     {
-      title: "Catálogo de bloques",
-      description: "Lista todos los tipos de bloque de Bifrost, con qué puede conectarse cada uno y qué propiedades acepta (tipo, rango y valor por defecto). Llámalo antes de diseñar.",
+      title: "Block catalog",
+      description: "Lists every Bifrost block type, what each one can connect to and which properties it takes (type, range and default). Call it before designing.",
       annotations: { readOnlyHint: true },
     },
     guarded(async () => fullCatalog()),
@@ -92,44 +92,44 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
 
   server.registerTool(
     "list_projects",
-    { title: "Proyectos", description: "Lista los proyectos de Bifrost con su id, bloques, conexiones y estado de despliegue.", annotations: { readOnlyHint: true } },
+    { title: "Projects", description: "Lists the Bifrost projects with their ID, blocks, connections and deploy status.", annotations: { readOnlyHint: true } },
     guarded(async () => {
       const { root, projects } = await client.listProjects();
-      if (!projects.length) return `No hay proyectos en ${root}. Crea uno con create_project.`;
+      if (!projects.length) return `No projects in ${root}. Create one with create_project.`;
       return [
-        `Proyectos en ${root}:`,
-        ...projects.map((p) => `- "${p.name}" id=${p.id}: ${p.blocks} bloques, ${p.connections} conexiones, ${p.cloud.resources} recursos desplegados${p.cloud.busy ? ", ejecución en curso" : ""}`),
+        `Projects in ${root}:`,
+        ...projects.map((p) => `- "${p.name}" id=${p.id}: ${p.blocks} blocks, ${p.connections} connections, ${p.cloud.resources} deployed resources${p.cloud.busy ? ", run in progress" : ""}`),
       ].join("\n");
     }),
   );
 
   server.registerTool(
     "list_templates",
-    { title: "Plantillas", description: "Lista las plantillas de arquitectura con las que se puede crear un proyecto.", annotations: { readOnlyHint: true } },
+    { title: "Templates", description: "Lists the architecture templates a project can be created from.", annotations: { readOnlyHint: true } },
     guarded(async () => {
       const { templates } = await client.listTemplates();
-      if (!templates.length) return "No hay plantillas.";
-      return ["Plantillas:", ...templates.map((t) => `- ${t.id}: "${t.name}", ${t.description} (${t.blocks} bloques: ${t.kinds.join(", ")})`)].join("\n");
+      if (!templates.length) return "No templates.";
+      return ["Templates:", ...templates.map((t) => `- ${t.id}: "${t.name}", ${t.description} (${t.blocks} blocks: ${t.kinds.join(", ")})`)].join("\n");
     }),
   );
 
   server.registerTool(
     "create_project",
     {
-      title: "Crear proyecto",
-      description: "Crea un proyecto vacío o copiado de una plantilla (list_templates) y devuelve su id y la URL donde el usuario lo ve en el navegador.",
-      inputSchema: z.object({ name: singleLine("El nombre del proyecto").min(1).max(80).describe("Nombre único del proyecto."), template: z.string().optional().describe("Id de la plantilla.") }),
+      title: "Create project",
+      description: "Creates an empty project or one copied from a template (list_templates), and returns its ID and the URL where the user sees it in the browser.",
+      inputSchema: z.object({ name: singleLine("The project name").min(1).max(80).describe("Unique project name."), template: z.string().optional().describe("Template ID.") }),
     },
     guarded(async ({ name, template }) => {
       const created = await client.createProject(template ? { name, template } : { name });
       const diagram = await client.getDiagram(created.id);
-      return [`Proyecto "${created.name}" creado con id=${created.id} en ${created.folder}.`, `Pídele al usuario que lo abra en ${canvasUrl(created.id)} para ver cómo se dibuja.`, "", diagramText(diagram)].join("\n");
+      return [`Project "${created.name}" created with id=${created.id} in ${created.folder}.`, `Ask the user to open ${canvasUrl(created.id)} to watch it being drawn.`, "", diagramText(diagram)].join("\n");
     }),
   );
 
   server.registerTool(
     "get_diagram",
-    { title: "Leer diagrama", description: "Devuelve los bloques (id, tipo, nombre, posición, propiedades cambiadas) y las conexiones de un proyecto.", inputSchema: z.object({ project }), annotations: { readOnlyHint: true } },
+    { title: "Read diagram", description: "Returns a project's blocks (ID, type, name, position, changed properties) and connections.", inputSchema: z.object({ project }), annotations: { readOnlyHint: true } },
     guarded(async ({ project: ref }) => {
       const p = await client.resolveProject(ref);
       return diagramText(await client.getDiagram(p.id));
@@ -139,8 +139,8 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
   server.registerTool(
     "add_block",
     {
-      title: "Agregar bloque",
-      description: `Agrega un bloque al diagrama. Sin position, Bifrost lo ubica junto a los bloques con que lo conectes. Tipos: ${BLOCK_KINDS.join(", ")}.`,
+      title: "Add block",
+      description: `Adds a block to the diagram. Without position, Bifrost places it next to the blocks you connect it to. Types: ${BLOCK_KINDS.join(", ")}.`,
       inputSchema: z.object({ project, kind, name: addBlock.shape.name, properties: properties.optional(), position: position.optional(), near: addBlock.shape.near }),
     },
     guarded(async ({ project: ref, ...rest }) => edit(ref, [toChange({ op: "addBlock" as const, ...rest })])),
@@ -149,8 +149,8 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
   server.registerTool(
     "update_block",
     {
-      title: "Cambiar bloque",
-      description: "Renombra, mueve o cambia propiedades de un bloque. Las propiedades se validan igual que en el inspector y un cambio que rompa una conexión existente se rechaza con el motivo.",
+      title: "Update block",
+      description: "Renames, moves or changes the properties of a block. Properties are validated as in the inspector, and a change that breaks an existing connection is rejected with the reason.",
       inputSchema: z.object({ project, block: blockRef, name: blockName.optional(), position: position.optional(), properties: properties.optional() }),
     },
     guarded(async ({ project: ref, ...rest }) => edit(ref, [toChange({ op: "updateBlock" as const, ...rest })])),
@@ -158,15 +158,15 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
 
   server.registerTool(
     "remove_block",
-    { title: "Eliminar bloque", description: "Elimina un bloque y sus conexiones.", inputSchema: z.object({ project, block: blockRef }), annotations: { destructiveHint: true } },
+    { title: "Remove block", description: "Removes a block and its connections.", inputSchema: z.object({ project, block: blockRef }), annotations: { destructiveHint: true } },
     guarded(async ({ project: ref, block }) => edit(ref, [{ op: "removeBlock", block }])),
   );
 
   server.registerTool(
     "connect_blocks",
     {
-      title: "Conectar bloques",
-      description: `Dibuja una flecha de un bloque a otro con las mismas reglas del lienzo. Si AWS no tiene un equivalente, se rechaza con el motivo en español y no se guarda nada.\n${CONNECTIONS}`,
+      title: "Connect blocks",
+      description: `Draws an arrow from one block to another with the same rules as the canvas. If AWS has no equivalent, it's rejected with the reason and nothing is saved.\n${CONNECTIONS}`,
       inputSchema: z.object({ project, from: blockRef, to: blockRef, label: connect.shape.label }),
     },
     guarded(async ({ project: ref, ...rest }) => edit(ref, [toChange({ op: "connect" as const, ...rest })])),
@@ -175,8 +175,8 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
   server.registerTool(
     "disconnect_blocks",
     {
-      title: "Desconectar bloques",
-      description: "Elimina una conexión por su id (edge), o todas las conexiones de from a to.",
+      title: "Disconnect blocks",
+      description: "Removes a connection by its ID (edge), or every connection from from to to.",
       inputSchema: z.object({ project, edge: z.string().optional(), from: blockRef.optional(), to: blockRef.optional() }),
       annotations: { destructiveHint: true },
     },
@@ -186,8 +186,8 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
   server.registerTool(
     "apply_changes",
     {
-      title: "Aplicar varios cambios",
-      description: `Aplica una lista de cambios en orden y en una sola operación: si uno falla no se guarda ninguno y la respuesta dice cuál y por qué. Ideal para dibujar una arquitectura completa de una vez; los cambios pueden referirse por nombre a bloques agregados antes en la misma lista. Operaciones: addBlock, updateBlock, removeBlock, connect, disconnect, layout.\n${CONNECTIONS}`,
+      title: "Apply changes",
+      description: `Applies a list of changes in order as one operation. If one fails, none is saved and the reply says which one and why. Best for drawing a whole architecture at once. Changes can refer by name to blocks added earlier in the same list. Operations: addBlock, updateBlock, removeBlock, connect, disconnect, layout.\n${CONNECTIONS}`,
       inputSchema: z.object({ project, changes: z.array(change).min(1).max(100) }),
     },
     guarded(async ({ project: ref, changes }) => edit(ref, changes.map(toChange))),
@@ -195,25 +195,25 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
 
   server.registerTool(
     "layout_diagram",
-    { title: "Ordenar diagrama", description: "Reordena todos los bloques por capas de izquierda a derecha siguiendo las flechas. Mueve también los bloques que el usuario ubicó a mano.", inputSchema: z.object({ project }) },
+    { title: "Lay out diagram", description: "Arranges every block in layers from left to right following the arrows. Also moves blocks the user placed by hand.", inputSchema: z.object({ project }) },
     guarded(async ({ project: ref }) => edit(ref, [{ op: "layout" }])),
   );
 
   server.registerTool(
     "get_terraform",
     {
-      title: "Leer Terraform",
-      description: "Devuelve las advertencias del Terraform generado para el diagrama guardado y, si se pide, el contenido de sus archivos.",
-      inputSchema: z.object({ project, file: z.string().optional().describe("Nombre de un archivo, por ejemplo main.tf. Usa all para todos. Si falta, solo lista archivos y advertencias.") }),
+      title: "Read Terraform",
+      description: "Returns the warnings of the Terraform generated for the saved diagram and, if asked, the content of its files.",
+      inputSchema: z.object({ project, file: z.string().optional().describe("A file name, for example main.tf. Use all for every file. If missing, only lists files and warnings.") }),
       annotations: { readOnlyHint: true },
     },
     guarded(async ({ project: ref, file }) => {
       const p = await client.resolveProject(ref);
       const tf = await client.terraform(p.id);
-      const lines = [warningsText(tf.warnings), "", `Archivos: ${tf.files.map((f) => `${f.name} (${f.content.split("\n").length} líneas)`).join(", ")}.`];
+      const lines = [warningsText(tf.warnings), "", `Files: ${tf.files.map((f) => `${f.name} (${f.content.split("\n").length} lines)`).join(", ")}.`];
       if (!file) return lines.join("\n");
       const chosen = file === "all" ? tf.files : tf.files.filter((f) => f.name === file);
-      if (!chosen.length) throw new BifrostError(`No existe el archivo ${file}. Archivos: ${tf.files.map((f) => f.name).join(", ")}.`, 404);
+      if (!chosen.length) throw new BifrostError(`No file named ${file}. Files: ${tf.files.map((f) => f.name).join(", ")}.`, 404);
       return [...lines, ...chosen.map((f) => `\n--- ${f.name} ---\n${f.content}`)].join("\n");
     }),
   );
@@ -221,8 +221,8 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
   server.registerTool(
     "get_deploy_status",
     {
-      title: "Estado del despliegue",
-      description: "Lee el estado de despliegue del proyecto: destino AWS, recursos desplegados, salidas y la última ejecución con sus pasos. Solo lectura.",
+      title: "Deploy status",
+      description: "Reads the project's deploy status: AWS target, deployed resources, outputs and the last run with its steps. Read-only.",
       inputSchema: z.object({ project }),
       annotations: { readOnlyHint: true },
     },
@@ -235,13 +235,13 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
   server.registerTool(
     "get_run_logs",
     {
-      title: "Logs de ejecución",
-      description: "Lee el log de una ejecución de despliegue o destrucción. Sin runId usa la más reciente. Solo lectura.",
+      title: "Run logs",
+      description: "Reads the log of a deploy or destroy run. Without runId it uses the latest. Read-only.",
       inputSchema: z.object({
         project,
         runId: z.string().optional(),
-        step: z.enum(["prepare", "init", "validate", "plan", "review", "apply", "outputs"]).optional().describe("Solo las líneas de este paso."),
-        tail: z.number().int().min(1).max(2000).optional().describe("Últimas N líneas, por defecto 200."),
+        step: z.enum(["prepare", "init", "validate", "plan", "review", "apply", "outputs"]).optional().describe("Only the lines of this step."),
+        tail: z.number().int().min(1).max(2000).optional().describe("Last N lines, 200 by default."),
       }),
       annotations: { readOnlyHint: true },
     },
@@ -249,18 +249,18 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
       const p = await client.resolveProject(ref);
       const { runs } = await client.runs(p.id);
       const run = runId ? runs.find((r) => r.id === runId) : [...runs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-      if (!run) return runId ? `No existe la ejecución ${runId}. Ejecuciones: ${runs.map((r) => r.id).join(", ") || "ninguna"}.` : "Este proyecto todavía no tiene ejecuciones.";
+      if (!run) return runId ? `No run with ID ${runId}. Runs: ${runs.map((r) => r.id).join(", ") || "none"}.` : "This project has no runs yet.";
       const log = await client.runLog(p.id, run.id);
       const lines = log.lines.filter((l) => !step || l.step === step).slice(-(tail ?? 200));
-      return [runText(run), "", lines.length ? logText(lines) : "Sin líneas de log."].join("\n");
+      return [runText(run), "", lines.length ? logText(lines) : "No log lines."].join("\n");
     }),
   );
 
   server.registerTool(
     "request_deploy",
     {
-      title: "Pedir despliegue",
-      description: "No despliega. Revisa si el diagrama se puede desplegar y devuelve las instrucciones para que el usuario presione Deploy en Bifrost, porque solo una persona puede confirmar que Bifrost toque AWS.",
+      title: "Request deploy",
+      description: "Doesn't deploy. Checks whether the diagram can be deployed and returns instructions for the user to press Deploy in Bifrost, because only a person can confirm that Bifrost touches AWS.",
       inputSchema: z.object({ project }),
       annotations: { readOnlyHint: true },
     },
@@ -268,20 +268,19 @@ export function registerTools(server: McpServer, { client, webUrl }: ToolContext
       const p = await client.resolveProject(ref);
       const tf = await client.terraform(p.id);
       const blockers = deployBlockers(tf.warnings);
-      if (blockers.length) return [`Todavía no se puede desplegar "${p.name}":`, ...blockers.map((w) => `- ${w.message}`), "Corrige esas conexiones y vuelve a revisar."].join("\n");
+      if (blockers.length) return [`"${p.name}" can't be deployed yet:`, ...blockers.map((w) => `- ${w.message}`), "Fix those connections and check again."].join("\n");
       return [
-        `"${p.name}" está listo para desplegar. Bifrost no despliega desde aquí: solo una persona puede confirmar que toque AWS.`,
-        `Dile al usuario que abra ${canvasUrl(p.id)}, presione Deploy en la barra superior y confirme la cuenta, el perfil y la región en el diálogo.`,
-        "Luego puedes seguir el avance con get_deploy_status y get_run_logs.",
+        `"${p.name}" is ready to deploy. Bifrost doesn't deploy from here, because only a person can confirm that it touches AWS.`,
+        `Tell the user to open ${canvasUrl(p.id)}, press Deploy in the top bar and confirm the account, profile and region in the dialog.`,
+        "Then you can follow the progress with get_deploy_status and get_run_logs.",
       ].join("\n");
     }),
   );
 }
 
 export const SERVER_INSTRUCTIONS = [
-  "Bifrost dibuja arquitectura AWS en un lienzo, genera Terraform y lo despliega solo cuando una persona lo confirma en la interfaz.",
-  "Flujo recomendado: get_catalog, list_projects o create_project, apply_changes con todos los bloques y conexiones, get_terraform para revisar advertencias.",
-  "Cada cambio aparece en vivo en el lienzo del usuario si tiene el proyecto abierto. Se aplican las mismas reglas del lienzo: una conexión sin equivalente en AWS se rechaza con el motivo.",
-  "No existe herramienta para desplegar, destruir ni publicar en GitHub. Para desplegar usa request_deploy y pídele al usuario que presione Deploy.",
-  "Escribe al usuario en español neutro.",
+  "Bifrost draws AWS architecture on a canvas, generates Terraform and deploys it only when a person confirms it in the app.",
+  "Recommended flow: get_catalog, list_projects or create_project, apply_changes with every block and connection, then get_terraform to review warnings.",
+  "Every change shows up live on the user's canvas if the project is open. The canvas rules apply: a connection with no AWS equivalent is rejected with the reason.",
+  "There is no tool to deploy, destroy or publish to GitHub. To deploy, use request_deploy and ask the user to press Deploy.",
 ].join("\n");

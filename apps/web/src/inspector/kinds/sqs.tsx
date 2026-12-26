@@ -60,9 +60,9 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
   const retention = Number(draft.messageRetentionSeconds.trim() || DEFAULTS.sqs.messageRetentionSeconds);
 
   return (
-    <Section title="Cola">
+    <Section title="Queue">
       <TextField
-        label="Nombre de la cola"
+        label="Queue name"
         value={draft.queueName}
         placeholder={derivedName({ kind: "sqs", fifo: draft.fifo }, context)}
         error={errors.queueName}
@@ -71,14 +71,14 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
         onChange={(queueName) => update({ queueName })}
       />
       <SwitchField
-        label="Cola FIFO"
+        label="FIFO queue"
         checked={draft.fifo}
         testId="prop-fifo"
         onChange={(fifo) => update({ fifo, queueName: withFifoSuffix(draft.queueName, fifo) })}
       />
       <Row>
         <TextField
-          label="Visibilidad"
+          label="Visibility"
           value={draft.visibilityTimeoutSeconds}
           placeholder={String(visibilityDefault)}
           suffix="s"
@@ -88,7 +88,7 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
           onChange={(visibilityTimeoutSeconds) => update({ visibilityTimeoutSeconds })}
         />
         <TextField
-          label="Retención"
+          label="Retention"
           value={draft.messageRetentionSeconds}
           placeholder={String(DEFAULTS.sqs.messageRetentionSeconds)}
           suffix="s"
@@ -100,14 +100,14 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
         />
       </Row>
       <SwitchField
-        label="Cola de mensajes fallidos"
+        label="Dead-letter queue"
         checked={draft.deadLetterQueue}
         testId="prop-deadLetterQueue"
         onChange={(deadLetterQueue) => update({ deadLetterQueue })}
       />
       {draft.deadLetterQueue && (
         <TextField
-          label="Intentos antes de pasar a fallidos"
+          label="Receives before dead-letter"
           value={draft.maxReceiveCount}
           placeholder={String(DEFAULTS.sqs.maxReceiveCount)}
           numeric
@@ -118,7 +118,7 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
       )}
       <Row>
         <TextField
-          label="Mensajes por lote"
+          label="Batch size"
           value={draft.batchSize}
           placeholder={String(DEFAULTS.sqs.batchSize)}
           numeric
@@ -127,7 +127,7 @@ export function SqsForm({ properties: p, context, onCommit }: FormProps<SqsPrope
           onChange={(batchSize) => update({ batchSize })}
         />
         <TextField
-          label="Ventana del lote"
+          label="Batch window"
           value={draft.batchWindowSeconds}
           placeholder={String(DEFAULTS.sqs.batchWindowSeconds)}
           suffix="s"

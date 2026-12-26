@@ -12,7 +12,7 @@ interface Props {
   onRefused: () => void;
 }
 
-const OFFLINE = "No se pudo eliminar. Revisa que el servidor local esté corriendo.";
+const OFFLINE = "Couldn't delete. Check that the local server is running.";
 
 export function DeleteProjectDialog({ project, onClose, onDeleted, onRefused }: Props): ReactElement {
   const [busy, setBusy] = useState(false);
@@ -41,34 +41,34 @@ export function DeleteProjectDialog({ project, onClose, onDeleted, onRefused }: 
     });
   };
 
-  const trash = <p className="dialog-hint">Se mueve a la papelera de Bifrost.</p>;
+  const trash = <p className="dialog-hint">It moves to the Bifrost trash.</p>;
 
   return (
-    <Dialog title={`¿Eliminar «${project.name}»?`} busy={busy} onClose={onClose}>
+    <Dialog title={`Delete “${project.name}”?`} busy={busy} onClose={onClose}>
       {blocked && (
         <div className="cloud-warning" role="alert" data-testid="delete-busy">
-          <p className="cloud-warning-title">Hay una operación de despliegue en curso</p>
-          <p className="cloud-warning-text">Espera a que termine o cancélala desde el panel Deploy antes de eliminar el proyecto.</p>
+          <p className="cloud-warning-title">A deploy is in progress</p>
+          <p className="cloud-warning-text">Wait for it to finish or cancel it from the Deploy panel before deleting the project.</p>
         </div>
       )}
       {!blocked && deployed && (
         <div className="cloud-warning" role="alert" data-testid="delete-deployed-warning">
           <p className="cloud-warning-title">
-            Tiene {resourcesText(cloud.resources)} {cloud.resources === 1 ? "desplegado" : "desplegados"} en AWS
+            {resourcesText(cloud.resources)} deployed in AWS
           </p>
           {where && <p className="cloud-warning-where">{where}</p>}
           <p className="cloud-warning-text">
-            Destrúyelos primero o seguirán generando costos.
+            Destroy them first or they'll keep costing money.
           </p>
         </div>
       )}
       {!blocked && !deployed && (
-        <p className="dialog-text">Se mueve a la papelera de Bifrost.</p>
+        <p className="dialog-text">It moves to the Bifrost trash.</p>
       )}
       {(blocked || deployed) && (
         <div className="dialog-actions cloud-actions">
           <button type="button" className="btn primary" onClick={openDeploy} disabled={busy} data-testid="delete-open-deploy">
-            Abrir panel Deploy
+            Open Deploy panel
           </button>
         </div>
       )}
@@ -76,7 +76,7 @@ export function DeleteProjectDialog({ project, onClose, onDeleted, onRefused }: 
         <form className="dialog-form cloud-force" onSubmit={confirm}>
           <label className="field">
             <span>
-              Para eliminarlo de todos modos, escribe <strong>{project.name}</strong>
+              To delete it anyway, type <strong>{project.name}</strong>
             </span>
             <input
               value={typed}
@@ -84,7 +84,7 @@ export function DeleteProjectDialog({ project, onClose, onDeleted, onRefused }: 
               spellCheck={false} autoCapitalize="off" autoCorrect="off"
               disabled={busy}
               onChange={(e) => setTyped(e.target.value)}
-              aria-label={`Escribe ${project.name} para confirmar`}
+              aria-label={`Type ${project.name} to confirm`}
               data-testid="delete-confirm-name"
             />
           </label>
@@ -98,10 +98,10 @@ export function DeleteProjectDialog({ project, onClose, onDeleted, onRefused }: 
       )}
       <div className="dialog-actions">
         <button type="button" className="btn" onClick={onClose} disabled={busy}>
-          Cancelar
+          Cancel
         </button>
         <button type="button" className="btn danger" onClick={() => confirm()} disabled={busy || blocked || !confirmed} data-testid="delete-project-confirm">
-          {busy ? "Eliminando…" : deployed && !blocked ? "Eliminar de todos modos" : "Eliminar"}
+          {busy ? "Deleting…" : deployed && !blocked ? "Delete anyway" : "Delete"}
         </button>
       </div>
     </Dialog>

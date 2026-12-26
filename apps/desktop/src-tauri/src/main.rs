@@ -14,7 +14,7 @@ use tauri::{Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 fn sidecar() -> Result<PathBuf, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let dir = exe.parent().ok_or("no encontré la carpeta de la aplicación")?;
+    let dir = exe.parent().ok_or("couldn't find the app folder")?;
     Ok(dir.join("bifrost"))
 }
 
@@ -24,15 +24,15 @@ fn start_server() -> Result<String, String> {
     let out = Command::new(&bin)
         .arg("app-start")
         .output()
-        .map_err(|e| format!("No pude ejecutar {}: {e}", bin.display()))?;
+        .map_err(|e| format!("Couldn't run {}: {e}", bin.display()))?;
     if !out.status.success() {
         let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
-        return Err(if err.is_empty() { format!("bifrost app-start terminó con {}", out.status) } else { err });
+        return Err(if err.is_empty() { format!("bifrost app-start exited with {}", out.status) } else { err });
     }
     let stdout = String::from_utf8_lossy(&out.stdout);
     let line = stdout.lines().last().unwrap_or_default();
-    let value: serde_json::Value = serde_json::from_str(line).map_err(|e| format!("Respuesta inválida de bifrost app-start: {e}"))?;
-    value["url"].as_str().map(str::to_string).ok_or_else(|| "bifrost app-start no devolvió la URL".into())
+    let value: serde_json::Value = serde_json::from_str(line).map_err(|e| format!("Invalid response from bifrost app-start: {e}"))?;
+    value["url"].as_str().map(str::to_string).ok_or_else(|| "bifrost app-start didn't return the URL".into())
 }
 
 /// The origin of the app's own server, known once `bifrost app-start` answers. Only it loads in the window.
@@ -50,7 +50,7 @@ fn downloads_dir() -> PathBuf {
 }
 
 fn show_error(window: &WebviewWindow, message: &str) {
-    let text = serde_json::to_string(message).unwrap_or_else(|_| "\"Error desconocido\"".into());
+    let text = serde_json::to_string(message).unwrap_or_else(|_| "\"Unknown error\"".into());
     let _ = window.eval(&format!("window.bifrostError && window.bifrostError({text})"));
 }
 
@@ -77,7 +77,7 @@ fn main() {
                 .on_download(|_webview, event| {
                     match event {
                         DownloadEvent::Requested { destination, .. } => {
-                            let name = destination.file_name().map(|n| n.to_owned()).unwrap_or_else(|| "bifrost-descarga".into());
+                            let name = destination.file_name().map(|n| n.to_owned()).unwrap_or_else(|| "bifrost-download".into());
                             *destination = downloads_dir().join(name);
                         }
                         DownloadEvent::Finished { path: Some(path), success: true, .. } => {
@@ -94,8 +94,8 @@ fn main() {
                         let _ = SERVER.set(parsed.clone());
                         let _ = window.navigate(parsed);
                     }
-                    Ok(_) => show_error(&window, &format!("URL inválida {url}: no es http")),
-                    Err(e) => show_error(&window, &format!("URL inválida {url}: {e}")),
+                    Ok(_) => show_error(&window, &format!("Invalid URL {url}: not http")),
+                    Err(e) => show_error(&window, &format!("Invalid URL {url}: {e}")),
                 },
                 Err(message) => show_error(&window, &message),
             });

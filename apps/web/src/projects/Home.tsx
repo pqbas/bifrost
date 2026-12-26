@@ -24,7 +24,7 @@ function NewButton({ onClick }: { onClick: () => void }): ReactElement {
   return (
     <button type="button" className="btn accent" onClick={onClick} data-testid="new-project">
       <Plus size={14} />
-      Nuevo proyecto
+      New project
     </button>
   );
 }
@@ -57,13 +57,13 @@ export function Home({ theme, onToggleTheme }: Props): ReactElement {
   const q = filter.trim().toLowerCase();
   const shown = q ? projects.filter((p) => p.name.toLowerCase().includes(q)) : projects;
   const commands: PaletteCommand[] = [
-    { id: "new", group: "Acciones", label: "Nuevo proyecto", icon: <Plus size={15} />, disabled: !list, run: openNew },
-    { id: "mcp", group: "Acciones", label: "Conectar Claude", keywords: ["mcp", "claude", "ia", "agente"], icon: <Plug size={15} />, run: openAgentDialog },
-    { id: "theme", group: "Acciones", label: theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro", icon: <SunMoon size={15} />, run: onToggleTheme },
+    { id: "new", group: "Actions", label: "New project", icon: <Plus size={15} />, disabled: !list, run: openNew },
+    { id: "mcp", group: "Actions", label: "Connect Claude", keywords: ["mcp", "claude", "ai", "agent"], icon: <Plug size={15} />, run: openAgentDialog },
+    { id: "theme", group: "Actions", label: theme === "dark" ? "Switch to light mode" : "Switch to dark mode", icon: <SunMoon size={15} />, run: onToggleTheme },
     ...projects.map(
       (p): PaletteCommand => ({
         id: `open-${p.id}`,
-        group: "Abrir proyecto",
+        group: "Open project",
         label: p.name,
         hint: stackState(p).text.toLowerCase(),
         icon: <LayoutGrid size={15} />,
@@ -76,42 +76,42 @@ export function Home({ theme, onToggleTheme }: Props): ReactElement {
     <div className="app home" ref={hotkeys}>
       <TopBar
         onOpenPalette={() => setPaletteOpen(true)}
-        crumbs={<Crumb current>Proyectos</Crumb>}
+        crumbs={<Crumb current>Projects</Crumb>}
       />
       <main className="home-body">
         <div className="home-inner">
           <header className="page-head">
-            <h1>Proyectos</h1>
+            <h1>Projects</h1>
             {count > 0 && (
               <div className="page-actions">
                 {count > 5 && (
                   <label className="search-field">
                     <Search size={13} />
-                    <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrar" aria-label="Filtrar proyectos" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
+                    <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter" aria-label="Filter projects" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
                   </label>
                 )}
                 <NewButton onClick={openNew} />
               </div>
             )}
           </header>
-          {load.state === "loading" && <p className="home-note">Cargando proyectos…</p>}
-          {load.state === "error" && <p className="home-note">No se pudo conectar con Bifrost.</p>}
+          {load.state === "loading" && <p className="home-note">Loading projects…</p>}
+          {load.state === "error" && <p className="home-note">Couldn't connect to Bifrost.</p>}
           {list && count === 0 && (
             <div className="home-empty" data-testid="home-empty">
               <span className="home-empty-icon">
                 <LayoutGrid size={20} />
               </span>
-              <h2>Aún no hay proyectos</h2>
+              <h2>No projects yet</h2>
               <NewButton onClick={openNew} />
             </div>
           )}
           {list && count > 0 && (
             <>
-              <section className="stack-table" aria-label="Proyectos">
+              <section className="stack-table" aria-label="Projects">
                 <div className="stack-row stack-head" aria-hidden="true">
-                  <span>Proyecto</span>
-                  <span>Estado</span>
-                  <span>Editado</span>
+                  <span>Project</span>
+                  <span>Status</span>
+                  <span>Edited</span>
                   <span />
                 </div>
                 <ul className="stack-list" data-testid="project-grid">
@@ -119,7 +119,7 @@ export function Home({ theme, onToggleTheme }: Props): ReactElement {
                     <ProjectRow key={p.id} project={p} onRenamed={refresh} onDelete={(p) => setDeletingId(p.id)} />
                   ))}
                 </ul>
-                {shown.length === 0 && <p className="stack-empty">Ningún proyecto coincide con «{filter}».</p>}
+                {shown.length === 0 && <p className="stack-empty">No projects match “{filter}”.</p>}
               </section>
             </>
           )}

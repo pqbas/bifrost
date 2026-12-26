@@ -51,7 +51,7 @@ export const deleteProject = (id: string, confirmName?: string): Promise<void> =
   });
 
 export function nameErrorText(err: unknown): string {
-  if (err instanceof ApiError && err.status === 409) return "Ya existe un proyecto con ese nombre.";
-  if (err instanceof ApiError && err.status === 400) return "Revisa el nombre, no puede estar vacío.";
-  return "No se pudo guardar. Revisa que el servidor local esté corriendo.";
+  if (err instanceof ApiError && err.status === 409) return "A project with that name already exists.";
+  if (err instanceof ApiError && err.status === 400) return "The name can't be empty.";
+  return "Couldn't save. Check that the local server is running.";
 }

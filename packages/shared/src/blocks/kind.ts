@@ -1,11 +1,11 @@
 import type { CloudProvider } from "../providers.js";
 
 export const BLOCK_CATEGORIES = {
-  entry: "Entrada",
-  compute: "Cómputo",
-  data: "Datos",
-  messaging: "Integración",
-  ai: "IA",
+  entry: "Entry",
+  compute: "Compute",
+  data: "Data",
+  messaging: "Integration",
+  ai: "AI",
 } as const;
 
 export type BlockCategory = keyof typeof BLOCK_CATEGORIES;

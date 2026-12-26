@@ -98,13 +98,13 @@ export interface ParseDiagramOptions {
   names?: "sanitizeOnLoad" | "rejectOnSave";
 }
 
-const CONTROL_TEXT_ERROR = "no puede tener saltos de línea, tabulaciones ni caracteres de control";
+const CONTROL_TEXT_ERROR = "can't contain line breaks, tabs or control characters";
 
 type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
 
 function checkTexts(diagram: Diagram, reject: boolean): Checked<Diagram> {
   if (hasForbiddenNameChars(diagram.name)) {
-    if (reject) return { ok: false, error: `El nombre del diagrama ${CONTROL_TEXT_ERROR}.` };
+    if (reject) return { ok: false, error: `The diagram name ${CONTROL_TEXT_ERROR}.` };
     diagram.name = sanitizeNameText(diagram.name) || "Untitled";
   }
   const nodes: DiagramNode[] = [];
@@ -113,7 +113,7 @@ function checkTexts(diagram: Diagram, reject: boolean): Checked<Diagram> {
       nodes.push(node);
       continue;
     }
-    if (reject) return { ok: false, error: `Bloque ${node.id}: ${blockNameError(node.name)}` };
+    if (reject) return { ok: false, error: `Block ${node.id}: ${blockNameError(node.name)}` };
     const { name, ...rest } = node;
     const clean = sanitizeNameText(name, BLOCK_NAME_MAX);
     nodes.push(clean ? { ...rest, name: clean } : rest);
@@ -121,13 +121,13 @@ function checkTexts(diagram: Diagram, reject: boolean): Checked<Diagram> {
   const zones: DiagramZone[] = [];
   for (const zone of diagram.zones) {
     if (!hasForbiddenNameChars(zone.title)) zones.push(zone);
-    else if (reject) return { ok: false, error: `El título de la zona ${zone.id} ${CONTROL_TEXT_ERROR}.` };
+    else if (reject) return { ok: false, error: `The title of zone ${zone.id} ${CONTROL_TEXT_ERROR}.` };
     else zones.push({ ...zone, title: sanitizeNameText(zone.title) });
   }
   const edges: DiagramEdge[] = [];
   for (const edge of diagram.edges) {
     if (edge.label === undefined || !hasForbiddenNameChars(edge.label)) edges.push(edge);
-    else if (reject) return { ok: false, error: `La etiqueta de la conexión ${edge.id} ${CONTROL_TEXT_ERROR}.` };
+    else if (reject) return { ok: false, error: `The label of connection ${edge.id} ${CONTROL_TEXT_ERROR}.` };
     else {
       const { label, ...rest } = edge;
       const clean = sanitizeNameText(label);

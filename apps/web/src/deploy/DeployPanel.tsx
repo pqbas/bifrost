@@ -28,7 +28,7 @@ function Outputs({ outputs, labels }: { outputs: DeployedOutput[]; labels: Reado
             {o.name}
           </span>
           {o.sensitive ? (
-            <span className="dp-out-value dp-muted">(sensible, oculto)</span>
+            <span className="dp-out-value dp-muted">(sensitive, hidden)</span>
           ) : /^https?:\/\//.test(o.value) ? (
             <a className="dp-out-value" href={o.value} target="_blank" rel="noreferrer">
               {maskAccountIds(o.value)}
@@ -55,33 +55,33 @@ function Summary({ run, labels }: { run: DeployRun; labels: ReadonlyMap<string, 
         <strong>
           {run.status === "succeeded"
             ? nothing
-              ? "Sin cambios"
+              ? "No changes"
               : destroy
-                ? "Infraestructura destruida"
-                : "Infraestructura creada"
-            : "Aplicado en parte"}
+                ? "Infrastructure destroyed"
+                : "Infrastructure created"
+            : "Partially applied"}
         </strong>
-        <span className="dp-muted">en {runElapsed(run, Date.now())}</span>
+        <span className="dp-muted">in {runElapsed(run, Date.now())}</span>
       </div>
       <div className="dp-tally">
         {tally.created > 0 && (
           <span className="add">
-            <strong>{tally.created}</strong> creados
+            <strong>{tally.created}</strong> created
           </span>
         )}
         {tally.changed > 0 && (
           <span className="change">
-            <strong>{tally.changed}</strong> cambiados
+            <strong>{tally.changed}</strong> changed
           </span>
         )}
         {tally.destroyed > 0 && (
           <span className="destroy">
-            <strong>{tally.destroyed}</strong> destruidos
+            <strong>{tally.destroyed}</strong> destroyed
           </span>
         )}
         {tally.failed > 0 && (
           <span className="destroy">
-            <strong>{tally.failed}</strong> fallaron
+            <strong>{tally.failed}</strong> failed
           </span>
         )}
       </div>
@@ -110,7 +110,7 @@ function RunCard({
     <section className="dp-section" data-testid="deploy-run">
       <div className="dp-run-head">
         <div className="dp-run-title">
-          {run.kind === "destroy" ? "Destrucción" : "Despliegue"}
+          {run.kind === "destroy" ? "Destroy" : "Deploy"}
           <span className="dp-run-meta">
             {runWhen(run)} · {run.profile} · {run.region}
             {run.account ? ` · ${maskAccount(run.account)}` : ""}
@@ -125,24 +125,24 @@ function RunCard({
       {!past && run.status === "running" && (
         <div className="dp-actions">
           <button className="btn danger small" onClick={() => store.cancel(run.id)} disabled={run.cancelRequested || pending} data-testid="deploy-cancel">
-            {run.cancelRequested ? "Cancelando…" : "Cancelar"}
+            {run.cancelRequested ? "Cancelling…" : "Cancel"}
           </button>
         </div>
       )}
       {!past && run.status === "review" && (
         <div className="dp-actions">
           <button className={`btn ${run.kind === "destroy" ? "danger" : "primary"} small`} onClick={() => store.approve(run.id)} disabled={pending} data-testid="deploy-approve">
-            {run.kind === "destroy" ? "Aprobar y destruir" : "Aprobar y aplicar"}
+            {run.kind === "destroy" ? "Approve and destroy" : "Approve and apply"}
           </button>
           <button className="btn small" onClick={() => store.discard(run.id)} disabled={pending} data-testid="deploy-discard">
-            Descartar
+            Discard
           </button>
         </div>
       )}
       <Pipeline run={run} lines={lines} now={now} labels={labels} />
       {run.error && run.status !== "succeeded" && (
         <div className="dp-errors" role="alert" data-testid="deploy-errors">
-          <strong>{run.status === "cancelled" ? "Cancelado" : run.status === "discarded" ? "Descartado" : "Error"}</strong>
+          <strong>{run.status === "cancelled" ? "Cancelled" : run.status === "discarded" ? "Discarded" : "Error"}</strong>
           <div>{run.error}</div>
         </div>
       )}
@@ -164,14 +164,14 @@ function Cloud({ deployment, labels, busy, showOutputs, onDestroy }: CloudProps)
   if (!deployment || resources.length === 0) return null;
   return (
     <section className="dp-section" data-testid="deploy-current">
-      <div className="dp-section-title">En la nube</div>
+      <div className="dp-section-title">In the cloud</div>
       <div className="dp-box solid">
         <div className="dp-cloud-head">
           <span>
-            {resources.length} {resources.length === 1 ? "recurso" : "recursos"} · <code>{maskAccount(deployment.account)}</code> · {deployment.region}
+            {resources.length} {resources.length === 1 ? "resource" : "resources"} · <code>{maskAccount(deployment.account)}</code> · {deployment.region}
           </span>
           <button className="btn danger small" onClick={onDestroy} disabled={busy} data-testid="deploy-destroy">
-            Destruir…
+            Destroy…
           </button>
         </div>
         {showOutputs && deployment.outputs.length > 0 && <Outputs outputs={deployment.outputs} labels={labels} />}
@@ -185,13 +185,13 @@ function History({ runs, currentId, store }: { runs: DeployRun[]; currentId: str
   if (!older.length) return null;
   return (
     <section className="dp-section" data-testid="deploy-history">
-      <div className="dp-section-title">Ejecuciones anteriores</div>
+      <div className="dp-section-title">Previous runs</div>
       <ul className="dp-history">
         {older.map((r) => (
           <li key={r.id}>
             <button className="dp-history-row" onClick={() => store.openPast(r.id)} data-testid="deploy-history-run">
               <span className={`dp-dot ${TONE[r.status]}`} aria-hidden="true" />
-              <span className="dp-history-kind">{r.kind === "destroy" ? "Destrucción" : "Despliegue"}</span>
+              <span className="dp-history-kind">{r.kind === "destroy" ? "Destroy" : "Deploy"}</span>
               <span className="dp-muted">{runWhen(r)}</span>
               <span className="dp-history-status">{runStatusText(r)}</span>
               <span className="dp-muted">{r.finishedAt ? runElapsed(r, 0) : ""}</span>
@@ -212,12 +212,12 @@ export function DeployPanel({ store, state, labels, onDeploy, blockedReason, onD
   const lines = run && state.log.runId === run.id ? state.log.lines : [];
 
   return (
-    <aside className="dp-panel" aria-label="Despliegue" data-testid="deploy-panel">
+    <aside className="dp-panel" aria-label="Deploy" data-testid="deploy-panel">
       <PanelHeader
-        title="Ejecuciones"
-        meta={!status ? "conectando…" : `${status.settings.profile} · ${status.settings.region}`}
+        title="Runs"
+        meta={!status ? "connecting…" : `${status.settings.profile} · ${status.settings.region}`}
         onClose={onClose}
-        closeLabel="Cerrar panel de despliegue"
+        closeLabel="Close deploy panel"
       />
       <div className="dp-scroll">
         {state.error && (
@@ -228,9 +228,9 @@ export function DeployPanel({ store, state, labels, onDeploy, blockedReason, onD
         {past ? (
           <>
             <button className="link-btn dp-back" onClick={() => store.closePast()} data-testid="deploy-history-back">
-              ‹ Volver a la última ejecución
+              ‹ Back to latest run
             </button>
-            {past.state === "loading" && <div className="dp-muted">Cargando registro…</div>}
+            {past.state === "loading" && <div className="dp-muted">Loading log…</div>}
             {past.state === "error" && <div className="dp-err-text">{past.message}</div>}
             {past.state === "ready" && pastRun && (
               <RunCard key={pastRun.id} run={pastRun} lines={past.lines} labels={labels} store={store} pending={state.pending} past />
@@ -240,7 +240,7 @@ export function DeployPanel({ store, state, labels, onDeploy, blockedReason, onD
           <RunCard key={run.id} run={run} lines={lines} labels={labels} store={store} pending={state.pending} past={false} />
         ) : (
           <section className="dp-empty" data-testid="deploy-empty">
-            <p>Sin ejecuciones</p>
+            <p>No runs yet</p>
             {blockedReason && (
               <p className="dp-blocked" role="alert" data-testid="deploy-blocked">
                 {blockedReason}
@@ -251,10 +251,10 @@ export function DeployPanel({ store, state, labels, onDeploy, blockedReason, onD
               onClick={onDeploy}
               disabled={!status || busy}
               aria-disabled={blockedReason ? true : undefined}
-              title={blockedReason ? "Muestra las conexiones que impiden desplegar" : undefined}
+              title={blockedReason ? "Show the connections blocking the deploy" : undefined}
               data-testid="deploy-empty-start"
             >
-              {blockedReason ? "Ver conexiones" : "Desplegar"}
+              {blockedReason ? "Show connections" : "Deploy"}
             </button>
           </section>
         )}

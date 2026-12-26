@@ -20,7 +20,7 @@ const trimmed = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
 export function loginParam(value: unknown, field = "username"): string {
   const login = trimmed(value).replace(/^@/, "");
-  if (!GITHUB_LOGIN_PATTERN.test(login)) throw new InvalidInput(`${field} debe ser un usuario de GitHub válido (letras, números y guiones)`);
+  if (!GITHUB_LOGIN_PATTERN.test(login)) throw new InvalidInput(`${field} must be a valid GitHub user (letters, numbers and hyphens)`);
   return login;
 }
 
@@ -29,10 +29,10 @@ export function parsePublishBody(input: unknown): PublishRequest {
   onlyKeys(input, ["owner", "name", "visibility", "description"]);
   const owner = loginParam(input.owner, "owner");
   const name = trimmed(input.name);
-  if (!GITHUB_REPO_PATTERN.test(name)) throw new InvalidInput("el nombre del repositorio solo admite letras, números, puntos, guiones y guiones bajos (máximo 100)");
+  if (!GITHUB_REPO_PATTERN.test(name)) throw new InvalidInput("the repository name only allows letters, numbers, dots, hyphens and underscores (100 max)");
   if (input.visibility !== "private" && input.visibility !== "public") throw new InvalidInput('visibility must be "private" or "public"');
   const description = trimmed(input.description).replace(/\s+/g, " ");
-  if (description.length > GITHUB_DESCRIPTION_MAX) throw new InvalidInput(`la descripción admite hasta ${GITHUB_DESCRIPTION_MAX} caracteres`);
+  if (description.length > GITHUB_DESCRIPTION_MAX) throw new InvalidInput(`the description allows up to ${GITHUB_DESCRIPTION_MAX} characters`);
   return { owner, name, visibility: input.visibility, ...(description ? { description } : {}) };
 }
 

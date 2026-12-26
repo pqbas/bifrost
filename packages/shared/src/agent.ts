@@ -16,7 +16,7 @@ export const AGENT_ACTIVE_MS = 45_000;
 export const AGENT_STATUS_EVENT = "status";
 export const AGENT_PING_EVENT = "ping";
 
-export const AGENT_EXAMPLE_PROMPT = "Diseña en Bifrost una API con API Gateway, Lambda y DynamoDB para guardar pedidos, y deja el diagrama listo para desplegar.";
+export const AGENT_EXAMPLE_PROMPT = "In Bifrost, design an API with API Gateway, Lambda and DynamoDB that stores orders, and leave the diagram ready to deploy.";
 
 export interface AgentLaunch {
   command: string;

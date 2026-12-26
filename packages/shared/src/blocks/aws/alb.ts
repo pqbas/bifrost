@@ -29,9 +29,9 @@ export const albBlock = defineBlock<AlbProperties, AlbSettings>()({
   settings: albSettings,
   nameField: "loadBalancerName",
   fields: {
-    loadBalancerName: derivedName("el Load Balancer"),
-    listenerPort: { type: "integer", hint: "Puerto HTTP del listener.", range: PORT_LIMITS, default: defaults.listenerPort },
-    healthCheckPath: { type: "string", hint: "Ruta del health check, empieza con /.", default: defaults.healthCheckPath },
+    loadBalancerName: derivedName("the load balancer"),
+    listenerPort: { type: "integer", hint: "HTTP port of the listener.", range: PORT_LIMITS, default: defaults.listenerPort },
+    healthCheckPath: { type: "string", hint: "Health check path, starting with /.", default: defaults.healthCheckPath },
   },
   parse: (i) =>
     compact<AlbProperties>({
@@ -44,15 +44,15 @@ export const albBlock = defineBlock<AlbProperties, AlbSettings>()({
     checkName(errors, "loadBalancerName", p.loadBalancerName, (v) =>
       /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,30}[A-Za-z0-9])?$/.test(v) && !v.startsWith("internal-")
         ? null
-        : "Hasta 32 caracteres, letras, números y guiones, sin guion al inicio ni al final.",
+        : "Up to 32 characters: letters, numbers and hyphens, with no hyphen at the start or end.",
     );
     checkInt(errors, "listenerPort", p.listenerPort, PORT_LIMITS);
-    checkName(errors, "healthCheckPath", p.healthCheckPath, pattern(/^\/[\x21-\x7e]{0,1023}$/, "Empieza con / y no lleva espacios."));
+    checkName(errors, "healthCheckPath", p.healthCheckPath, pattern(/^\/[\x21-\x7e]{0,1023}$/, "Starts with / and has no spaces."));
   },
   handoff: null,
   wiring: {
     targets: { lambda: "albTarget", ec2: "albTarget", fargate: "albTarget" },
-    receiveReason: "El Load Balancer solo recibe tráfico de clientes o de un API Gateway.",
-    sendReason: "El Load Balancer solo envía tráfico a EC2, Fargate o Lambda.",
+    receiveReason: "A Load Balancer only receives traffic from clients or an API Gateway.",
+    sendReason: "A Load Balancer only sends traffic to EC2, Fargate or Lambda.",
   },
 });

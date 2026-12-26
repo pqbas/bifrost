@@ -66,63 +66,63 @@ describe("bifrost MCP tools", () => {
     const { text } = await call(client, "get_catalog");
     for (const kind of BLOCK_KINDS) expect(text).toContain(`- ${kind}:`);
     expect(text).toContain("apiGateway -> alb, lambda");
-    expect(text).toContain("memoryMb (integer, 128..10240, por defecto 512)");
+    expect(text).toContain("memoryMb (integer, 128..10240, default 512)");
     const connect = (await client.listTools()).tools.find((t) => t.name === "connect_blocks");
     expect(connect?.description).toContain("sqs -> lambda");
   });
 
   test("designs a project end to end and refuses a wire the canvas would refuse", async () => {
-    const created = await call(client, "create_project", { name: "Pedidos" });
-    expect(created.text).toContain('Proyecto "Pedidos" creado');
+    const created = await call(client, "create_project", { name: "Orders" });
+    expect(created.text).toContain('Project "Orders" created');
     expect(created.text).toContain("http://web.test/projects/");
 
     const drawn = await call(client, "apply_changes", {
-      project: "Pedidos",
+      project: "Orders",
       changes: [
-        { op: "addBlock", kind: "apiGateway", name: "API pública" },
-        { op: "addBlock", kind: "lambda", name: "Crear pedido", properties: { memoryMb: 1024 } },
-        { op: "addBlock", kind: "sqs", name: "Cola de pedidos" },
-        { op: "addBlock", kind: "lambda", name: "Procesar pedido" },
-        { op: "addBlock", kind: "dynamodb", name: "Pedidos" },
-        { op: "connect", from: "API pública", to: "Crear pedido" },
-        { op: "connect", from: "Crear pedido", to: "Cola de pedidos", label: "encola" },
-        { op: "connect", from: "Cola de pedidos", to: "Procesar pedido" },
-        { op: "connect", from: "Procesar pedido", to: "Pedidos", label: "escribe" },
+        { op: "addBlock", kind: "apiGateway", name: "Public API" },
+        { op: "addBlock", kind: "lambda", name: "Create order", properties: { memoryMb: 1024 } },
+        { op: "addBlock", kind: "sqs", name: "Order queue" },
+        { op: "addBlock", kind: "lambda", name: "Process order" },
+        { op: "addBlock", kind: "dynamodb", name: "Orders" },
+        { op: "connect", from: "Public API", to: "Create order" },
+        { op: "connect", from: "Create order", to: "Order queue", label: "enqueues" },
+        { op: "connect", from: "Order queue", to: "Process order" },
+        { op: "connect", from: "Process order", to: "Orders", label: "writes" },
       ],
     });
     expect(drawn.isError).toBe(false);
-    expect(drawn.text).toContain("5 bloques, 4 conexiones");
-    expect(drawn.text).toContain("Terraform sin advertencias.");
+    expect(drawn.text).toContain("5 blocks, 4 connections");
+    expect(drawn.text).toContain("Terraform has no warnings.");
 
-    const refused = await call(client, "connect_blocks", { project: "Pedidos", from: "Pedidos", to: "Cola de pedidos" });
+    const refused = await call(client, "connect_blocks", { project: "Orders", from: "Orders", to: "Order queue" });
     expect(refused.isError).toBe(true);
-    expect(refused.text).toContain("DynamoDB no llama a otros servicios");
+    expect(refused.text).toContain("DynamoDB doesn't call other services");
 
-    const badProperty = await call(client, "update_block", { project: "Pedidos", block: "Cola de pedidos", properties: { batchSize: 0 } });
+    const badProperty = await call(client, "update_block", { project: "Orders", block: "Order queue", properties: { batchSize: 0 } });
     expect(badProperty.isError).toBe(true);
-    expect(badProperty.text).toContain("batchSize: Debe estar entre 1 y 10000.");
+    expect(badProperty.text).toContain("batchSize: Must be between 1 and 10000.");
 
-    const hostileName = await call(client, "update_block", { project: "Pedidos", block: "Cola de pedidos", name: "x */\nimport('child_process')" });
+    const hostileName = await call(client, "update_block", { project: "Orders", block: "Order queue", name: "x */\nimport('child_process')" });
     expect(hostileName.isError).toBe(true);
-    expect(hostileName.text).toContain("saltos de línea");
+    expect(hostileName.text).toContain("line breaks");
 
-    const props = await call(client, "update_block", { project: "Pedidos", block: "Cola de pedidos", properties: { maxReceiveCount: 3 } });
-    expect(props.text).toContain('propiedades={"maxReceiveCount":3}');
+    const props = await call(client, "update_block", { project: "Orders", block: "Order queue", properties: { maxReceiveCount: 3 } });
+    expect(props.text).toContain('properties={"maxReceiveCount":3}');
 
-    const terraform = await call(client, "get_terraform", { project: "Pedidos", file: "main.tf" });
+    const terraform = await call(client, "get_terraform", { project: "Orders", file: "main.tf" });
     expect(terraform.text).toContain("--- main.tf ---");
     expect(terraform.text).toContain("aws_sqs_queue");
 
-    const deploy = await call(client, "request_deploy", { project: "Pedidos" });
-    expect(deploy.text).toContain("presione Deploy");
+    const deploy = await call(client, "request_deploy", { project: "Orders" });
+    expect(deploy.text).toContain("press Deploy");
   });
 
   test("unknown projects and blocks get a clear message", async () => {
-    expect((await call(client, "get_diagram", { project: "Nada" })).text).toContain("Todavía no hay proyectos");
-    await call(client, "create_project", { name: "Uno" });
-    const missing = await call(client, "remove_block", { project: "Uno", block: "Fantasma" });
+    expect((await call(client, "get_diagram", { project: "Nothing" })).text).toContain("There are no projects yet");
+    await call(client, "create_project", { name: "One" });
+    const missing = await call(client, "remove_block", { project: "One", block: "Ghost" });
     expect(missing.isError).toBe(true);
-    expect(missing.text).toContain('No existe el bloque "Fantasma"');
+    expect(missing.text).toContain('"Ghost"');
   });
 });
 

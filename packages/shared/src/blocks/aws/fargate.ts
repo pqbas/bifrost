@@ -46,11 +46,11 @@ export const fargateBlock = defineBlock<FargateProperties, FargateSettings>()({
   settings: fargateSettings,
   nameField: "serviceName",
   fields: {
-    serviceName: derivedName("el servicio"),
-    image: { type: "string", hint: "Imagen del contenedor.", default: defaults.image },
-    containerPort: { type: "integer", hint: "Puerto del contenedor.", range: PORT_LIMITS, default: defaults.containerPort },
-    size: { type: "enum", hint: "CPU/memoria de la tarea.", values: FARGATE_SIZES, default: defaults.size },
-    desiredCount: { type: "integer", hint: "Tareas en ejecución.", range: FARGATE_DESIRED_COUNT_LIMITS, default: defaults.desiredCount },
+    serviceName: derivedName("the service"),
+    image: { type: "string", hint: "Container image.", default: defaults.image },
+    containerPort: { type: "integer", hint: "Container port.", range: PORT_LIMITS, default: defaults.containerPort },
+    size: { type: "enum", hint: "Task CPU/memory.", values: FARGATE_SIZES, default: defaults.size },
+    desiredCount: { type: "integer", hint: "Running tasks.", range: FARGATE_DESIRED_COUNT_LIMITS, default: defaults.desiredCount },
   },
   parse: (i) =>
     compact<FargateProperties>({
@@ -62,10 +62,10 @@ export const fargateBlock = defineBlock<FargateProperties, FargateSettings>()({
       desiredCount: number(i, "desiredCount"),
     }),
   validate: (p, errors) => {
-    checkName(errors, "serviceName", p.serviceName, pattern(/^[A-Za-z0-9_-]{1,255}$/, "Hasta 255 caracteres, letras, números, guiones y guiones bajos."));
-    checkName(errors, "image", p.image, pattern(/^[\x21-\x7e]{1,255}$/, "Una imagen como public.ecr.aws/nginx/nginx:stable, sin espacios."));
+    checkName(errors, "serviceName", p.serviceName, pattern(/^[A-Za-z0-9_-]{1,255}$/, "Up to 255 characters: letters, numbers, hyphens and underscores."));
+    checkName(errors, "image", p.image, pattern(/^[\x21-\x7e]{1,255}$/, "An image like public.ecr.aws/nginx/nginx:stable, with no spaces."));
     checkInt(errors, "containerPort", p.containerPort, PORT_LIMITS);
-    if (p.size !== undefined && !FARGATE_SIZES.includes(p.size)) errors.size = "Combinación de CPU y memoria no soportada.";
+    if (p.size !== undefined && !FARGATE_SIZES.includes(p.size)) errors.size = "Unsupported CPU and memory combination.";
     checkInt(errors, "desiredCount", p.desiredCount, FARGATE_DESIRED_COUNT_LIMITS);
   },
   handoff: "code",

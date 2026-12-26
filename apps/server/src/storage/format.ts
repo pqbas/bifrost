@@ -75,7 +75,7 @@ export async function ensureDataFormat(root: string, options: FormatOptions): Pr
   const found = marker?.format ?? 1;
   if (found > current)
     throw new DataFromNewerVersion(
-      `Tus proyectos en ${root} los guardó una versión más nueva de Bifrost (${marker?.writtenBy ?? "desconocida"}, formato ${found}). Esta versión entiende hasta el formato ${current}. Abre la versión más nueva para no perder datos.`,
+      `Your projects in ${root} were saved by a newer version of Bifrost (${marker?.writtenBy ?? "unknown"}, format ${found}). This version understands up to format ${current}. Open the newer version to avoid losing data.`,
     );
   if (found === current) {
     if (!marker) {

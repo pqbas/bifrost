@@ -42,7 +42,7 @@ export class SimulatedTerraform implements TerraformRunner {
   async run(command: TerraformCommand, { cwd, signal, onLine }: TerraformInvocation): Promise<TerraformResult> {
     switch (command.op) {
       case "init":
-        for (const line of ["Initializing the backend...", "Initializing provider plugins...", "- Using simulated hashicorp/aws", "Terraform has been successfully initialized! (simulado)"]) {
+        for (const line of ["Initializing the backend...", "Initializing provider plugins...", "- Using simulated hashicorp/aws", "Terraform has been successfully initialized! (simulated)"]) {
           await sleep(this.stepMs / 3, signal);
           if (signal.aborted) return { exitCode: 130, stdout: "" };
           onLine(line);
@@ -52,7 +52,7 @@ export class SimulatedTerraform implements TerraformRunner {
         await sleep(this.stepMs / 2, signal);
         if (signal.aborted) return { exitCode: 130, stdout: "" };
         const config = await this.readConfig(cwd);
-        onLine(`Leídos ${config.resources.length} recursos y ${config.outputs.length} outputs (simulado).`);
+        onLine(`Read ${config.resources.length} resources and ${config.outputs.length} outputs (simulated).`);
         onLine("Success! The configuration is valid.");
         return { exitCode: 0, stdout: "" };
       }
@@ -68,7 +68,7 @@ export class SimulatedTerraform implements TerraformRunner {
       case "show-state": {
         const state = await this.readState(cwd);
         const outputs = Object.fromEntries(
-          state.outputs.map((name) => [name, { sensitive: false, value: /url|endpoint|invoke/i.test(name) ? `https://simulado.example.com/${name}` : `sim-${name}` }]),
+          state.outputs.map((name) => [name, { sensitive: false, value: /url|endpoint|invoke/i.test(name) ? `https://simulated.example.com/${name}` : `sim-${name}` }]),
         );
         const resources = state.resources.map((r) => ({ ...r, mode: "managed", name: r.address.split(".")[1] ?? "" }));
         return { exitCode: 0, stdout: JSON.stringify({ values: { outputs, root_module: { resources } } }) };
@@ -87,7 +87,7 @@ export class SimulatedTerraform implements TerraformRunner {
           ...config.resources.filter((r) => !inState.has(r.address)).map((r) => ({ ...r, action: "create" as const })),
           ...state.resources.filter((r) => !inConfig.has(r.address)).map((r) => ({ ...r, action: "delete" as const })),
         ];
-    onLine(ui("Terraform 1.17 (simulado)", { type: "version" }));
+    onLine(ui("Terraform 1.17 (simulated)", { type: "version" }));
     for (const c of changes) {
       await sleep(this.stepMs / 6, signal);
       if (signal.aborted) return { exitCode: 130, stdout: "" };
@@ -120,7 +120,7 @@ export class SimulatedTerraform implements TerraformRunner {
             "@level": "error",
             "@message": `Error: simulated failure creating ${c.address}`,
             type: "diagnostic",
-            diagnostic: { severity: "error", summary: `simulated failure creating ${c.address}`, detail: "El nombre del bloque contiene 'falla', así que la simulación lo hace fallar.", address: c.address },
+            diagnostic: { severity: "error", summary: `simulated failure creating ${c.address}`, detail: "The block name contains 'fail', so the simulation makes it fail.", address: c.address },
           }),
         );
         continue;
@@ -128,12 +128,12 @@ export class SimulatedTerraform implements TerraformRunner {
       if (c.action === "delete") state.resources = state.resources.filter((r) => r.address !== c.address);
       else if (!state.resources.some((r) => r.address === c.address)) state.resources.push({ address: c.address, type: c.type });
       await this.writeState(cwd, state);
-      onLine(ui(`${c.address}: ${DONE[c.action]} complete after 1s (simulado)`, { type: "apply_complete", hook }));
+      onLine(ui(`${c.address}: ${DONE[c.action]} complete after 1s (simulated)`, { type: "apply_complete", hook }));
     }
     state.outputs = state.resources.length ? plan.outputs : [];
     await this.writeState(cwd, state);
     if (signal.aborted) {
-      onLine("Interrupt received. Gracefully shutting down... (simulado)");
+      onLine("Interrupt received. Gracefully shutting down... (simulated)");
       return { exitCode: 1, stdout: "" };
     }
     onLine(ui(failed ? "Apply finished with errors." : `Apply complete! Resources: ${plan.changes.length} changed.`, { type: "change_summary" }));
@@ -174,6 +174,6 @@ export class SimulatedAws implements AwsAccounts {
   }
 
   async identity(target: AwsTarget): Promise<AwsIdentity> {
-    return { account: SIMULATED_ACCOUNT, arn: `arn:aws:iam::${SIMULATED_ACCOUNT}:user/simulado-${target.profile}` };
+    return { account: SIMULATED_ACCOUNT, arn: `arn:aws:iam::${SIMULATED_ACCOUNT}:user/simulated-${target.profile}` };
   }
 }

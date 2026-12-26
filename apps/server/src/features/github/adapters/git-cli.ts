@@ -90,7 +90,7 @@ export class GitCli implements GitRepo {
     try {
       proc = Bun.spawn([this.bin, ...args], { cwd: folder, env, stdin: "pipe", stdout: "pipe", stderr: "pipe" });
     } catch {
-      throw new Unavailable("no se encontró git en esta computadora: instálalo (por ejemplo con xcode-select --install) y vuelve a intentar");
+      throw new Unavailable("git was not found on this computer: install it (for example with xcode-select --install) and try again");
     }
     if (input !== undefined) proc.stdin.write(input);
     await proc.stdin.end();
@@ -102,7 +102,7 @@ export class GitCli implements GitRepo {
 
   private async ok(folder: string, args: string[], what: string, input?: string, timeoutMs?: number): Promise<string> {
     const r = await this.run(folder, args, input, timeoutMs);
-    if (r.code !== 0) throw new StorageError(`git no pudo ${what}: ${firstLines(r.stderr || r.stdout) || `código ${r.code}`}`);
+    if (r.code !== 0) throw new StorageError(`git could not ${what}: ${firstLines(r.stderr || r.stdout) || `exit code ${r.code}`}`);
     return r.stdout;
   }
 
@@ -128,7 +128,7 @@ export class GitCli implements GitRepo {
   }
 
   async init(folder: string, branch: string): Promise<void> {
-    await this.ok(folder, ["init", "--quiet", "-b", branch], "crear el repositorio local");
+    await this.ok(folder, ["init", "--quiet", "-b", branch], "create the local repository");
   }
 
   async remote(folder: string): Promise<string | null> {
@@ -138,22 +138,22 @@ export class GitCli implements GitRepo {
 
   async setRemote(folder: string, url: string): Promise<void> {
     const current = await this.remote(folder);
-    await this.ok(folder, current ? ["remote", "set-url", REMOTE, url] : ["remote", "add", REMOTE, url], "enlazar el repositorio remoto");
+    await this.ok(folder, current ? ["remote", "set-url", REMOTE, url] : ["remote", "add", REMOTE, url], "link the remote repository");
   }
 
   async changes(folder: string): Promise<ChangedPath[]> {
-    return parseStatus(await this.ok(folder, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"], "leer los cambios locales"));
+    return parseStatus(await this.ok(folder, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"], "read the local changes"));
   }
 
   async stage(folder: string, paths: readonly string[]): Promise<void> {
     if (!paths.length) return;
-    await this.ok(folder, ["add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul"], "preparar los archivos", `${paths.join("\0")}\0`);
+    await this.ok(folder, ["add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul"], "stage the files", `${paths.join("\0")}\0`);
   }
 
   async commit(folder: string, message: string): Promise<boolean> {
     const staged = await this.run(folder, ["diff", "--cached", "--quiet"]);
     if (staged.code === 0 && (await this.head(folder))) return false;
-    await this.ok(folder, [...(await this.identity(folder)), "commit", "--quiet", "--allow-empty", "-m", message], "crear el commit");
+    await this.ok(folder, [...(await this.identity(folder)), "commit", "--quiet", "--allow-empty", "-m", message], "create the commit");
     return true;
   }
 
@@ -166,7 +166,7 @@ export class GitCli implements GitRepo {
     const r = await this.run(folder, [...this.credentials(), "fetch", "--quiet", REMOTE, branch], undefined, NETWORK_TIMEOUT_MS);
     if (r.code === 0) return;
     if (/couldn't find remote ref/i.test(r.stderr)) return;
-    throw new Unavailable(`no se pudo leer el repositorio remoto: ${firstLines(r.stderr) || `código ${r.code}`}`);
+    throw new Unavailable(`could not read the remote repository: ${firstLines(r.stderr) || `exit code ${r.code}`}`);
   }
 
   async divergence(folder: string, branch: string): Promise<Divergence> {
@@ -174,10 +174,10 @@ export class GitCli implements GitRepo {
     const head = await this.head(folder);
     if (!head) return { ahead: 0, behind: 0 };
     if (!(await this.hasRef(folder, upstream))) {
-      const count = await this.ok(folder, ["rev-list", "--count", "HEAD"], "contar los commits");
+      const count = await this.ok(folder, ["rev-list", "--count", "HEAD"], "count the commits");
       return { ahead: Number(count.trim()) || 0, behind: 0 };
     }
-    const out = await this.ok(folder, ["rev-list", "--left-right", "--count", `HEAD...${upstream}`], "comparar con el remoto");
+    const out = await this.ok(folder, ["rev-list", "--left-right", "--count", `HEAD...${upstream}`], "compare with the remote");
     const [ahead, behind] = out.trim().split(/\s+/).map(Number);
     return { ahead: ahead ?? 0, behind: behind ?? 0 };
   }
@@ -198,7 +198,7 @@ export class GitCli implements GitRepo {
   }
 
   private async linksIn(folder: string, ref: string): Promise<string[]> {
-    const tree = await this.ok(folder, ["ls-tree", "-r", "-z", "--full-tree", ref], "revisar los archivos del equipo");
+    const tree = await this.ok(folder, ["ls-tree", "-r", "-z", "--full-tree", ref], "check the team's files");
     return tree
       .split("\0")
       .filter((entry) => entry.startsWith(`${SYMLINK_MODE} `) || entry.startsWith(`${SUBMODULE_MODE} `))
@@ -206,24 +206,24 @@ export class GitCli implements GitRepo {
   }
 
   async resolveWithOurs(folder: string, paths: readonly string[]): Promise<void> {
-    await this.ok(folder, ["checkout", "--ours", "--pathspec-from-file=-", "--pathspec-file-nul"], "resolver los archivos generados", `${paths.join("\0")}\0`);
+    await this.ok(folder, ["checkout", "--ours", "--pathspec-from-file=-", "--pathspec-file-nul"], "resolve the generated files", `${paths.join("\0")}\0`);
     await this.stage(folder, paths);
-    await this.ok(folder, [...(await this.identity(folder)), "commit", "--quiet", "--no-edit", "--no-verify"], "cerrar la mezcla");
+    await this.ok(folder, [...(await this.identity(folder)), "commit", "--quiet", "--no-edit", "--no-verify"], "finish the merge");
   }
 
   async abortMerge(folder: string): Promise<void> {
-    await this.ok(folder, ["merge", "--abort"], "deshacer la mezcla");
+    await this.ok(folder, ["merge", "--abort"], "abort the merge");
   }
 
   async changedBetween(folder: string, from: string | null, to: string | null): Promise<string[]> {
     if (!to || from === to) return [];
     const args = from ? ["diff", "--name-only", "-z", from, to] : ["ls-tree", "-r", "--name-only", "-z", to];
-    return (await this.ok(folder, args, "listar los archivos traídos")).split("\0").filter(Boolean);
+    return (await this.ok(folder, args, "list the pulled files")).split("\0").filter(Boolean);
   }
 
   async push(folder: string, branch: string): Promise<void> {
     const r = await this.run(folder, [...this.credentials(), "push", "--quiet", "-u", REMOTE, `HEAD:refs/heads/${branch}`], undefined, NETWORK_TIMEOUT_MS);
-    if (r.code !== 0) throw new Unavailable(`no se pudo subir a GitHub: ${firstLines(r.stderr) || `código ${r.code}`}`);
+    if (r.code !== 0) throw new Unavailable(`could not push to GitHub: ${firstLines(r.stderr) || `exit code ${r.code}`}`);
   }
 
   async readLink(folder: string): Promise<RepoLink | null> {

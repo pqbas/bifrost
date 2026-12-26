@@ -46,14 +46,14 @@ function WireEdgeView(props: EdgeProps<FlowEdge>): ReactElement {
             style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}
             data-testid={`edge-error-${id}`}
           >
-            <button type="button" className="wire-error-badge" aria-label={`Conexión inválida: ${warnings.join(" ")}`} onClick={select}>
+            <button type="button" className="wire-error-badge" aria-label={`Invalid connection: ${warnings.join(" ")}`} onClick={select}>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                 <path d="M12 5v9" />
                 <circle cx="12" cy="19" r="1.2" />
               </svg>
             </button>
             <div className="wire-error-tip" role="tooltip">
-              <strong>Conexión inválida</strong>
+              <strong>Invalid connection</strong>
               {warnings.map((w, i) => (
                 <span key={i}>{w}</span>
               ))}

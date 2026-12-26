@@ -82,13 +82,13 @@ export function Palette({ onDrop }: Props): ReactElement {
   const categories = (Object.keys(BLOCK_CATEGORIES) as BlockCategory[])
     .map((category) => ({ category, kinds: kindsInCategory(category).filter((k) => matches(k, q)) }))
     .filter((group) => group.kinds.length > 0);
-  const showZone = !q || "zona cuenta vpc etapa".includes(q);
+  const showZone = !q || "zone account vpc stage".includes(q);
   return (
-    <div className="palette" aria-label="Bloques">
-      <PanelHeader title="Bloques" />
+    <div className="palette" aria-label="Blocks">
+      <PanelHeader title="Blocks" />
       <label className="palette-search">
         <Search size={13} />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filtrar servicios" aria-label="Filtrar bloques" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter services" aria-label="Filter blocks" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
       </label>
       <div className="palette-scroll">
         {categories.map(({ category, kinds }) => (
@@ -101,14 +101,14 @@ export function Palette({ onDrop }: Props): ReactElement {
         ))}
         {showZone && (
           <details className="palette-group" open>
-            <summary className="palette-group-title">Agrupar</summary>
+            <summary className="palette-group-title">Group</summary>
             <button className="palette-item" data-kind="zone" onPointerDown={start("zone")}>
               <ZoneIcon size={22} />
-              <strong>Zona</strong>
+              <strong>Zone</strong>
             </button>
           </details>
         )}
-        {!categories.length && !showZone && <p className="palette-empty">Ningún servicio coincide con «{query}».</p>}
+        {!categories.length && !showZone && <p className="palette-empty">No services match “{query}”.</p>}
       </div>
       {drag &&
         createPortal(

@@ -8,7 +8,7 @@ function parseName(input: unknown, allowed: string[]): Record<string, unknown> &
   if (!isRecord(input) || typeof input.name !== "string") throw new InvalidInput("name must be a string");
   const extra = Object.keys(input).find((k) => !allowed.includes(k));
   if (extra) throw new InvalidInput(`unknown field ${extra}`);
-  if (hasForbiddenNameChars(input.name)) throw new InvalidInput("El nombre del proyecto no puede tener saltos de línea, tabulaciones ni caracteres de control.");
+  if (hasForbiddenNameChars(input.name)) throw new InvalidInput("The project name cannot contain line breaks, tabs or control characters.");
   const name = input.name.trim();
   if (!name) throw new InvalidInput("name must not be blank");
   if (name.length > PROJECT_NAME_MAX) throw new InvalidInput(`name must be at most ${PROJECT_NAME_MAX} characters`);

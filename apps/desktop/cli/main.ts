@@ -7,15 +7,15 @@ import { serve, type Embedded } from "./serve.js";
 
 const HELP = `bifrost ${APP_VERSION} (${APP_BUILD})
 
-Uso: bifrost <comando>
+Usage: bifrost <command>
 
-  serve      Corre el servidor (lo inician la app y bifrost mcp; no hace falta a mano)
-  mcp        Servidor MCP por stdio para Claude; inicia Bifrost si está cerrado
-  app-start  Instala esta versión y devuelve la URL del servidor (lo usa Bifrost.app)
-  status     Muestra el servidor en ejecución
-  stop       Detiene el servidor en cuanto no haya despliegues en curso
-  doctor     Revisa terraform (o tofu), aws y gh
-  version    Muestra la versión
+  serve      Runs the server (the app and bifrost mcp start it; no need to run it by hand)
+  mcp        MCP server over stdio for Claude; starts Bifrost if it isn't running
+  app-start  Installs this version and returns the server URL (used by Bifrost.app)
+  status     Shows the running server
+  stop       Stops the server once no deploys are running
+  doctor     Checks terraform (or tofu), aws and gh
+  version    Shows the version
 `;
 
 export async function runCli(argv: string[], embedded: Embedded): Promise<void> {
@@ -61,7 +61,7 @@ export async function main(argv: string[], embedded: Embedded): Promise<void> {
       const config = loadConfig();
       const tools = await checkConfiguredTools(config);
       for (const t of tools) {
-        console.log(`${t.found ? "✓" : t.required ? "✗" : "·"} ${t.label}: ${t.found ? `${t.found.path} (${t.found.version ?? "versión desconocida"})` : `no encontrado. ${t.install.join("; ")}`}`);
+        console.log(`${t.found ? "✓" : t.required ? "✗" : "·"} ${t.label}: ${t.found ? `${t.found.path} (${t.found.version ?? "unknown version"})` : `not found. ${t.install.join("; ")}`}`);
       }
       if (tools.some((t) => t.required && !t.found)) process.exitCode = 1;
       return;
@@ -75,7 +75,7 @@ export async function main(argv: string[], embedded: Embedded): Promise<void> {
     case "-h":
       return void process.stdout.write(HELP);
     default:
-      process.stderr.write(`comando desconocido: ${command}\n\n${HELP}`);
+      process.stderr.write(`unknown command: ${command}\n\n${HELP}`);
       process.exitCode = 2;
   }
 }

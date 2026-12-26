@@ -55,8 +55,8 @@ const FORBIDDEN_NAME_CHARS_ALL = new RegExp(CONTROL_SEPARATOR_AND_BIDI_CHARS.sou
 export const hasForbiddenNameChars = (text: string): boolean => CONTROL_SEPARATOR_AND_BIDI_CHARS.test(text);
 
 export function nameTextError(text: string, max: number): string | null {
-  if (hasForbiddenNameChars(text)) return "El nombre no puede tener saltos de línea, tabulaciones ni caracteres de control.";
-  if (text.trim().length > max) return `El nombre admite hasta ${max} caracteres.`;
+  if (hasForbiddenNameChars(text)) return "The name can't contain line breaks, tabs or control characters.";
+  if (text.trim().length > max) return `The name can have up to ${max} characters.`;
   return null;
 }
 

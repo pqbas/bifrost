@@ -23,9 +23,9 @@ interface RepoRecord {
 
 const DETAILS: Record<GhState, string | null> = {
   ready: null,
-  missing: "no se encontró la CLI de GitHub (gh)",
-  "logged-out": "gh está instalado pero no tiene una sesión activa en github.com",
-  error: "gh no pudo leer tu usuario de GitHub",
+  missing: "the GitHub CLI (gh) was not found",
+  "logged-out": "gh is installed but has no active session on github.com",
+  error: "gh could not read your GitHub user",
 };
 
 export class SimulatedGitHub implements GitHubHost {
@@ -53,13 +53,13 @@ export class SimulatedGitHub implements GitHubHost {
   }
 
   private ensureReady(): void {
-    if (this.state !== "ready") throw new Unavailable(DETAILS[this.state] ?? "gh no está listo");
+    if (this.state !== "ready") throw new Unavailable(DETAILS[this.state] ?? "gh is not ready");
   }
 
   private async record(owner: string, name: string): Promise<RepoRecord> {
     this.ensureReady();
     const raw = (await Bun.file(this.recordFile(owner, name)).json().catch(() => null)) as RepoRecord | null;
-    if (!raw) throw new NotFound(`GitHub no permitió leer el repositorio: ${owner}/${name} no existe`);
+    if (!raw) throw new NotFound(`GitHub refused to read the repository: ${owner}/${name} does not exist`);
     return raw;
   }
 
@@ -79,12 +79,12 @@ export class SimulatedGitHub implements GitHubHost {
   async createRepo(repo: NewRepo): Promise<CreatedRepo> {
     this.ensureReady();
     const known = [this.login, ...this.orgs].map((o) => o.toLowerCase());
-    if (!known.includes(repo.owner.toLowerCase())) throw new NotFound(`GitHub no permitió crear el repositorio: no tienes acceso a ${repo.owner}`);
+    if (!known.includes(repo.owner.toLowerCase())) throw new NotFound(`GitHub refused to create the repository: you have no access to ${repo.owner}`);
     const path = this.remotePath(repo.owner, repo.name);
-    if (await stat(path).catch(() => null)) throw new InvalidInput(`Ya existe ${repo.owner}/${repo.name} en GitHub. Elige otro nombre.`);
+    if (await stat(path).catch(() => null)) throw new InvalidInput(`${repo.owner}/${repo.name} already exists on GitHub. Choose another name.`);
     await mkdir(path, { recursive: true });
     const proc = Bun.spawn([this.gitBin, "init", "--quiet", "--bare", "-b", "main", path], { stdout: "ignore", stderr: "pipe", env: process.env });
-    if ((await proc.exited) !== 0) throw new Unavailable("no se pudo crear el repositorio simulado");
+    if ((await proc.exited) !== 0) throw new Unavailable("could not create the simulated repository");
     await this.save(repo.owner, repo.name, {
       visibility: repo.visibility,
       collaborators: [{ login: this.login, permission: "admin" }],
@@ -104,7 +104,7 @@ export class SimulatedGitHub implements GitHubHost {
 
   async invite(owner: string, name: string, login: string, permission: CollaboratorPermission): Promise<InviteOutcome> {
     const record = await this.record(owner, name);
-    if (login.toLowerCase() === "no-such-user") throw new NotFound(`GitHub no permitió invitar a ${login}: Not Found`);
+    if (login.toLowerCase() === "no-such-user") throw new NotFound(`GitHub refused to invite ${login}: Not Found`);
     const member = record.collaborators.find((c) => c.login.toLowerCase() === login.toLowerCase());
     if (member) {
       member.permission = permission;
@@ -135,7 +135,7 @@ export class SimulatedGitHub implements GitHubHost {
 
   async cancelInvitation(owner: string, name: string, invitationId: string): Promise<void> {
     const record = await this.record(owner, name);
-    if (!record.invitations.some((i) => i.id === invitationId)) throw new NotFound(`GitHub no permitió cancelar la invitación ${invitationId}`);
+    if (!record.invitations.some((i) => i.id === invitationId)) throw new NotFound(`GitHub refused to cancel the invitation ${invitationId}`);
     record.invitations = record.invitations.filter((i) => i.id !== invitationId);
     await this.save(owner, name, record);
   }

@@ -40,7 +40,7 @@ describe("handoff files on disk", () => {
     const { uow, project } = await setup();
     const handler = join(project.folder, "code", "process-order", "index.mjs");
     expect(await Bun.file(handler).text()).toContain("SQSEvent");
-    expect(await Bun.file(join(project.folder, "HANDOFF.md")).text()).toContain('# Entrega técnica de "Orders"');
+    expect(await Bun.file(join(project.folder, "HANDOFF.md")).text()).toContain('# Technical handoff for "Orders"');
     expect(await Bun.file(join(project.folder, "code", "orders", "HANDOFF.md")).text()).toContain("# SQS");
     await writeFile(handler, "export const handler = async () => ({ batchItemFailures: [] });\n");
     await saveDiagram(uow, project.id, { ...orderPipeline(), name: "Orders v2" });

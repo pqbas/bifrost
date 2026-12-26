@@ -35,7 +35,7 @@ function httpEvent(t: Topology, trigger: TriggerFact, place: Place): Record<stri
 export const apiGatewayHandoff: HandoffBehavior = {
   sampleEvent: httpEvent,
   connections: {
-    apiRoute: { effect: (c) => `${title(c.from)} enruta peticiones a ${title(c.to)}.`, trigger: () => "http" },
-    apiToAlb: { effect: (c) => `${title(c.from)} reenvía peticiones a ${title(c.to)}.`, trigger: () => null },
+    apiRoute: { effect: (c) => `${title(c.from)} routes requests to ${title(c.to)}.`, trigger: () => "http" },
+    apiToAlb: { effect: (c) => `${title(c.from)} forwards requests to ${title(c.to)}.`, trigger: () => null },
   },
 };

@@ -48,9 +48,9 @@ export type MergeOutcome =
 export type InviteOutcome = "invited" | "updated";
 
 export const PERMISSION_LABELS: Record<CollaboratorPermission, string> = {
-  pull: "lectura",
+  pull: "read",
   triage: "triage",
-  push: "escritura",
-  maintain: "mantenimiento",
-  admin: "administración",
+  push: "write",
+  maintain: "maintain",
+  admin: "admin",
 };

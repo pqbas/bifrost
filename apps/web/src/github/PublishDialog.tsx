@@ -26,16 +26,16 @@ export function PublishDialog({ store, state, onClose, onPublished }: Props): Re
   };
 
   return (
-    <Dialog title="Publicar en GitHub" busy={busy} onClose={onClose}>
+    <Dialog title="Publish to GitHub" busy={busy} onClose={onClose}>
       <form className="dialog-form gh-form" onSubmit={submit} data-testid="github-publish-dialog">
         <div className="gh-row">
           <label className="field gh-owner">
-            Dueño
+            Owner
             <select value={owner} onChange={(e) => setOwner(e.target.value)} disabled={busy} data-testid="github-owner">
               {owners.map((o) => (
                 <option key={o.login} value={o.login}>
                   {o.login}
-                  {o.kind === "org" ? " (organización)" : ""}
+                  {o.kind === "org" ? " (organization)" : ""}
                 </option>
               ))}
             </select>
@@ -44,21 +44,21 @@ export function PublishDialog({ store, state, onClose, onPublished }: Props): Re
             /
           </span>
           <label className="field gh-name">
-            Repositorio
+            Repository
             <input value={name} onChange={(e) => setName(e.target.value)} disabled={busy} spellCheck={false} autoCapitalize="off" autoCorrect="off" data-testid="github-name" />
           </label>
         </div>
-        {!nameOk && name && <p className="field-error">Usa solo letras, números, puntos, guiones y guiones bajos.</p>}
-        {state.ownersError && <p className="dialog-hint">No se pudieron leer tus organizaciones. Puedes publicar en tu cuenta.</p>}
+        {!nameOk && name && <p className="field-error">Use only letters, numbers, dots, hyphens and underscores.</p>}
+        {state.ownersError && <p className="dialog-hint">Couldn't read your organizations. You can publish to your account.</p>}
         <fieldset className="gh-visibility" disabled={busy}>
-          <legend className="field-label">Visibilidad</legend>
+          <legend className="field-label">Visibility</legend>
           <label>
             <input type="radio" name="visibility" checked={visibility === "private"} onChange={() => setVisibility("private")} data-testid="github-private" />
-            <span>Privado</span>
+            <span>Private</span>
           </label>
           <label>
             <input type="radio" name="visibility" checked={visibility === "public"} onChange={() => setVisibility("public")} data-testid="github-public" />
-            <span>Público</span>
+            <span>Public</span>
           </label>
         </fieldset>
         {state.notice?.tone === "bad" && (
@@ -68,10 +68,10 @@ export function PublishDialog({ store, state, onClose, onPublished }: Props): Re
         )}
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={onClose} disabled={busy}>
-            Cancelar
+            Cancel
           </button>
           <button type="submit" className="btn primary" disabled={!nameOk || !owner || busy} data-testid="github-publish-submit">
-            {busy ? "Publicando…" : "Publicar"}
+            {busy ? "Publishing…" : "Publish"}
           </button>
         </div>
       </form>

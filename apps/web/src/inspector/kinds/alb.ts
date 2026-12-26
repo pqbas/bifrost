@@ -5,8 +5,8 @@ export const albSpec: FormSpec = {
     {
       title: "Load Balancer",
       fields: [
-        { type: "name", key: "loadBalancerName", label: "Nombre" },
-        [portField("listenerPort", "Puerto HTTP"), { type: "text", key: "healthCheckPath", label: "Health check", mono: true }],
+        { type: "name", key: "loadBalancerName", label: "Name" },
+        [portField("listenerPort", "HTTP port"), { type: "text", key: "healthCheckPath", label: "Health check", mono: true }],
       ],
     },
   ],

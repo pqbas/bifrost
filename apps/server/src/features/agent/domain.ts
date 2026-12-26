@@ -134,31 +134,31 @@ const stripId = (summary: string): string => summary.replace(/\s*\([^()]*\)\.?$/
 function changesSummary(body: unknown): string {
   const results = isRec(body) && Array.isArray(body.results) ? body.results : [];
   const lines = results.flatMap((r) => (isRec(r) && typeof r.summary === "string" ? [stripId(r.summary)] : []));
-  if (!lines.length) return "Aplicó cambios al diagrama";
+  if (!lines.length) return "Applied changes to the diagram";
   const listed = lines.slice(0, MAX_LISTED_CHANGES).join(", ");
   const rest = lines.length - MAX_LISTED_CHANGES;
-  return rest > 0 ? `${listed} y ${rest} cambio${rest > 1 ? "s" : ""} más` : listed;
+  return rest > 0 ? `${listed} and ${rest} more change${rest > 1 ? "s" : ""}` : listed;
 }
 
-const errorOf = (body: unknown): string => (isRec(body) && typeof body.error === "string" ? body.error : "sin detalle");
+const errorOf = (body: unknown): string => (isRec(body) && typeof body.error === "string" ? body.error : "no details");
 
 export function describeAgentRequest(req: ObservedRequest): ActionDraft | null {
   const ok = req.status >= 200 && req.status < 300;
   if (req.method === "POST" && req.path === "/api/projects") {
-    if (!ok) return { summary: `Intentó crear un proyecto y Bifrost lo rechazó: ${errorOf(req.body)}`, projectId: null, kind: "write" };
-    return isRec(req.body) && typeof req.body.id === "string" ? { summary: "Creó el proyecto", projectId: req.body.id, kind: "write" } : null;
+    if (!ok) return { summary: `Tried to create a project and Bifrost rejected it: ${errorOf(req.body)}`, projectId: null, kind: "write" };
+    return isRec(req.body) && typeof req.body.id === "string" ? { summary: "Created the project", projectId: req.body.id, kind: "write" } : null;
   }
   const match = PROJECT_PATH.exec(req.path);
   if (!match?.[1]) return null;
   const projectId = decodeURIComponent(match[1]);
   const rest = match[2] ?? "";
   if (req.method === "POST" && rest === "/diagram/changes") {
-    if (!ok) return { summary: `Intentó un cambio y Bifrost lo rechazó: ${errorOf(req.body)}`, projectId, kind: "write" };
+    if (!ok) return { summary: `Tried a change and Bifrost rejected it: ${errorOf(req.body)}`, projectId, kind: "write" };
     return { summary: changesSummary(req.body), projectId, kind: "write" };
   }
   if (!ok || req.method !== "GET") return null;
-  if (rest === "/diagram") return { summary: "Leyó el diagrama", projectId, kind: "read" };
-  if (rest === "/terraform") return { summary: "Revisó el Terraform generado", projectId, kind: "read" };
-  if (rest.startsWith("/deploy")) return { summary: "Consultó el estado del despliegue", projectId, kind: "read" };
+  if (rest === "/diagram") return { summary: "Read the diagram", projectId, kind: "read" };
+  if (rest === "/terraform") return { summary: "Reviewed the generated Terraform", projectId, kind: "read" };
+  if (rest.startsWith("/deploy")) return { summary: "Checked the deploy status", projectId, kind: "read" };
   return null;
 }

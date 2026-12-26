@@ -4,12 +4,12 @@ import { Row, Section, SegmentedField, SelectField, SwitchField, TextField, intT
 import { derivedName, type FormProps } from "./context";
 
 const KEY_TYPE_OPTIONS: ReadonlyArray<{ value: KeyType; label: string }> = [
-  { value: "S", label: "Texto (S)" },
-  { value: "N", label: "Número (N)" },
-  { value: "B", label: "Binario (B)" },
+  { value: "S", label: "String (S)" },
+  { value: "N", label: "Number (N)" },
+  { value: "B", label: "Binary (B)" },
 ];
 
-const BILLING_LABELS: Record<BillingMode, string> = { PAY_PER_REQUEST: "Bajo demanda", PROVISIONED: "Aprovisionada" };
+const BILLING_LABELS: Record<BillingMode, string> = { PAY_PER_REQUEST: "On demand", PROVISIONED: "Provisioned" };
 
 interface DynamodbDraft {
   tableName: string;
@@ -61,9 +61,9 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
 
   return (
     <>
-      <Section title="Tabla">
+      <Section title="Table">
         <TextField
-          label="Nombre de la tabla"
+          label="Table name"
           value={draft.tableName}
           placeholder={derivedName({ kind: "dynamodb" }, context)}
           error={errors.tableName}
@@ -72,10 +72,10 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
           onChange={(tableName) => update({ tableName })}
         />
       </Section>
-      <Section title="Claves">
+      <Section title="Keys">
         <Row>
           <TextField
-            label="Clave de partición"
+            label="Partition key"
             value={draft.partitionName}
             placeholder={DEFAULTS.dynamodb.partitionKey.name}
             error={errors["partitionKey.name"]}
@@ -84,7 +84,7 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
             onChange={(partitionName) => update({ partitionName })}
           />
           <SelectField
-            label="Tipo"
+            label="Type"
             value={draft.partitionType}
             options={KEY_TYPE_OPTIONS}
             testId="prop-partitionKey-type"
@@ -92,7 +92,7 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
           />
         </Row>
         <SwitchField
-          label="Clave de ordenación"
+          label="Sort key"
           checked={draft.useSortKey}
           testId="prop-sortKey-toggle"
           onChange={(useSortKey) => update({ useSortKey, sortName: draft.sortName || DEFAULT_SORT_KEY.name })}
@@ -100,7 +100,7 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
         {draft.useSortKey && (
           <Row>
             <TextField
-              label="Nombre"
+              label="Name"
               value={draft.sortName}
               error={errors["sortKey.name"]}
               mono
@@ -108,7 +108,7 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
               onChange={(sortName) => update({ sortName })}
             />
             <SelectField
-              label="Tipo"
+              label="Type"
               value={draft.sortType}
               options={KEY_TYPE_OPTIONS}
               testId="prop-sortKey-type"
@@ -117,9 +117,9 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
           </Row>
         )}
       </Section>
-      <Section title="Capacidad">
+      <Section title="Capacity">
         <SegmentedField
-          label="Facturación"
+          label="Billing"
           value={draft.billingMode}
           options={BILLING_MODES.map((value) => ({ value, label: BILLING_LABELS[value] }))}
           testId="prop-billingMode"
@@ -128,7 +128,7 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
         {draft.billingMode === "PROVISIONED" && (
           <Row>
             <TextField
-              label="Lectura"
+              label="Read"
               value={draft.readCapacity}
               placeholder={String(DEFAULTS.dynamodb.readCapacity)}
               suffix="RCU"
@@ -138,7 +138,7 @@ export function DynamodbForm({ properties: p, context, onCommit }: FormProps<Dyn
               onChange={(readCapacity) => update({ readCapacity })}
             />
             <TextField
-              label="Escritura"
+              label="Write"
               value={draft.writeCapacity}
               placeholder={String(DEFAULTS.dynamodb.writeCapacity)}
               suffix="WCU"

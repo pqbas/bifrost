@@ -18,7 +18,7 @@ function s3Event(bucket: NamedNode, place: Place): Record<string, unknown> {
         s3: {
           s3SchemaVersion: "1.0",
           bucket: { name, arn: `arn:aws:s3:::${name}` },
-          object: { key: "entradas/documento+1.pdf", size: 102400, eTag: "0123456789abcdef0123456789abcdef", sequencer: "0A1B2C3D4E5F678901" },
+          object: { key: "uploads/document+1.pdf", size: 102400, eTag: "0123456789abcdef0123456789abcdef", sequencer: "0A1B2C3D4E5F678901" },
         },
       },
     ],
@@ -30,38 +30,38 @@ function s3Doc(input: DocInput): string {
   const users = incoming(t, n, "access");
   const notified = outgoing(t, n, "s3Notification");
   return sections(
-    header(input, "Bucket de objetos."),
-    [identity(input, [bullet("Versionado", settings.s3(n).versioning ? "activado" : "desactivado")]), statusLine(input, "config")].join("\n"),
-    "## Quién lo usa",
-    users.length ? users.map((c) => `- ${title(c.from)}, con la variable ${code(`${n.envPrefix}_BUCKET_NAME`)} y permisos de lectura y escritura de objetos.`).join("\n") : "Nadie lo usa todavía en el diagrama.",
-    "## Notificaciones",
-    notified.length ? notified.map((c) => `- ${connectionEffect(c)}`).join("\n") : "No avisa a nadie cuando llegan objetos.",
-    "## Pendientes por decidir",
+    header(input, "Object bucket."),
+    [identity(input, [bullet("Versioning", settings.s3(n).versioning ? "enabled" : "disabled")]), statusLine(input, "config")].join("\n"),
+    "## Who uses it",
+    users.length ? users.map((c) => `- ${title(c.from)}, with the variable ${code(`${n.envPrefix}_BUCKET_NAME`)} and object read and write permissions.`).join("\n") : "Nothing in the diagram uses it yet.",
+    "## Notifications",
+    notified.length ? notified.map((c) => `- ${connectionEffect(c)}`).join("\n") : "It notifies no one when objects arrive.",
+    "## Open decisions",
     [
-      todo("Definir la estructura de claves (prefijos por tipo, fecha o cliente)"),
-      todo("Decidir reglas de ciclo de vida y si los objetos se borran o archivan"),
-      ...(notified.length ? [todo("Limitar la notificación a un prefijo o sufijo si no todos los objetos deben disparar la Lambda")] : []),
+      todo("Define the key structure (prefixes by type, date or customer)"),
+      todo("Decide lifecycle rules and whether objects are deleted or archived"),
+      ...(notified.length ? [todo("Limit the notification to a prefix or suffix if not every object should trigger the Lambda")] : []),
     ].join("\n"),
   );
 }
 
 export const s3Handoff: HandoffBehavior = {
   doc: s3Doc,
-  summary: () => "Estructura de claves por definir.",
+  summary: () => "Key structure to define.",
   buildRank: 2,
   arn: (name) => `arn:aws:s3:::${name}`,
   env: {
-    BUCKET_NAME: (to, place) => ({ meaning: `Nombre del bucket ${plainTitle(to)}`, example: physical(to, place) }),
+    BUCKET_NAME: (to, place) => ({ meaning: `Name of the bucket ${plainTitle(to)}`, example: physical(to, place) }),
   },
   sdk: {
     node: (env) => [
       'import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";',
-      `await new S3Client({}).send(new PutObjectCommand({ Bucket: ${env("BUCKET_NAME")}, Key: "carpeta/archivo.json", Body: "{}" }));`,
+      `await new S3Client({}).send(new PutObjectCommand({ Bucket: ${env("BUCKET_NAME")}, Key: "folder/file.json", Body: "{}" }));`,
     ],
-    python: (env) => ["import boto3", `boto3.client("s3").put_object(Bucket=${env("BUCKET_NAME")}, Key="carpeta/archivo.json", Body=b"{}")`],
+    python: (env) => ["import boto3", `boto3.client("s3").put_object(Bucket=${env("BUCKET_NAME")}, Key="folder/file.json", Body=b"{}")`],
   },
   sampleEvent: (_t, trigger, place) => s3Event(trigger.from, place),
   connections: {
-    s3Notification: { effect: (c) => `${title(c.from)} avisa a ${title(c.to)} cada vez que se crea un objeto.`, trigger: () => "s3" },
+    s3Notification: { effect: (c) => `${title(c.from)} notifies ${title(c.to)} every time an object is created.`, trigger: () => "s3" },
   },
 };

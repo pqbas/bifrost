@@ -136,7 +136,7 @@ describe("keeping the project in sync", () => {
     expect(await Bun.file(join(clone, HANDLER)).text()).not.toContain("local");
 
     const nothing = (await (await ctx.push()).json()) as SyncBody;
-    expect(nothing.message).toContain("No hay nada nuevo");
+    expect(nothing.message).toContain("Nothing new");
   });
 
   test("refuses to push while the team has changes Bifrost has not pulled", async () => {
@@ -145,7 +145,7 @@ describe("keeping the project in sync", () => {
     await ctx.engineerPush(await ctx.engineerClone(), HANDLER, "export const handler = async () => 1;\n");
     const res = await ctx.push();
     expect(res.status).toBe(409);
-    expect(((await res.json()) as ErrorResponse).error).toContain("Traer cambios");
+    expect(((await res.json()) as ErrorResponse).error).toContain("Pull changes");
   });
 
   test("a conflict on engineer code stops with a clear message and loses nothing", async () => {
@@ -160,7 +160,7 @@ describe("keeping the project in sync", () => {
     expect(res.status).toBe(409);
     const error = ((await res.json()) as ErrorResponse).error;
     expect(error).toContain(HANDLER);
-    expect(error).toContain("No se cambió nada");
+    expect(error).toContain("Nothing was changed");
 
     expect(await Bun.file(join(ctx.project.folder, HANDLER)).text()).toBe(localCode);
     expect(await Bun.file(join(ctx.project.folder, ".git", "MERGE_HEAD")).exists()).toBe(false);

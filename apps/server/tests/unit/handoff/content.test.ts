@@ -33,13 +33,13 @@ describe("Lambda starter per trigger", () => {
     expect(code).toContain("batchItemFailures.push({ itemIdentifier: record.messageId });");
     expect(code).toContain("const ORDERS_TABLE_NAME = process.env.ORDERS_TABLE_NAME;");
     expect(code).toContain("new PutCommand({ TableName: ORDERS_TABLE_NAME");
-    expect(code).toContain("tras 5 intentos, pasa a la cola de mensajes fallidos");
+    expect(code).toContain("after 5 attempts, moves to the dead-letter queue");
   });
 
   test("FIFO consumers stop at the first failure to keep the order", () => {
     const p = plan(withNodes([withProps(node("q", "sqs", "Jobs"), { kind: "sqs", fifo: true }), node("w", "lambda", "Worker")], [edge("q", "w")]));
     expect(fileOf(p, "code/worker/index.mjs")).toContain("if (failed) {");
-    expect(fileOf(p, "code/worker/event.json")).toContain('"MessageGroupId": "grupo-1"');
+    expect(fileOf(p, "code/worker/event.json")).toContain('"MessageGroupId": "group-1"');
   });
 
   test("Python SQS consumer has the same contract", () => {
@@ -82,7 +82,7 @@ describe("Lambda starter per trigger", () => {
 
   test("a Lambda with several kinds of trigger gets a generic handler that says so", () => {
     const p = plan(withNodes([node("q", "sqs", "Jobs"), node("t", "sns", "Topic"), node("w", "lambda", "Worker")], [edge("q", "w"), edge("t", "w")]));
-    expect(fileOf(p, "code/worker/index.mjs")).toContain("Recibe eventos de varias fuentes (sqs, sns)");
+    expect(fileOf(p, "code/worker/index.mjs")).toContain("Receives events from several sources (sqs, sns)");
   });
 });
 
@@ -106,20 +106,20 @@ describe("handoff docs", () => {
   test("a Lambda doc covers identity, trigger, sample event, access, contract, local run, deploy and checklist", () => {
     const p = plan(withNodes([node("q", "sqs", "Jobs"), node("w", "lambda", "Worker"), node("t", "dynamodb", "Orders")], [edge("q", "w"), edge("w", "t")]), { region: "eu-west-1", account: "111122223333" });
     const doc = fileOf(p, "code/worker/HANDOFF.md");
-    for (const heading of ["## Qué es", "## Qué la dispara", "### Evento de ejemplo", "### Variables de entorno", "### Permisos IAM", "## Contrato de salida", "## Probar en local", "## Desplegar", "## Pendientes por decidir"])
+    for (const heading of ["## What it is", "## What triggers it", "### Sample event", "### Environment variables", "### IAM permissions", "## Output contract", "## Run locally", "## Deploy", "## Open decisions"])
       expect(doc).toContain(heading);
     expect(doc).toContain("`arn:aws:lambda:eu-west-1:111122223333:function:shop-worker`");
     expect(doc).toContain("`shop-jobs-dlq`");
-    expect(doc).toContain("| `ORDERS_TABLE_NAME` | Nombre de la tabla DynamoDB \"Orders\" | `shop-orders` |");
+    expect(doc).toContain("| `ORDERS_TABLE_NAME` | Name of the table DynamoDB \"Orders\" | `shop-orders` |");
     expect(doc).toContain("**ConsumeFromJobs:** `sqs:ReceiveMessage`");
     expect(doc).toContain('"batchItemFailures"');
-    expect(doc).toContain("- [ ] Hacer el procesamiento idempotente");
+    expect(doc).toContain("- [ ] Make processing idempotent");
   });
 
   test("an HTTP Lambda doc warns about auth and the 30 s limit", () => {
     const doc = fileOf(plan(withNodes([node("api", "apiGateway", "Api"), node("h", "lambda", "Http")], [edge("api", "h")])), "code/http/HANDOFF.md");
-    expect(doc).toContain("corta la petición a los 30 s");
-    expect(doc).toContain("autenticación");
+    expect(doc).toContain("cuts the request off after 30 s");
+    expect(doc).toContain("authentication");
   });
 
   test("config docs cover publishers, contracts, filters, batching, patterns and keys", () => {
@@ -130,19 +130,19 @@ describe("handoff docs", () => {
       ),
     );
     const sns = fileOf(p, "code/topic/HANDOFF.md");
-    expect(sns).toContain('Lambda "Publisher", con la variable `TOPIC_TOPIC_ARN`');
-    expect(sns).toContain("entrega cruda");
-    expect(sns).toContain("## Filtros por suscripción");
+    expect(sns).toContain('Lambda "Publisher", with the variable `TOPIC_TOPIC_ARN`');
+    expect(sns).toContain("raw delivery");
+    expect(sns).toContain("## Subscription filters");
     const sqs = fileOf(p, "code/jobs/HANDOFF.md");
-    expect(sqs).toContain("en lotes de hasta 10 mensajes");
-    expect(sqs).toContain("al menos 6 veces el timeout más largo");
+    expect(sqs).toContain("in batches of up to 10 messages");
+    expect(sqs).toContain("at least 6 times the longest timeout");
     expect(sqs).toContain("aws sqs start-message-move-task");
-    expect(sqs).toContain("El cuerpo es el evento completo de EventBridge");
+    expect(sqs).toContain("The body is the full EventBridge event");
     const bus = fileOf(p, "code/bus/HANDOFF.md");
     expect(bus).toContain('"source": [\n    "bifrost.app"\n  ]');
     expect(bus).toContain("aws events put-events --entries file://entries.json");
     const table = fileOf(p, "code/table/HANDOFF.md");
-    expect(table).toContain("## Claves y patrones de acceso");
+    expect(table).toContain("## Keys and access patterns");
     expect(table).toContain("`pk` (S)");
   });
 
@@ -150,12 +150,12 @@ describe("handoff docs", () => {
     const doc = fileOf(plan(template03()), "HANDOFF.md");
     expect(doc).toContain('SNS "Orders topic" → SQS "Billing queue" → Lambda "Billing worker" → DynamoDB "Orders table"');
     expect(doc).toContain("[code/order-flow/HANDOFF.md](code/order-flow/HANDOFF.md)");
-    const order = doc.slice(doc.indexOf("## Orden de construcción"));
-    expect(order.indexOf('Decidir DynamoDB "Orders table"')).toBeLessThan(order.indexOf('Programar Lambda "Flow step"'));
-    expect(order.indexOf('Programar Lambda "Flow step"')).toBeLessThan(order.indexOf('Programar Step Functions "Order flow"'));
+    const order = doc.slice(doc.indexOf("## Build order"));
+    expect(order.indexOf('Decide DynamoDB "Orders table"')).toBeLessThan(order.indexOf('Build Lambda "Flow step"'));
+    expect(order.indexOf('Build Lambda "Flow step"')).toBeLessThan(order.indexOf('Build Step Functions "Order flow"'));
   });
 
-  test("Spanish prose avoids colons in the middle of a sentence", () => {
+  test("doc prose avoids colons in the middle of a sentence", () => {
     for (const w of plan(template03()).write.writes.filter((x) => x.path.endsWith(".md"))) {
       const prose = w.content
         .replace(/```[\s\S]*?```/g, "")

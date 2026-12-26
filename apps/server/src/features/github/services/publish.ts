@@ -10,9 +10,9 @@ const FIRST_COMMIT = "Entrega inicial desde Bifrost";
 async function ensureUnlinked(deps: GitHubDeps, folder: string): Promise<void> {
   if (!(await deps.git.isRepo(folder))) return;
   const link = await deps.git.readLink(folder);
-  if (link) throw new Conflict(`este proyecto ya está publicado en ${link.url}`);
+  if (link) throw new Conflict(`this project is already published at ${link.url}`);
   const remote = await deps.git.remote(folder);
-  if (remote) throw new Conflict(`la carpeta del proyecto ya es un repositorio git enlazado a ${remote}; quita ese remoto o publica desde otra carpeta`);
+  if (remote) throw new Conflict(`the project folder is already a git repository linked to ${remote}; remove that remote or publish from another folder`);
 }
 
 export async function publish(deps: GitHubDeps, projectId: string, request: PublishRequest): Promise<GitHubStatusResponse> {
@@ -46,7 +46,7 @@ export async function publish(deps: GitHubDeps, projectId: string, request: Publ
       await deps.git.push(folder, link.branch);
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
-      throw new Unavailable(`el repositorio se creó en ${created.url}, pero ${reason}. Revisa tu acceso y usa "Subir cambios" para reintentar`);
+      throw new Unavailable(`the repository was created at ${created.url}, but ${reason}. Check your access and use "Push changes" to retry`);
     }
     await deps.git.writeLink(folder, { ...link, lastPush: now() });
     return statusOf(deps, await readProject(deps, projectId), false);

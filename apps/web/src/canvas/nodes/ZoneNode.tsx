@@ -10,7 +10,7 @@ function ZoneNodeView({ id, data, selected }: NodeProps<ZoneFlowNode>): ReactEle
     <div className={`zone${selected ? " selected" : ""}`}>
       <NodeResizer isVisible={selected} minWidth={220} minHeight={160} lineClassName="zone-resize-line" handleClassName="zone-resize-handle" />
       <div className="zone-title">
-        <EditableText value={data.title} placeholder="Zona" onCommit={(v) => updateNodeData(id, { title: v || "Zona" })} />
+        <EditableText value={data.title} placeholder="Zone" onCommit={(v) => updateNodeData(id, { title: v || "Zone" })} />
       </div>
     </div>
   );

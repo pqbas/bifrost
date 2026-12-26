@@ -32,8 +32,8 @@ export const stepFunctionsBlock = defineBlock<StepFunctionsProperties, StepFunct
   settings: stepFunctionsSettings,
   nameField: "stateMachineName",
   fields: {
-    stateMachineName: derivedName("la máquina de estados"),
-    workflowType: { type: "enum", hint: "Tipo de flujo.", values: STEP_FUNCTIONS_TYPES, default: defaults.workflowType },
+    stateMachineName: derivedName("the state machine"),
+    workflowType: { type: "enum", hint: "Workflow type.", values: STEP_FUNCTIONS_TYPES, default: defaults.workflowType },
   },
   parse: (i) =>
     compact<StepFunctionsProperties>({
@@ -42,9 +42,9 @@ export const stepFunctionsBlock = defineBlock<StepFunctionsProperties, StepFunct
       workflowType: choice(i, "workflowType", STEP_FUNCTIONS_TYPES),
     }),
   validate: (p, errors) => {
-    checkName(errors, "stateMachineName", p.stateMachineName, pattern(/^[A-Za-z0-9_-]{1,80}$/, "Hasta 80 caracteres, letras, números, guiones y guiones bajos."));
-    if (p.workflowType !== undefined && !STEP_FUNCTIONS_TYPES.includes(p.workflowType)) errors.workflowType = "Tipo no soportado.";
+    checkName(errors, "stateMachineName", p.stateMachineName, pattern(/^[A-Za-z0-9_-]{1,80}$/, "Up to 80 characters: letters, numbers, hyphens and underscores."));
+    if (p.workflowType !== undefined && !STEP_FUNCTIONS_TYPES.includes(p.workflowType)) errors.workflowType = "Unsupported type.";
   },
   handoff: "code",
-  wiring: { targets: { lambda: "sfnInvoke" }, accessTarget: true, sendReason: "Step Functions solo invoca Lambdas." },
+  wiring: { targets: { lambda: "sfnInvoke" }, accessTarget: true, sendReason: "Step Functions only invokes Lambdas." },
 });

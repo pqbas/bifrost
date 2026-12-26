@@ -9,7 +9,7 @@ function albEvent(trigger: TriggerFact, place: Place): Record<string, unknown> {
     httpMethod: "GET",
     path: targetPath(trigger.connection),
     queryStringParameters: {},
-    headers: { host: "mi-alb-123.elb.amazonaws.com", "user-agent": "curl/8.7.1" },
+    headers: { host: "my-alb-123.elb.amazonaws.com", "user-agent": "curl/8.7.1" },
     body: "",
     isBase64Encoded: false,
   };
@@ -18,6 +18,6 @@ function albEvent(trigger: TriggerFact, place: Place): Record<string, unknown> {
 export const albHandoff: HandoffBehavior = {
   sampleEvent: (_t, trigger, place) => albEvent(trigger, place),
   connections: {
-    albTarget: { effect: (c) => `${title(c.from)} envía tráfico HTTP a ${title(c.to)}.`, trigger: () => "alb" },
+    albTarget: { effect: (c) => `${title(c.from)} sends HTTP traffic to ${title(c.to)}.`, trigger: () => "alb" },
   },
 };

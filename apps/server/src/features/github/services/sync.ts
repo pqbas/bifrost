@@ -3,24 +3,24 @@ import { Conflict } from "../../../shared/errors.js";
 import { classifyChanges, isRegenerated } from "../domain/paths.js";
 import { fetchRemote, now, readProject, regenerate, requireLink, statusOf, type GitHubDeps } from "./context.js";
 
-const SAVE_LOCAL_COMMIT = "Bifrost: guarda los cambios locales antes de traer los del equipo";
-const PUSH_COMMIT = "Bifrost: actualiza la documentación, el Terraform y el código inicial";
+const SAVE_LOCAL_COMMIT = "Bifrost: save local changes before pulling the team's";
+const PUSH_COMMIT = "Bifrost: update the docs, Terraform and starter code";
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
 function conflictMessage(files: readonly string[], folder: string): string {
   return [
-    `Los cambios del equipo en GitHub y los cambios de esta carpeta tocan los mismos archivos: ${files.join(", ")}.`,
-    "No se cambió nada: el código del equipo sigue en GitHub y el tuyo sigue en esta carpeta.",
-    `Para unirlos, abre una terminal en ${folder}, ejecuta git pull y resuelve el conflicto, o pide al equipo que integre tu cambio.`,
+    `The team's changes on GitHub and the changes in this folder touch the same files: ${files.join(", ")}.`,
+    "Nothing was changed: the team's code is still on GitHub and yours is still in this folder.",
+    `To combine them, open a terminal in ${folder}, run git pull and resolve the conflict, or ask the team to merge your change.`,
   ].join(" ");
 }
 
 function linksMessage(files: readonly string[]): string {
   return [
-    `Los cambios del equipo en GitHub traen enlaces simbólicos o submódulos: ${files.join(", ")}.`,
-    "Bifrost no los trae porque un enlace puede apuntar a archivos fuera del proyecto, como tus credenciales de AWS, y terminar empaquetado en un despliegue.",
-    "No se cambió nada en la carpeta. Pide al equipo que reemplace esos enlaces por los archivos reales y vuelve a traer los cambios.",
+    `The team's changes on GitHub include symlinks or submodules: ${files.join(", ")}.`,
+    "Bifrost does not pull them because a link can point to files outside the project, such as your AWS credentials, and end up packaged in a deploy.",
+    "Nothing in the folder was changed. Ask the team to replace those links with the real files and pull the changes again.",
   ].join(" ");
 }
 
@@ -39,7 +39,7 @@ export async function pullChanges(deps: GitHubDeps, projectId: string): Promise<
       const before = await deps.git.head(folder);
       const merge = await deps.git.merge(folder, link.branch);
       if (merge.kind === "links") throw new Conflict(linksMessage(merge.files));
-      if (merge.kind === "blocked") throw new Conflict(`git no pudo traer los cambios: ${merge.message}. No se cambió nada en la carpeta.`);
+      if (merge.kind === "blocked") throw new Conflict(`git could not pull the changes: ${merge.message}. Nothing in the folder was changed.`);
       if (merge.kind === "conflict" && !merge.files.every(isRegenerated)) {
         await deps.git.abortMerge(folder);
         throw new Conflict(conflictMessage(merge.files, folder));
@@ -50,9 +50,9 @@ export async function pullChanges(deps: GitHubDeps, projectId: string): Promise<
     const state = await regenerate(deps, projectId);
     await deps.git.writeLink(folder, { ...link, lastPull: now() });
     const message = outcome.files.length
-      ? `Se trajeron ${plural(outcome.files.length, "archivo", "archivos")} del equipo. El próximo despliegue usa este código.`
-      : "Ya estabas al día: no hay cambios nuevos del equipo.";
-    const savedNote = outcome.saved ? " Tus cambios locales de código quedaron guardados en un commit local antes de traer." : "";
+      ? `Pulled ${plural(outcome.files.length, "file", "files")} from the team. The next deploy uses this code.`
+      : "Already up to date: no new changes from the team.";
+    const savedNote = outcome.saved ? " Your local code changes were saved in a local commit before pulling." : "";
     return { message: message + savedNote, files: outcome.files, status: await statusOf(deps, state, false) };
   });
 }
@@ -65,19 +65,19 @@ export async function pushChanges(deps: GitHubDeps, projectId: string): Promise<
     link = await fetchRemote(deps, folder, link);
     const { behind } = await deps.git.divergence(folder, link.branch);
     if (behind > 0)
-      throw new Conflict(`hay ${plural(behind, "cambio", "cambios")} del equipo en GitHub que aún no traes. Usa "Traer cambios" primero y luego "Subir cambios".`);
+      throw new Conflict(`there ${behind === 1 ? "is" : "are"} ${plural(behind, "change", "changes")} from the team on GitHub that you have not pulled yet. Use "Pull changes" first and then "Push changes".`);
     const { bifrost } = classifyChanges(await deps.git.changes(folder), state.snapshot);
     const committed = await deps.uow.run(async () => {
       await deps.git.stage(folder, bifrost);
       return bifrost.length > 0 && (await deps.git.commit(folder, PUSH_COMMIT));
     });
     const { ahead } = await deps.git.divergence(folder, link.branch);
-    if (ahead === 0) return { message: "No hay nada nuevo de Bifrost para subir.", files: [], status: await statusOf(deps, state, false) };
+    if (ahead === 0) return { message: "Nothing new from Bifrost to push.", files: [], status: await statusOf(deps, state, false) };
     await deps.git.push(folder, link.branch);
     await deps.git.writeLink(folder, { ...link, lastPush: now() });
     const message = committed
-      ? `Se subieron ${plural(bifrost.length, "archivo generado", "archivos generados")} por Bifrost a GitHub.`
-      : `Se subieron ${plural(ahead, "commit pendiente", "commits pendientes")} a GitHub.`;
+      ? `Pushed ${plural(bifrost.length, "file", "files")} generated by Bifrost to GitHub.`
+      : `Pushed ${plural(ahead, "pending commit", "pending commits")} to GitHub.`;
     return { message, files: bifrost, status: await statusOf(deps, await readProject(deps, projectId), false) };
   });
 }

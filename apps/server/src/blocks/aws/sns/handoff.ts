@@ -36,45 +36,45 @@ function snsDoc(input: DocInput): string {
   const publishers = incoming(t, n, "access");
   const subs = outgoing(t, n, "snsSubscription");
   return sections(
-    header(input, "Tema de publicación y suscripción. Reparte cada mensaje a todos sus suscriptores."),
+    header(input, "Publish-subscribe topic. It fans out every message to all its subscribers."),
     [identity(input), statusLine(input, "config")].join("\n"),
-    "## Quién publica",
+    "## Who publishes",
     publishers.length
-      ? publishers.map((c) => `- ${title(c.from)}, con la variable ${code(`${n.envPrefix}_TOPIC_ARN`)} y el permiso ${code("sns:Publish")}.`).join("\n")
-      : "Nadie publica todavía en el diagrama. Dibuja una flecha desde una Lambda, EC2 o Fargate hacia el tema, o publica desde fuera con el ARN de arriba.",
-    "## A quién entrega",
+      ? publishers.map((c) => `- ${title(c.from)}, with the variable ${code(`${n.envPrefix}_TOPIC_ARN`)} and the ${code("sns:Publish")} permission.`).join("\n")
+      : "Nothing in the diagram publishes yet. Draw an arrow from a Lambda, EC2 or Fargate to the topic, or publish from outside with the ARN above.",
+    "## Who it delivers to",
     subs.length
-      ? subs.map((c) => `- ${title(c.to)}${c.to.kind === "sqs" ? ", con entrega cruda (el cuerpo del mensaje SQS es exactamente lo publicado)" : ", que recibe el sobre de SNS con el mensaje en Records[0].Sns.Message"}.`).join("\n")
-      : "No tiene suscriptores, así que los mensajes publicados se pierden.",
-    "## Contrato del mensaje",
+      ? subs.map((c) => `- ${title(c.to)}${c.to.kind === "sqs" ? ", with raw delivery (the SQS message body is exactly what was published)" : ", which receives the SNS envelope with the message in Records[0].Sns.Message"}.`).join("\n")
+      : "It has no subscribers, so published messages are lost.",
+    "## Message contract",
     sections(
-      "Bifrost no fija el formato. Recomendamos JSON con un campo type que diga qué pasó, para filtrar y versionar sin romper a nadie. Un ejemplo de partida es este.",
+      "Bifrost does not set the format. We recommend JSON with a type field that says what happened, so you can filter and version without breaking anyone. Here is a starting example.",
       fence("json", json(sampleMessage())),
     ).trimEnd(),
-    "### Publicar un mensaje de prueba",
+    "### Publish a test message",
     fence("bash", `aws sns publish --topic-arn ${arnOf(n, place)} --message '${JSON.stringify(sampleMessage())}' --region ${place.region}`),
-    "## Filtros por suscripción",
+    "## Subscription filters",
     sections(
-      "Cada suscriptor recibe hoy todos los mensajes. Si alguno solo necesita una parte, se le puede poner una filter policy sobre el cuerpo del mensaje (Bifrost todavía no la configura). Por ejemplo, para recibir solo los mensajes de un tipo se usaría esta.",
-      fence("json", json({ type: ["ejemplo.creado"] })),
-      subs.length ? subs.map((c) => `- ${title(c.to)}, ¿necesita todos los mensajes o solo algunos tipos?`).join("\n") : false,
+      "Today every subscriber receives every message. If one only needs some of them, it can get a filter policy on the message body (Bifrost does not configure it yet). For example, this one receives only messages of one type.",
+      fence("json", json({ type: ["sample.created"] })),
+      subs.length ? subs.map((c) => `- ${title(c.to)}, does it need every message or only some types?`).join("\n") : false,
     ).trimEnd(),
-    "## Pendientes por decidir",
+    "## Open decisions",
     [
-      todo("Acordar y documentar el formato del mensaje con quienes publican y consumen"),
-      todo("Decidir si algún suscriptor necesita filter policy"),
-      todo("Decidir si el tema necesita cifrado con KMS propio"),
+      todo("Agree on and document the message format with publishers and consumers"),
+      todo("Decide whether any subscriber needs a filter policy"),
+      todo("Decide whether the topic needs encryption with its own KMS key"),
     ].join("\n"),
   );
 }
 
 export const snsHandoff: HandoffBehavior = {
   doc: snsDoc,
-  summary: (t, n) => `Entrega a ${outgoing(t, n, "snsSubscription").length} suscriptor(es).`,
+  summary: (t, n) => `Delivers to ${outgoing(t, n, "snsSubscription").length} subscriber(s).`,
   buildRank: 3,
   arn: (name, place, account) => `arn:aws:sns:${place.region}:${account}:${name}`,
   env: {
-    TOPIC_ARN: (to, place) => ({ meaning: `ARN del tema ${plainTitle(to)}, para Publish`, example: arnOf(to, place, SAMPLE_ACCOUNT) }),
+    TOPIC_ARN: (to, place) => ({ meaning: `ARN of the topic ${plainTitle(to)}, for Publish`, example: arnOf(to, place, SAMPLE_ACCOUNT) }),
   },
   sdk: {
     node: (env) => [
@@ -85,6 +85,6 @@ export const snsHandoff: HandoffBehavior = {
   },
   sampleEvent: (_t, trigger, place) => snsEvent(trigger.from, place),
   connections: {
-    snsSubscription: { effect: (c) => `${title(c.from)} entrega cada mensaje a ${title(c.to)}.`, trigger: () => "sns" },
+    snsSubscription: { effect: (c) => `${title(c.from)} delivers every message to ${title(c.to)}.`, trigger: () => "sns" },
   },
 };

@@ -38,11 +38,11 @@ export function NewProjectDialog({ templates, onClose, onCreated }: Props): Reac
   };
 
   return (
-    <Dialog title="Nuevo proyecto" busy={busy} wide onClose={onClose}>
+    <Dialog title="New project" busy={busy} wide onClose={onClose}>
       <form onSubmit={submit} className="dialog-form">
         <TemplatePicker templates={templates} selected={template} disabled={busy} onSelect={choose} />
         <label className="field template-name">
-          <span>Nombre del proyecto</span>
+          <span>Project name</span>
           <input
             value={name}
             maxLength={PROJECT_NAME_MAX}
@@ -62,10 +62,10 @@ export function NewProjectDialog({ templates, onClose, onCreated }: Props): Reac
         )}
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={onClose} disabled={busy}>
-            Cancelar
+            Cancel
           </button>
           <button type="submit" className="btn primary" disabled={blank || busy} data-testid="new-project-submit">
-            {busy ? "Creando…" : "Crear proyecto"}
+            {busy ? "Creating…" : "Create project"}
           </button>
         </div>
       </form>
