@@ -1,11 +1,11 @@
-import { Suspense, useState, type FormEvent, type ReactElement } from "react";
+import { useState, type FormEvent, type ReactElement } from "react";
 import { PROJECT_NAME_MAX, type ProjectResponse, type TemplateResponse } from "@bifrost/shared";
 import { createProject, nameErrorText } from "./api";
 import { Dialog } from "./Dialog";
 import { EMPTY_TEMPLATE, TemplatePicker } from "./TemplatePicker";
 
 interface Props {
-  templates: Promise<TemplateResponse[]>;
+  templates: TemplateResponse[];
   onClose: () => void;
   onCreated: (project: ProjectResponse) => void;
 }
@@ -40,9 +40,7 @@ export function NewProjectDialog({ templates, onClose, onCreated }: Props): Reac
   return (
     <Dialog title="Nuevo proyecto" busy={busy} wide onClose={onClose}>
       <form onSubmit={submit} className="dialog-form">
-        <Suspense fallback={<p className="dialog-hint">Cargando arquitecturas de ejemplo…</p>}>
-          <TemplatePicker templates={templates} selected={template} disabled={busy} onSelect={choose} />
-        </Suspense>
+        <TemplatePicker templates={templates} selected={template} disabled={busy} onSelect={choose} />
         <label className="field template-name">
           <span>Nombre del proyecto</span>
           <input

@@ -1,11 +1,11 @@
-import { use, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { TemplateResponse } from "@bifrost/shared";
 import { BlockIcon } from "../canvas/icons";
 
 export const EMPTY_TEMPLATE = "";
 
 interface Props {
-  templates: Promise<TemplateResponse[]>;
+  templates: TemplateResponse[];
   selected: string;
   disabled: boolean;
   onSelect: (template: TemplateResponse | null) => void;
@@ -39,7 +39,7 @@ function Option({ id, title, description, meta, checked, disabled, onChange, ico
 }
 
 export function TemplatePicker({ templates, selected, disabled, onSelect }: Props): ReactElement {
-  const list = use(templates);
+  const list = templates;
   return (
     <div className="template-list" role="radiogroup" aria-label="Punto de partida">
       <Option
