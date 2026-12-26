@@ -81,7 +81,7 @@ export function DeleteProjectDialog({ project, onClose, onDeleted, onRefused }: 
             <input
               value={typed}
               autoComplete="off"
-              spellCheck={false}
+              spellCheck={false} autoCapitalize="off" autoCorrect="off"
               disabled={busy}
               onChange={(e) => setTyped(e.target.value)}
               aria-label={`Escribe ${project.name} para confirmar`}

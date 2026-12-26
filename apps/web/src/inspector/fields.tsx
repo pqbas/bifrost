@@ -95,7 +95,7 @@ export function TextField({ label, value, placeholder, error, hint, numeric = fa
             value={value}
             placeholder={placeholder}
             inputMode={numeric ? "numeric" : undefined}
-            spellCheck={false}
+            spellCheck={false} autoCapitalize="off" autoCorrect="off"
             autoComplete="off"
             aria-invalid={invalid}
             data-testid={testId}

@@ -78,6 +78,9 @@ export function ProjectRow({ project, onRenamed, onDelete }: Props): ReactElemen
               maxLength={PROJECT_NAME_MAX}
               disabled={busy}
               aria-label="Nuevo nombre del proyecto"
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKey}
               data-testid="rename-input"

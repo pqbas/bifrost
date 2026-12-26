@@ -43,7 +43,7 @@ export function Palette({ onAdd }: Props): ReactElement {
       <PanelHeader title="Bloques" />
       <label className="palette-search">
         <Search size={13} />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filtrar servicios" aria-label="Filtrar bloques" spellCheck={false} />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filtrar servicios" aria-label="Filtrar bloques" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
       </label>
       <div className="palette-scroll">
         {categories.map(({ category, kinds }) => (

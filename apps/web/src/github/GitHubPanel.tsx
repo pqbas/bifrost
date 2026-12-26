@@ -115,7 +115,7 @@ function Collaborators({ state, store, self }: { state: GitHubSnapshot; store: G
     <section className="gh-section" data-testid="github-collaborators">
       <div className="gh-section-title">Equipo</div>
       <form className="gh-invite" onSubmit={submit}>
-        <input className="input" placeholder="usuario de GitHub" value={username} onChange={(e) => setUsername(e.target.value)} disabled={busy} spellCheck={false} aria-label="Usuario de GitHub" data-testid="github-invite-user" />
+        <input className="input" placeholder="usuario de GitHub" value={username} onChange={(e) => setUsername(e.target.value)} disabled={busy} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label="Usuario de GitHub" data-testid="github-invite-user" />
         <select className="select" value={permission} onChange={(e) => setPermission(e.target.value as CollaboratorPermission)} disabled={busy} aria-label="Permiso" data-testid="github-invite-permission">
           {COLLABORATOR_PERMISSIONS.map((p) => (
             <option key={p} value={p}>
