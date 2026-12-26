@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { maskAccount, runTally, type DeployRun, type DeployedOutput, type Deployment, type LogLine } from "@bifrost/shared";
+import { maskAccount, maskAccountIds, runTally, type DeployRun, type DeployedOutput, type Deployment, type LogLine } from "@bifrost/shared";
 import { PanelHeader } from "../shell/Shell";
 import { Pipeline } from "./Pipeline";
 import { isLive, runElapsed, runStatusText, runWhen, useNow } from "./run-format";
@@ -31,10 +31,10 @@ function Outputs({ outputs, labels }: { outputs: DeployedOutput[]; labels: Reado
             <span className="dp-out-value dp-muted">(sensible, oculto)</span>
           ) : /^https?:\/\//.test(o.value) ? (
             <a className="dp-out-value" href={o.value} target="_blank" rel="noreferrer">
-              {o.value}
+              {maskAccountIds(o.value)}
             </a>
           ) : (
-            <span className="dp-out-value">{o.value}</span>
+            <span className="dp-out-value">{maskAccountIds(o.value)}</span>
           )}
         </li>
       ))}
