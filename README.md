@@ -6,6 +6,12 @@
   <img src="demo.gif" alt="Bifrost demo" width="100%">
 </p>
 
+<p align="center">
+  <img src="demo-flow.gif" alt="Bifrost drawing a serverless API, deploying it to AWS and publishing it to GitHub" width="100%">
+</p>
+
+<p align="center"><sub>A real run: draw API Gateway, Lambda and DynamoDB, deploy them to AWS, call the API and publish the repo to GitHub.</sub></p>
+
 ## Features
 
 - **Draw:** Wire AWS services on a canvas like a circuit, or let an AI agent
