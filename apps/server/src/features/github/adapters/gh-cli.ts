@@ -133,7 +133,10 @@ export class GhCli implements GitHubHost {
     const personal = account.login?.toLowerCase() === repo.owner.toLowerCase();
     const path = personal ? "user/repos" : `orgs/${repo.owner}/repos`;
     const fields = ["-f", `name=${repo.name}`, "-F", `private=${repo.visibility === "private"}`, ...(repo.description ? ["-f", `description=${repo.description}`] : [])];
-    const created = await this.json(["-X", "POST", path, ...fields], "crear el repositorio");
+    const created = await this.json(["-X", "POST", path, ...fields], "crear el repositorio").catch((err: unknown) => {
+      if (err instanceof InvalidInput && /already exists/i.test(err.message)) throw new InvalidInput(`Ya existe ${repo.owner}/${repo.name} en GitHub. Elige otro nombre.`);
+      throw err;
+    });
     if (!isRecord(created) || !isRecord(created.owner)) throw new Unavailable("GitHub respondió algo inesperado al crear el repositorio");
     const ssh = (await this.protocol()) === "ssh";
     return {
