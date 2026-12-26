@@ -6,11 +6,9 @@
   <img src="demo.gif" alt="Bifrost demo" width="100%">
 </p>
 
-<p align="center">
-  <img src="demo-flow.gif" alt="Bifrost drawing a serverless API, deploying it to AWS and publishing it to GitHub" width="100%">
-</p>
+https://github.com/user-attachments/assets/3f4674f9-3244-4fc3-ae76-32329ca1d770
 
-<p align="center"><sub>A real run: draw API Gateway, Lambda and DynamoDB, deploy them to AWS, call the API and publish the repo to GitHub.</sub></p>
+<p align="center"><sub>A real run in the Mac app: draw an orders API with API Gateway, Lambda, SQS, DynamoDB, S3 and SNS, then deploy it to AWS with Terraform.</sub></p>
 
 ## Features
 
