@@ -31,7 +31,7 @@ function NewButton({ onClick }: { onClick: () => void }): ReactElement {
 
 export function Home({ theme, onToggleTheme }: Props): ReactElement {
   const [load, setLoad] = useState<Load>({ state: "loading" });
-  const [creating, setCreating] = useState<Promise<TemplateResponse[]> | null>(null);
+  const [creating, setCreating] = useState<TemplateResponse[] | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
@@ -46,7 +46,9 @@ export function Home({ theme, onToggleTheme }: Props): ReactElement {
   const list = load.state === "ready" ? load.list : null;
   const deleting = list?.projects.find((p) => p.id === deletingId) ?? null;
   const count = list?.projects.length ?? 0;
-  const openNew = (): void => setCreating(listTemplates());
+  const openNew = (): void => {
+    listTemplates().then(setCreating, () => setCreating([]));
+  };
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [filter, setFilter] = useState("");

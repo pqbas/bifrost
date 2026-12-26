@@ -62,7 +62,7 @@ function initialDock(): DockView | null {
   if (wantsDeployPanel()) return "deploy";
   try {
     const stored = localStorage.getItem(DOCK_KEY);
-    if (isDockView(stored)) return stored;
+    if (isDockView(stored) && stored !== "github") return stored;
     return localStorage.getItem("bifrost-terraform-open") === "1" ? "terraform" : null;
   } catch {
     return null;
@@ -448,7 +448,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
                 onClose={() => setDock(null)}
               />
             )}
-            {dock === "github" && <GitHubPanel store={github.store} state={github.state} onClose={() => setDock(null)} />}
+            {dock === "github" && (repo || !githubReady) && <GitHubPanel store={github.store} state={github.state} onClose={() => setDock(null)} />}
             {publishing && <PublishDialog store={github.store} state={github.state} onClose={() => setPublishing(false)} />}
             {dock === "terraform" && (
               <TerraformPanel state={terraform} selectedIds={selectedIds} projectSlug={slugOf(project.name)} onClose={() => setDock(null)} />
