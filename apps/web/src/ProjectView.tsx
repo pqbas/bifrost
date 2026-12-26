@@ -50,6 +50,7 @@ import { HandoffSection } from "./handoff/HandoffSection";
 import { decoratePlaceholders } from "./handoff/marks";
 import { blockHandoff, placeholderIds, useHandoff } from "./handoff/store";
 import { GitHubPanel } from "./github/GitHubPanel";
+import { PublishDialog } from "./github/PublishDialog";
 import { useGitHub } from "./github/store";
 
 type DockView = "terraform" | "deploy" | "github";
@@ -249,6 +250,13 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     ? `${blockers.length === 1 ? "Hay una conexión que no existe" : `Hay ${blockers.length} conexiones que no existen`} en AWS. Corrige o borra las conexiones en rojo para desplegar.`
     : null;
   const repo = github.state.status?.repo ?? null;
+  const githubReady = github.state.status?.account.state === "ready";
+  const [publishing, setPublishing] = useState(false);
+  const startPublish = (): void => {
+    if (!githubReady) return setDock("github");
+    github.store.loadOwners();
+    setPublishing(true);
+  };
   const canInspect = Boolean(inspected || soleSelectedBlock);
   const toggleInspector = (): void => {
     if (inspected) return closeInspector();
@@ -305,7 +313,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
       testId: "deploy-toggle",
       onClick: () => toggleDock("deploy"),
     },
-    {
+    ...(repo ? [{
       id: "github",
       label: "GitHub",
       icon: <GitHubMark size={17} />,
@@ -314,7 +322,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
       badge: repo ? <span className={`activity-badge dot-badge ${githubPending ? "warn" : "ok"}`} aria-hidden="true" /> : undefined,
       testId: "github-toggle",
       onClick: () => toggleDock("github"),
-    },
+    } satisfies ActivityItem] : []),
   ];
 
   const commands: PaletteCommand[] = [
@@ -327,6 +335,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     { id: "view-terraform", group: "Vistas", label: "Terraform", icon: <FileCode size={15} />, disabled: !ready, run: () => setDock("terraform") },
     { id: "view-deploy", group: "Vistas", label: "Ejecuciones", icon: <ScrollText size={15} />, disabled: !ready, run: () => setDock("deploy") },
     { id: "view-github", group: "Vistas", label: "GitHub", icon: <GitHubMark size={14} />, disabled: !ready, run: () => setDock("github") },
+    { id: "publish", group: "Acciones", label: "Publicar en GitHub", icon: <GitHubMark size={14} />, disabled: !ready || Boolean(repo), run: startPublish },
     { id: "view-inspector", group: "Vistas", label: "Propiedades del bloque", icon: <SlidersHorizontal size={15} />, shortcut: `${MOD_KEY}I`, disabled: !canInspect, run: toggleInspector },
     { id: "view-blocks", group: "Vistas", label: sidebarOpen ? "Ocultar bloques" : "Mostrar bloques", icon: <PanelLeft size={15} />, shortcut: `${MOD_KEY}B`, run: toggleSidebar },
     { id: "home", group: "Vistas", label: "Ir a proyectos", icon: <LayoutGrid size={15} />, run: () => navigate(homePath) },
@@ -363,6 +372,12 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         }
         actions={
           <>
+            {!repo && (
+              <button className="btn ghost" onClick={startPublish} disabled={!ready || !github.state.status || github.state.action !== null} data-testid="github-publish">
+                <GitHubMark size={14} />
+                Publicar
+              </button>
+            )}
             <button
               className={`btn accent deploy-start${deployBusy ? " busy" : ""}${deployBlocked && !deployBusy ? " blocked" : ""}`}
               onClick={startDeploy}
@@ -434,6 +449,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
               />
             )}
             {dock === "github" && <GitHubPanel store={github.store} state={github.state} onClose={() => setDock(null)} />}
+            {publishing && <PublishDialog store={github.store} state={github.state} onClose={() => setPublishing(false)} />}
             {dock === "terraform" && (
               <TerraformPanel state={terraform} selectedIds={selectedIds} projectSlug={slugOf(project.name)} onClose={() => setDock(null)} />
             )}

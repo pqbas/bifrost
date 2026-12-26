@@ -9,7 +9,6 @@ import {
   type GitHubSync,
 } from "@bifrost/shared";
 import { count, PERMISSION_LABEL } from "./format";
-import { PublishDialog } from "./PublishDialog";
 import type { GitHubSnapshot, GitHubStore } from "./store";
 import "./github.css";
 import { PanelHeader } from "../shell/Shell";
@@ -162,15 +161,9 @@ function Collaborators({ state, store, self }: { state: GitHubSnapshot; store: G
 }
 
 export function GitHubPanel({ store, state, onClose }: Props): ReactElement {
-  const [publishing, setPublishing] = useState(false);
   const status = state.status;
   const account = status?.account ?? null;
   const ready = account?.state === "ready";
-
-  const openPublish = (): void => {
-    store.loadOwners();
-    setPublishing(true);
-  };
 
   return (
     <aside className="gh-panel" aria-label="GitHub" data-testid="github-panel">
@@ -199,18 +192,10 @@ export function GitHubPanel({ store, state, onClose }: Props): ReactElement {
         )}
         {state.loadError && <div className="dp-err-text">No se pudo leer el estado de GitHub: {state.loadError}</div>}
         {account && !ready && !status?.repo && <AccountHelp account={account} onRetry={store.refresh} busy={state.refreshing} />}
-        {status && !status.repo && (
-          <section className="gh-empty" data-testid="github-unpublished">
-            <button className="btn primary" onClick={openPublish} disabled={!ready || state.action !== null} data-testid="github-publish">
-              Publicar en GitHub
-            </button>
-          </section>
-        )}
         {status?.repo && status.sync && <SyncSection repo={status.repo} sync={status.sync} state={state} store={store} />}
         {status?.repo && account && !ready && <AccountHelp account={account} onRetry={store.refresh} busy={state.refreshing} />}
         {status?.repo && ready && <Collaborators state={state} store={store} self={account?.login ?? null} />}
       </div>
-      {publishing && <PublishDialog store={store} state={state} onClose={() => setPublishing(false)} />}
     </aside>
   );
 }
