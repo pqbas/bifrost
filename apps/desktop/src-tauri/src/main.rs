@@ -61,6 +61,7 @@ fn main() {
                 .title("Bifrost")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(960.0, 600.0)
+                .disable_drag_drop_handler()
                 .on_navigation(|url| match links::navigation(url, SERVER.get()) {
                     Decision::Stay => true,
                     Decision::Browser => {
