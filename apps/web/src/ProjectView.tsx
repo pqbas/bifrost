@@ -396,7 +396,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
         <ActivityBar top={activity} />
         {sidebarOpen && (
           <aside className="sidebar" aria-label="Bloques">
-            <Palette onAdd={addAtCenter} />
+            <Palette />
           </aside>
         )}
         <section className="canvas">
