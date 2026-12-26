@@ -184,6 +184,8 @@ export function maskAccount(account: string): string {
   return account.length <= 4 ? account : `••••${account.slice(-4)}`;
 }
 
+export const maskAccountIds = (text: string): string => text.replace(/(?<!\d)\d{12}(?!\d)/g, maskAccount);
+
 export function principalOf(arn: string): string {
   const tail = arn.split(":").slice(5).join(":");
   return tail.replace(/^assumed-role\//, "rol ").replace(/^user\//, "usuario ");

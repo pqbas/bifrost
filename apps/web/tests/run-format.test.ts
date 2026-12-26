@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { LogLine, RunStep } from "@bifrost/shared";
+import { maskAccountIds, type LogLine, type RunStep } from "@bifrost/shared";
 import { duration, isLive, linesByStep, runElapsed, runStatusText, stepElapsed, stepTitle } from "../src/deploy/run-format";
 import { run } from "./helpers";
 
@@ -43,5 +43,13 @@ describe("run formatting", () => {
     expect(isLive(run({ status: "running" }))).toBe(true);
     expect(isLive(run({ status: "review" }))).toBe(false);
     expect(isLive(null)).toBe(false);
+  });
+});
+
+describe("account ids in outputs", () => {
+  test("mask the account id inside a value and leave other digits alone", () => {
+    expect(maskAccountIds("https://sqs.us-east-1.amazonaws.com/123456789012/orders-queue")).toBe("https://sqs.us-east-1.amazonaws.com/••••9012/orders-queue");
+    expect(maskAccountIds("orders-api-1234567890123")).toBe("orders-api-1234567890123");
+    expect(maskAccountIds("https://abc123.execute-api.us-east-1.amazonaws.com/")).toBe("https://abc123.execute-api.us-east-1.amazonaws.com/");
   });
 });

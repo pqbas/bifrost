@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactElement } from "react";
-import type { DeployRun, LogLine, PlannedResource, RunStep, StepStatus } from "@bifrost/shared";
+import { maskAccountIds, type DeployRun, type LogLine, type PlannedResource, type RunStep, type StepStatus } from "@bifrost/shared";
 import { PlanResources } from "./PlanResources";
 import { linesByStep, stepElapsed, stepTitle } from "./run-format";
 
@@ -52,7 +52,7 @@ function LogView({ lines, raw, live }: { lines: LogLine[]; raw: boolean; live: b
         lines.map((l, i) => (
           <div key={i} className={`pl-line lv-${l.level}${/Still \w+\.\.\./.test(l.text) ? " lv-progress" : ""}`}>
             <span className="pl-num">{i + 1}</span>
-            <span className="pl-text">{(raw ? (l.raw ?? l.text) : l.text) || " "}</span>
+            <span className="pl-text">{maskAccountIds(raw ? (l.raw ?? l.text) : l.text) || " "}</span>
           </div>
         ))
       )}
@@ -90,7 +90,7 @@ function StepRow({
         <StepIcon status={step.status} />
         <span className="pl-title">
           <span className="pl-name">{stepTitle(step.id, run.kind)}</span>
-          {step.status === "failed" && firstError && !open && <span className="pl-hint">{firstError}</span>}
+          {step.status === "failed" && firstError && !open && <span className="pl-hint">{maskAccountIds(firstError)}</span>}
         </span>
         {progress && <span className="pl-progress">{progress}</span>}
         <span className="pl-time">{step.status === "skipped" ? "omitido" : step.status === "pending" ? "" : elapsed}</span>
