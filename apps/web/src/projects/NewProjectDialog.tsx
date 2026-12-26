@@ -49,6 +49,9 @@ export function NewProjectDialog({ templates, onClose, onCreated }: Props): Reac
             value={name}
             maxLength={PROJECT_NAME_MAX}
             placeholder="p. ej. Pedidos"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
             disabled={busy}
             onChange={(e) => setName(e.target.value)}
             data-testid="new-project-name"

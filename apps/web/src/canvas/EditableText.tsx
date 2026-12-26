@@ -77,6 +77,9 @@ export function EditableText({
       size={Math.max(draft.length, 4)}
       maxLength={maxLength}
       aria-label="Nombre"
+      spellCheck={false}
+      autoCapitalize="off"
+      autoCorrect="off"
       aria-invalid={error ? true : undefined}
       title={error ?? undefined}
       onChange={(e) => setDraft(e.target.value)}

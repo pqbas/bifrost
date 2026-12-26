@@ -85,7 +85,7 @@ export function Home({ theme, onToggleTheme }: Props): ReactElement {
                 {count > 5 && (
                   <label className="search-field">
                     <Search size={13} />
-                    <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrar" aria-label="Filtrar proyectos" spellCheck={false} />
+                    <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrar" aria-label="Filtrar proyectos" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
                   </label>
                 )}
                 <NewButton onClick={openNew} />

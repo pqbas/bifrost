@@ -135,7 +135,7 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
                     placeholder="NOMBRE"
                     aria-label={`Nombre de la variable ${i + 1}`}
                     aria-invalid={!!error}
-                    spellCheck={false}
+                    spellCheck={false} autoCapitalize="off" autoCorrect="off"
                     autoComplete="off"
                     data-testid={`prop-env-key-${i}`}
                     onChange={(e) => setRow(row.id, { key: e.target.value })}
@@ -145,7 +145,7 @@ export function LambdaForm({ properties: p, context, onCommit }: FormProps<Lambd
                     value={row.value}
                     placeholder="valor"
                     aria-label={`Valor de la variable ${i + 1}`}
-                    spellCheck={false}
+                    spellCheck={false} autoCapitalize="off" autoCorrect="off"
                     autoComplete="off"
                     data-testid={`prop-env-value-${i}`}
                     onChange={(e) => setRow(row.id, { value: e.target.value })}

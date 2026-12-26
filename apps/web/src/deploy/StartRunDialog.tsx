@@ -108,7 +108,7 @@ export function StartRunDialog({ kind, store, state, status, saving, onStarted, 
           <span>
             Escribe <strong>{DESTROY_WORD}</strong> para confirmar
           </span>
-          <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" data-testid="deploy-confirm-input" />
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} autoCapitalize="off" autoCorrect="off" data-testid="deploy-confirm-input" />
         </label>
       )}
       {state.error && <p className="dp-confirm-warn">{state.error}</p>}

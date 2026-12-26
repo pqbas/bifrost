@@ -44,7 +44,7 @@ export function PublishDialog({ store, state, onClose }: Props): ReactElement {
           </span>
           <label className="field gh-name">
             Repositorio
-            <input value={name} onChange={(e) => setName(e.target.value)} disabled={busy} spellCheck={false} data-testid="github-name" />
+            <input value={name} onChange={(e) => setName(e.target.value)} disabled={busy} spellCheck={false} autoCapitalize="off" autoCorrect="off" data-testid="github-name" />
           </label>
         </div>
         {!nameOk && name && <p className="field-error">Usa solo letras, números, puntos, guiones y guiones bajos.</p>}
