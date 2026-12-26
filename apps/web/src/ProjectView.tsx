@@ -263,6 +263,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
   const [publishing, setPublishing] = useState(false);
   const startPublish = (): void => {
     if (!githubReady) return setDock("github");
+    github.store.dismiss();
     github.store.loadOwners();
     setPublishing(true);
   };
@@ -458,7 +459,15 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
               />
             )}
             {dock === "github" && (repo || !githubReady) && <GitHubPanel store={github.store} state={github.state} onClose={() => setDock(null)} />}
-            {publishing && <PublishDialog store={github.store} state={github.state} onClose={() => setPublishing(false)} />}
+            {publishing && <PublishDialog
+                store={github.store}
+                state={github.state}
+                onClose={() => setPublishing(false)}
+                onPublished={() => {
+                  setPublishing(false);
+                  setDock("github");
+                }}
+              />}
             {dock === "terraform" && (
               <TerraformPanel state={terraform} selectedIds={selectedIds} projectSlug={slugOf(project.name)} onClose={() => setDock(null)} />
             )}

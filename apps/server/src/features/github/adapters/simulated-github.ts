@@ -81,7 +81,7 @@ export class SimulatedGitHub implements GitHubHost {
     const known = [this.login, ...this.orgs].map((o) => o.toLowerCase());
     if (!known.includes(repo.owner.toLowerCase())) throw new NotFound(`GitHub no permitió crear el repositorio: no tienes acceso a ${repo.owner}`);
     const path = this.remotePath(repo.owner, repo.name);
-    if (await stat(path).catch(() => null)) throw new InvalidInput("GitHub no permitió crear el repositorio: name already exists on this account");
+    if (await stat(path).catch(() => null)) throw new InvalidInput(`Ya existe ${repo.owner}/${repo.name} en GitHub. Elige otro nombre.`);
     await mkdir(path, { recursive: true });
     const proc = Bun.spawn([this.gitBin, "init", "--quiet", "--bare", "-b", "main", path], { stdout: "ignore", stderr: "pipe", env: process.env });
     if ((await proc.exited) !== 0) throw new Unavailable("no se pudo crear el repositorio simulado");

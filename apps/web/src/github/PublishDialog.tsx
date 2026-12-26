@@ -7,9 +7,10 @@ interface Props {
   store: GitHubStore;
   state: GitHubSnapshot;
   onClose: () => void;
+  onPublished: () => void;
 }
 
-export function PublishDialog({ store, state, onClose }: Props): ReactElement {
+export function PublishDialog({ store, state, onClose, onPublished }: Props): ReactElement {
   const login = state.status?.account.login ?? "";
   const [owner, setOwner] = useState(login);
   const [name, setName] = useState(state.status?.suggestedName ?? "");
@@ -21,7 +22,7 @@ export function PublishDialog({ store, state, onClose }: Props): ReactElement {
   const submit = (e: FormEvent): void => {
     e.preventDefault();
     if (!nameOk || !owner || busy) return;
-    void store.publish({ owner, name: name.trim(), visibility }).then((ok) => ok && onClose());
+    void store.publish({ owner, name: name.trim(), visibility }).then((ok) => ok && onPublished());
   };
 
   return (
@@ -60,6 +61,11 @@ export function PublishDialog({ store, state, onClose }: Props): ReactElement {
             <span>Público</span>
           </label>
         </fieldset>
+        {state.notice?.tone === "bad" && (
+          <p className="field-error" role="alert" data-testid="github-publish-error">
+            {state.notice.title}. {state.notice.text}
+          </p>
+        )}
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={onClose} disabled={busy}>
             Cancelar
