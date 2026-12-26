@@ -11,5 +11,4 @@ export type FlowNode = BlockFlowNode | ZoneFlowNode;
 export type FlowEdge = Edge<WireEdgeData, "wire">;
 
 /** Drag-and-drop payload type used by the palette. */
-export const DND_MIME = "application/x-bifrost-block";
 export type PaletteItem = BlockKind | "zone";

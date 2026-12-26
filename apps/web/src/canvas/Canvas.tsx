@@ -1,4 +1,4 @@
-import { useCallback, type DragEvent, type ReactElement } from "react";
+import { useCallback, type ReactElement } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -10,7 +10,6 @@ import {
   Position,
   ReactFlow,
   addEdge,
-  useReactFlow,
   type Connection,
   type DefaultEdgeOptions,
   type EdgeTypes,
@@ -22,7 +21,7 @@ import {
 } from "@xyflow/react";
 import { isBlockKind } from "@bifrost/shared";
 import { SlidersHorizontal } from "lucide-react";
-import { DND_MIME, type FlowEdge, type FlowNode, type PaletteItem } from "../diagram/flow-types";
+import type { FlowEdge, FlowNode, PaletteItem } from "../diagram/flow-types";
 import { ZONE_Z } from "../diagram/mapping";
 import { BlockNode } from "./nodes/BlockNode";
 import { ZoneNode } from "./nodes/ZoneNode";
@@ -63,7 +62,6 @@ export function makeNode(item: PaletteItem, center: { x: number; y: number }): F
 }
 
 export function Canvas({ nodes, edges, setNodes, setEdges, onNodesChange, onEdgesChange, onOpenBlock, openBlockId }: Props): ReactElement {
-  const { screenToFlowPosition } = useReactFlow<FlowNode, FlowEdge>();
   const selectedNodes = nodes.filter((n) => n.selected);
   const soleSelectedBlock = selectedNodes.length === 1 && selectedNodes[0]?.type === "block" ? selectedNodes[0] : null;
 
@@ -84,23 +82,6 @@ export function Canvas({ nodes, edges, setNodes, setEdges, onNodesChange, onEdge
     [nodes, edges],
   );
 
-  const onDragOver = useCallback((e: DragEvent) => {
-    if (!e.dataTransfer.types.includes(DND_MIME)) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-  }, []);
-
-  const onDrop = useCallback(
-    (e: DragEvent) => {
-      const item = e.dataTransfer.getData(DND_MIME);
-      if (item !== "zone" && !isBlockKind(item)) return;
-      e.preventDefault();
-      const at = screenToFlowPosition({ x: e.clientX, y: e.clientY });
-      setNodes((ns) => [...ns, makeNode(item, at)]);
-    },
-    [screenToFlowPosition, setNodes],
-  );
-
   return (
     <ReactFlow<FlowNode, FlowEdge>
       nodes={nodes}
@@ -117,16 +98,12 @@ export function Canvas({ nodes, edges, setNodes, setEdges, onNodesChange, onEdge
       connectionMode={ConnectionMode.Loose}
       connectionLineType={ConnectionLineType.SmoothStep}
       connectionLineStyle={{ stroke: ACCENT, strokeWidth: 1.5, strokeDasharray: "5 4" }}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
       deleteKeyCode={["Backspace", "Delete"]}
       elevateNodesOnSelect={false}
       snapToGrid
       snapGrid={[10, 10]}
       minZoom={0.2}
       maxZoom={2.5}
-      fitView
-      fitViewOptions={{ padding: 0.3, maxZoom: 1 }}
     >
       <ConnectionHint nodes={nodes} edges={edges} />
       <Background variant={BackgroundVariant.Dots} gap={16} size={1.2} color="var(--canvas-dot)" />
