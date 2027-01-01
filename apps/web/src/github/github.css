@@ -5,8 +5,7 @@
 .gh-section-title { font-size: var(--text-2xs); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--fg-subtle); }
 .gh-box { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: var(--text-sm); background: var(--bg-elev); }
 .gh-box.solid { border-color: var(--border-strong); }
-.gh-box.warn { border-color: color-mix(in srgb, var(--warn) 40%, transparent); border-left: 3px solid var(--warn); background: var(--warn-soft); }
-.gh-box.warn strong { color: var(--warn); }
+.gh-help .btn { align-self: flex-start; margin-top: var(--space-1); }
 .gh-box p { margin: 0; }
 .gh-box .btn { align-self: flex-start; }
 .gh-panel code, .gh-form code { font: var(--text-xs) var(--font-mono); background: var(--bg-active); border-radius: var(--radius-xs); padding: 1px 4px; overflow-wrap: anywhere; }
@@ -36,10 +35,6 @@
 .gh-perm { color: var(--fg-subtle); font-size: var(--text-xs); }
 .gh-remove, .gh-you { min-width: 52px; text-align: right; }
 
-.gh-notice { border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); border-left: 3px solid var(--ok); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); overflow-wrap: anywhere; background: var(--ok-soft); }
-.gh-notice.ok strong { color: var(--ok); }
-.gh-notice.bad { border-color: color-mix(in srgb, var(--danger) 40%, transparent); border-left-color: var(--danger); background: var(--danger-soft); }
-.gh-notice.bad strong { color: var(--danger); }
 .gh-notice-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gh-notice-head .link-btn { font-size: 16px; line-height: 1; }
 

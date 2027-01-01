@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { useConnection, useViewportStore } from "@xyflow/react";
 import type { FlowEdge, FlowNode } from "../diagram/flow-types";
+import { Callout } from "../design/Callout";
 import { connectionProblem } from "./connection-rules";
 
 interface Props {
@@ -22,8 +23,8 @@ export function ConnectionHint({ nodes, edges }: Props): ReactElement | null {
   const flip = x + POINTER_GAP + HINT_MAX_WIDTH > paneWidth;
   const left = flip ? `calc(${x - POINTER_GAP}px - 100%)` : `${x + POINTER_GAP}px`;
   return (
-    <div className="conn-hint" role="tooltip" style={{ transform: `translate(${left}, ${y + POINTER_GAP}px)` }} data-testid="connection-hint">
+    <Callout tone="error" className="popover conn-hint" role="tooltip" style={{ transform: `translate(${left}, ${y + POINTER_GAP}px)` }} data-testid="connection-hint">
       {problem}
-    </div>
+    </Callout>
   );
 }

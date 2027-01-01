@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { maskAccountIds, runTally, type DeployRun, type DeployedOutput, type Deployment, type LogLine } from "@bifrost/shared";
+import { Callout } from "../design/Callout";
 import { PanelHeader } from "../shell/Shell";
 import { NoticeSlot } from "../notices/Notices";
 import { noticeId } from "../notices/store";
@@ -151,10 +152,10 @@ function RunCard({
       <Pipeline run={run} lines={lines} now={now} labels={labels} />
       {run.adoption ? <AdoptionNotice adoption={run.adoption} /> : null}
       {run.error && run.status !== "succeeded" && (
-        <div className="dp-errors" role="alert" data-testid="deploy-errors">
-          <strong>{run.status === "cancelled" ? "Cancelled" : run.status === "discarded" ? "Discarded" : "Error"}</strong>
+        <Callout tone="error" stack role="alert" data-testid="deploy-errors">
+          <strong className="callout-title">{run.status === "cancelled" ? "Cancelled" : run.status === "discarded" ? "Discarded" : "Error"}</strong>
           <div>{run.error}</div>
-        </div>
+        </Callout>
       )}
       <Summary run={run} labels={labels} />
     </section>
@@ -233,9 +234,9 @@ export function DeployPanel({ projectId, store, state, labels, onDeploy, blocked
         <NoticeSlot id={noticeId("deploy-status", projectId)} />
         <NoticeSlot id={noticeId("run-history", projectId)} />
         {state.error && (
-          <div className="dp-errors" role="alert" data-testid="deploy-request-error">
+          <Callout tone="error" role="alert" data-testid="deploy-request-error">
             {state.error}
-          </div>
+          </Callout>
         )}
         {past ? (
           <>

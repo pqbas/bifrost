@@ -115,6 +115,23 @@ kbd, .kbd {
 
 .notice { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-subtle); font-size: var(--text-md); padding: 24px; text-align: center; }
 
+.callout {
+  --callout-tone: var(--run);
+  display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-inset); color: var(--fg);
+  font-size: var(--text-sm); line-height: var(--leading); overflow-wrap: anywhere;
+}
+.callout.warning { --callout-tone: var(--warn); }
+.callout.error { --callout-tone: var(--danger); }
+.callout.success { --callout-tone: var(--ok); }
+.callout.popover { border: 0; background: var(--bg-overlay); box-shadow: var(--shadow-2); }
+.callout-icon { flex: none; margin-top: calc((1em * var(--leading) - 14px) / 2); color: var(--callout-tone); }
+.callout-title { font-weight: var(--weight-semibold); color: var(--callout-tone); }
+.callout-body { flex: 1; min-width: 0; }
+.callout-body.stack { display: flex; flex-direction: column; gap: var(--space-1); }
+:where(.callout-body.stack) > :where(p, ul) { margin: 0; }
+.callout a { color: var(--accent); }
+
 .dialog-backdrop {
   position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: 20px;
   background: var(--backdrop); backdrop-filter: blur(2px); animation: fade-in var(--dur) var(--ease);

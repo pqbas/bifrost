@@ -72,5 +72,7 @@ Dots (`.dot.ok`, `.dot.run`, …) and badges (`.badge.ok`, …) carry these stat
 - **Inputs:** `.input`, `.select` and `.field`, on `--bg-inset` with an accent focus ring.
 - **Dialogs:** `Dialog` from `src/projects/Dialog.tsx`, with a sticky footer for `.dialog-actions`.
   - Confirmations use `ConfirmDialog` from `src/projects/ConfirmDialog.tsx`, never native `confirm`, `alert` or `prompt`, because the desktop webview doesn't show them.
+- **Callouts:** `Callout` from `src/design/Callout.tsx` for inline notices and canvas popovers, in the tones `warning`, `error`, `success` and `info`.
+  - Severity shows in the icon and title color, never in a colored side stripe.
 - **Toasts:** `src/notices/` tells that an action failed, at the bottom right of the canvas or page, or inline with `NoticeSlot` when the action has its own place.
 - **Error screen:** `ErrorScreen` from `src/shell/ErrorScreen.tsx` appears when rendering fails, below the top bar in a project and in the full window anywhere else.

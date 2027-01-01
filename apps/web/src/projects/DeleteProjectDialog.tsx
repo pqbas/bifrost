@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactElement } from "react";
 import type { ProjectSummaryResponse } from "@bifrost/shared";
+import { Callout } from "../design/Callout";
 import { keptChangesOf } from "../diagram/kept-change";
 import { deployPanelPath, navigate } from "../router";
 import { ApiError, deleteProject } from "./api";
@@ -52,21 +53,21 @@ export function DeleteProjectDialog({ project, onClose, onDeleted, onRefused }: 
   return (
     <Dialog title={`Delete “${project.name}”?`} busy={busy} onClose={onClose}>
       {blocked && (
-        <div className="cloud-warning" role="alert" data-testid="delete-busy">
-          <p className="cloud-warning-title">A deploy is in progress</p>
+        <Callout tone="error" stack role="alert" data-testid="delete-busy">
+          <p className="callout-title cloud-warning-title">A deploy is in progress</p>
           <p className="cloud-warning-text">Wait for it to finish or cancel it from the Deploy panel before deleting the project.</p>
-        </div>
+        </Callout>
       )}
       {!blocked && deployed && (
-        <div className="cloud-warning" role="alert" data-testid="delete-deployed-warning">
-          <p className="cloud-warning-title">
+        <Callout tone="error" stack role="alert" data-testid="delete-deployed-warning">
+          <p className="callout-title cloud-warning-title">
             {resourcesText(cloud.resources)} deployed in {cloudsText(cloud)}
           </p>
           {where && <p className="cloud-warning-where">{where}</p>}
           <p className="cloud-warning-text">
             Destroy them first or they'll keep costing money.
           </p>
-        </div>
+        </Callout>
       )}
       {!blocked && !deployed && (
         <p className="dialog-text">It moves to the Bifrost trash.</p>
