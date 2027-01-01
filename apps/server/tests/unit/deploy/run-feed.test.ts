@@ -41,3 +41,19 @@ test("a batch that can't be written leaves one entry and the next one is written
   expect(workspace.written).toEqual(["two"]);
   expect(firstLines()).toEqual(["error [deploy] deploy log of run r1 could not be written: disk full"]);
 });
+
+test("a log snapshot sends the waiting lines first, so later events only hold new ones", async () => {
+  const { log } = captureLog();
+  const feed = new RunFeed(new FirstWriteFails(log), log);
+  const sent: string[][] = [];
+  feed.subscribe("p1", (event) => event.name === "log" && sent.push(event.data.lines.map((l) => l.text)));
+  feed.resetLog("p1", "r1");
+  feed.push("p1", "/p", "r1", [line("one"), line("two")]);
+  expect(feed.snapshotLog("p1", "other")).toBeNull();
+  expect(sent).toEqual([]);
+  expect(feed.snapshotLog("p1", "r1")?.map((l) => l.text)).toEqual(["one", "two"]);
+  expect(sent).toEqual([["one", "two"]]);
+  feed.push("p1", "/p", "r1", [line("three")]);
+  await feed.drained("p1");
+  expect(sent).toEqual([["one", "two"], ["three"]]);
+});

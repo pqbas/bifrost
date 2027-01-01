@@ -1,8 +1,9 @@
 import type { Hono } from "hono";
-import { streamSSE } from "hono/streaming";
 import { DEPLOY_API, type DeployProfilesResponse, type DeployRunLogResponse, type DeployRunsResponse } from "@bifrost/shared";
 import { idParam, readJsonBody } from "#server/http-input.js";
-import type { DeployEvent, DeployService } from "../services/deploy-service.js";
+import { streamLive } from "#server/http-live.js";
+import type { DeployService } from "../services/deploy-service.js";
+import { LiveDeploy } from "../services/live-deploy.js";
 import { parseSettingsBody, parseStartBody, runIdParam } from "./schemas.js";
 
 const HEARTBEAT_MS = 8000;
@@ -34,39 +35,18 @@ export function deployRoutes(app: Hono, deploy: DeployService): void {
 
   app.get(DEPLOY_API.events(":id"), async (c) => {
     const projectId = idParam(c);
-    const status = await deploy.status(projectId);
-    const log = await deploy.log(projectId);
-    return streamSSE(c, async (stream) => {
-      const queue: DeployEvent[] = [];
-      let wake: (() => void) | null = null;
-      const close = deploy.open(projectId, (event) => {
-        queue.push(event);
-        wake?.();
-      });
-      let open = true;
-      stream.onAbort(() => {
-        open = false;
-        wake?.();
-      });
-      try {
-        await stream.writeSSE({ event: "status", data: JSON.stringify(status) });
-        if (log) await stream.writeSSE({ event: "log", data: JSON.stringify({ ...log, reset: true }) });
-        while (open) {
-          const event = queue.shift();
-          if (event) {
-            await stream.writeSSE({ event: event.name, data: JSON.stringify(event.data) });
-            continue;
-          }
-          await new Promise<void>((resolve) => {
-            const t = setTimeout(resolve, HEARTBEAT_MS);
-            wake = () => (clearTimeout(t), resolve());
-          });
-          wake = null;
-          if (open && !queue.length) await stream.write(": ping\n\n");
-        }
-      } finally {
-        close();
-      }
+    // Answers 404 as JSON, which is no longer possible once the stream starts.
+    await deploy.status(projectId);
+    return streamLive(c, {
+      heartbeatMs: HEARTBEAT_MS,
+      ping: ": ping\n\n",
+      open: (wake) => {
+        const live = new LiveDeploy(deploy, projectId, wake);
+        return {
+          next: async () => (await live.next()).map(({ name, data }) => ({ event: name, data: JSON.stringify(data) })),
+          close: () => live.close(),
+        };
+      },
     });
   });
 }

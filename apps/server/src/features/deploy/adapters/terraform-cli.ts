@@ -18,6 +18,13 @@ export interface TerraformExecution extends Omit<TerraformInvocation, "projectId
   stop?: StopTimes;
 }
 
+export interface StartedProcess {
+  readonly pid: number;
+  readonly stdout: ReadableStream<Uint8Array>;
+  readonly stderr: ReadableStream<Uint8Array>;
+  readonly exited: Promise<number>;
+}
+
 export interface TerraformCommands {
   readonly binary: string;
   execute(args: readonly string[], execution: TerraformExecution): Promise<TerraformResult>;
@@ -58,6 +65,65 @@ async function pumpLines(stream: ReadableStream<Uint8Array>, onLine: (line: stri
   else if (rest + tail) onLine(rest + tail);
 }
 
+function signalGroup(pid: number, sig: NodeJS.Signals): void {
+  try {
+    process.kill(-pid, sig);
+  } catch {
+    try {
+      process.kill(pid, sig);
+    } catch {
+      return;
+    }
+  }
+}
+
+/** Follows a started process to its end. Whether it resolves or rejects, the process has exited and no timer is left. */
+export async function supervise(
+  proc: StartedProcess,
+  { signal, onLine, collect, stop }: Pick<TerraformExecution, "signal" | "onLine" | "collect"> & { stop: StopTimes },
+): Promise<TerraformResult> {
+  let timers: ReturnType<typeof setTimeout>[] = [];
+  // Only the first stop counts, because a second SIGINT makes Terraform quit without saving its state.
+  const stopWithin = (graceMs: number, termMs: number): void => {
+    if (timers.length) return;
+    signalGroup(proc.pid, "SIGINT");
+    timers = [setTimeout(() => signalGroup(proc.pid, "SIGTERM"), graceMs), setTimeout(() => signalGroup(proc.pid, "SIGKILL"), graceMs + termMs)];
+  };
+  const cancel = (): void => stopWithin(stop.graceMs, stop.termMs);
+  let failed = false;
+  const failure = Promise.withResolvers<never>();
+  // After a failure the output is still read, so the process can't block on a full pipe while it stops.
+  const deliver = (line: string): void => {
+    if (failed) return;
+    try {
+      onLine(line);
+    } catch (error) {
+      failed = true;
+      failure.reject(error);
+    }
+  };
+  const collected: string[] | null = collect ? [] : null;
+  const stderrLines: string[] = [];
+  let exitCode: number;
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const pumps = [pumpLines(proc.stdout, deliver, collected), pumpLines(proc.stderr, collected ? (l) => stderrLines.push(l) : deliver, null)];
+    await Promise.race([Promise.all(pumps), failure.promise]);
+    exitCode = await proc.exited;
+  } catch (error) {
+    failed = true;
+    // Nobody waits for a graceful end here, so it takes half of a cancellation.
+    stopWithin(stop.graceMs / 2, stop.termMs / 2);
+    await proc.exited;
+    throw error;
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    for (const timer of timers) clearTimeout(timer);
+  }
+  if (exitCode !== 0) for (const line of stderrLines) onLine(line);
+  return { exitCode, stdout: collected ? collected.join("") : "" };
+}
+
 export class TerraformCli implements TerraformRunner, TerraformCommands {
   private readonly running = new Set<number>();
 
@@ -70,7 +136,7 @@ export class TerraformCli implements TerraformRunner, TerraformCommands {
     return this.execute(terraformArgs(command), { ...invocation, collect: command.op.startsWith("show") });
   }
 
-  async execute(args: readonly string[], { cwd, aws, gcp, signal, onLine, collect, stop: { graceMs, termMs } = RUN_STOP }: TerraformExecution): Promise<TerraformResult> {
+  async execute(args: readonly string[], { cwd, aws, gcp, signal, onLine, collect, stop = RUN_STOP }: TerraformExecution): Promise<TerraformResult> {
     if (signal.aborted) return { exitCode: 130, stdout: "" };
     await mkdir(this.pluginCache, { recursive: true });
     let proc: ReturnType<typeof Bun.spawn<"ignore", "pipe", "pipe">>;
@@ -88,41 +154,14 @@ export class TerraformCli implements TerraformRunner, TerraformCommands {
     }
     const pid = proc.pid;
     this.running.add(pid);
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const stop = (): void => {
-      this.signalGroup(pid, "SIGINT");
-      timers.push(setTimeout(() => this.signalGroup(pid, "SIGTERM"), graceMs));
-      timers.push(setTimeout(() => this.signalGroup(pid, "SIGKILL"), graceMs + termMs));
-    };
-    signal.addEventListener("abort", stop, { once: true });
-
-    const collected: string[] | null = collect ? [] : null;
-    const stderrLines: string[] = [];
-    await Promise.all([
-      pumpLines(proc.stdout, onLine, collected),
-      pumpLines(proc.stderr, (l) => (collected ? stderrLines.push(l) : onLine(l)), null),
-    ]);
-    const exitCode = await proc.exited;
-    signal.removeEventListener("abort", stop);
-    for (const t of timers) clearTimeout(t);
-    this.running.delete(pid);
-    if (collected && exitCode !== 0) for (const l of stderrLines) onLine(l);
-    return { exitCode, stdout: collected ? collected.join("") : "" };
+    try {
+      return await supervise(proc, { signal, onLine, collect, stop });
+    } finally {
+      this.running.delete(pid);
+    }
   }
 
   killAll(): void {
-    for (const pid of this.running) this.signalGroup(pid, "SIGTERM");
-  }
-
-  private signalGroup(pid: number, sig: NodeJS.Signals): void {
-    try {
-      process.kill(-pid, sig);
-    } catch {
-      try {
-        process.kill(pid, sig);
-      } catch {
-        return;
-      }
-    }
+    for (const pid of this.running) signalGroup(pid, "SIGTERM");
   }
 }

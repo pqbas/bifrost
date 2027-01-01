@@ -169,11 +169,23 @@ export class DeployService {
     return this.statusOf(projectId, await this.folderOf(projectId));
   }
 
-  async log(projectId: string): Promise<DeployLogEvent | null> {
+  /** `onCaptured` runs at the exact moment of the returned lines. What the feed sends after it is not in them. */
+  async log(projectId: string, onCaptured: () => void = () => undefined): Promise<DeployLogEvent | null> {
     const folder = await this.folderOf(projectId);
-    const run = await this.latest(projectId, folder);
-    if (!run) return null;
-    return { runId: run.id, lines: await this.linesOf(projectId, folder, run.id) };
+    for (;;) {
+      const run = await this.latest(projectId, folder);
+      if (!run) return null;
+      const cached = this.feed.snapshotLog(projectId, run.id);
+      if (cached) {
+        onCaptured();
+        return { runId: run.id, lines: cached };
+      }
+      const stored = await this.deps.workspace.readLog(folder, run.id);
+      // The run or its log may have started during the read, so the file could miss lines.
+      if (this.currentRun(projectId)?.id !== run.id || this.feed.cachedLog(projectId, run.id)) continue;
+      onCaptured();
+      return { runId: run.id, lines: stored.slice(-LOG_LINES_KEPT) };
+    }
   }
 
   async runHistory(projectId: string): Promise<DeployRun[]> {
