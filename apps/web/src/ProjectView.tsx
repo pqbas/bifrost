@@ -31,10 +31,12 @@ import {
   Bomb,
   ArrowDown,
   ArrowUp,
+  ListChecks,
 } from "lucide-react";
 import { openAgentDialog } from "./agent/store";
 import { GitHubMark } from "./design/brand";
 import { ActivityBar, Crumb, StatusBar, StatusItem, TopBar, type ActivityItem } from "./shell/Shell";
+import { openSetupGuide } from "./setup/store";
 import { CommandPalette, type PaletteCommand } from "./shell/CommandPalette";
 import { MOD_KEY, useHotkeys, usePersisted, useResizer } from "./shell/layout";
 import { BlockIcon } from "./canvas/icons";
@@ -388,6 +390,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     { id: "handoff", group: "Actions", label: "Download handoff .zip", icon: <FileArchive size={15} />, run: downloadHandoff },
     { id: "clear", group: "Actions", label: "Clear diagram", icon: <Eraser size={15} />, disabled: !ready, run: () => setClearing(true) },
     { id: "mcp", group: "Actions", label: "Connect Claude", keywords: ["mcp", "claude", "ai", "agent"], icon: <Plug size={15} />, run: openAgentDialog },
+    { id: "setup-guide", group: "Actions", label: "Setup guide", icon: <ListChecks size={15} />, run: openSetupGuide },
     { id: "theme", group: "Actions", label: theme === "dark" ? "Switch to light mode" : "Switch to dark mode", icon: <SunMoon size={15} />, run: onToggleTheme },
     { id: "view-terraform", group: "Views", label: "Terraform", icon: <FileCode size={15} />, disabled: !ready, run: () => setDock("terraform") },
     { id: "view-deploy", group: "Views", label: "Runs", icon: <ScrollText size={15} />, disabled: !ready, run: () => setDock("deploy") },

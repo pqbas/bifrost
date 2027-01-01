@@ -1,5 +1,5 @@
 import type { Hono } from "hono";
-import { SYSTEM_API, SYSTEM_CONTROL_HEADER, type CloudProvider, type DrainRequest, type SystemInfoResponse, type ToolsResponse } from "@bifrost/shared";
+import { SYSTEM_API, SYSTEM_CONTROL_HEADER, isCloudProvider, type CloudProvider, type DrainRequest, type SystemInfoResponse, type ToolsResponse } from "@bifrost/shared";
 import { Conflict, InvalidInput } from "#server/shared/errors.js";
 import { APP_BUILD, APP_VERSION, VERSION_ID } from "#server/version.js";
 import { checkTools, toolSpecs, type ToolBins, type ToolProbe, type ToolStatus } from "../domain/tools.js";
@@ -23,6 +23,7 @@ const toToolOut = (t: ToolStatus): ToolsResponse["tools"][number] => ({
   required: t.required,
   purpose: t.purpose,
   install: t.install,
+  installUrl: t.installUrl,
 });
 
 /** Clouds of a project, or NotFound when it doesn't exist. */
@@ -42,8 +43,11 @@ export function systemRoutes(app: Hono, system: SystemWiring, cloudsOf: ProjectC
   );
   app.get(SYSTEM_API.tools, async (c) => {
     const project = c.req.query("project");
-    const clouds = project === undefined ? [] : await cloudsOf(project);
-    const tools = (await checkTools(toolSpecs(system.bins, clouds), system.probe)).map(toToolOut);
+    const asked = c.req.query("clouds")?.split(",");
+    if (project !== undefined && asked) throw new InvalidInput("use either project or clouds, not both");
+    if (asked && !asked.every(isCloudProvider)) throw new InvalidInput("clouds must be a comma-separated list of aws and gcp");
+    const clouds = asked ?? (project === undefined ? [] : await cloudsOf(project));
+    const tools = (await checkTools(toolSpecs(system.bins, clouds, asked), system.probe)).map(toToolOut);
     c.header("Cache-Control", "no-store");
     return c.json<ToolsResponse>({ tools, ready: tools.every((t) => t.found || !t.required) });
   });

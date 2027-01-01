@@ -1,8 +1,9 @@
 import type { ReactElement, ReactNode } from "react";
-import { Search } from "lucide-react";
+import { ListChecks, Search } from "lucide-react";
 import { McpButton } from "../agent/McpButton";
 import { LogoMark } from "../design/brand";
 import { followLink, homePath } from "../router";
+import { openSetupGuide } from "../setup/store";
 import { MOD_KEY } from "./layout";
 import "./shell.css";
 
@@ -22,6 +23,10 @@ export function TopBar({ crumbs, actions, onOpenPalette }: { crumbs?: ReactNode;
             <Search size={15} />
           </button>
         )}
+        <button type="button" className="btn ghost" onClick={openSetupGuide} data-testid="setup-guide-open">
+          <ListChecks size={14} />
+          Setup guide
+        </button>
         <McpButton />
         {actions}
       </div>

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { stackStateText, type ProjectListResponse, type TemplateResponse } from "@bifrost/shared";
-import { LayoutGrid, Plug, Plus, Search, SunMoon } from "lucide-react";
+import { LayoutGrid, ListChecks, Plug, Plus, Search, SunMoon } from "lucide-react";
 import { openAgentDialog } from "../agent/store";
 import { navigate, projectPath } from "../router";
 import { Toaster } from "../notices/Notices";
 import { Crumb, TopBar } from "../shell/Shell";
+import { openSetupGuide } from "../setup/store";
 import { CommandPalette, type PaletteCommand } from "../shell/CommandPalette";
 import { useHotkeys } from "../shell/layout";
 import type { Theme } from "../theme";
@@ -65,6 +66,7 @@ export function Home({ theme, onToggleTheme }: Props): ReactElement {
   const commands: PaletteCommand[] = [
     { id: "new", group: "Actions", label: "New project", icon: <Plus size={15} />, disabled: !list, run: openNew },
     { id: "mcp", group: "Actions", label: "Connect Claude", keywords: ["mcp", "claude", "ai", "agent"], icon: <Plug size={15} />, run: openAgentDialog },
+    { id: "setup-guide", group: "Actions", label: "Setup guide", icon: <ListChecks size={15} />, run: openSetupGuide },
     { id: "theme", group: "Actions", label: theme === "dark" ? "Switch to light mode" : "Switch to dark mode", icon: <SunMoon size={15} />, run: onToggleTheme },
     ...projects.map(
       (p): PaletteCommand => ({

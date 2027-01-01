@@ -1,7 +1,7 @@
 # Data model
 
 Diagram, blocks, wires, generated Terraform and deploy records.
-This file covers Google Cloud and what it changes. AWS behavior not mentioned here stays as it is.
+This file covers Google Cloud and what it changes, the installed tools and the setup guide. AWS behavior not mentioned here stays as it is.
 
 In this file "compute" means Cloud Run and Cloud Functions, and "id" in a resource name means the block identifier Bifrost already derives (`snake_case`, unique in the diagram).
 
@@ -844,3 +844,70 @@ A resource is an orphan only if all of this is true:
 - A project with an empty state and no runs left is still checked, so its orphans keep appearing.
 
 **Last result:** it is saved in `deploy/cloud-check.json` of the project, so it survives a restart. It never has property values, outputs, credentials or secrets, and it is not published to GitHub. A missing or unreadable file means that the project was never checked.
+
+## Tools
+
+Types of `GET /api/system/tools`, in `packages/shared/src/system.ts`. Their values are in "Tools" in [api.md](api.md).
+
+```ts
+type ToolId = "terraform" | "aws" | "gcloud" | "gh";
+
+interface InstallStep {
+  kind: "install" | "sign-in";
+  /** Explanation shown as text. It is never part of the command. */
+  note: string | null;
+  /** Exactly what the person runs, in one line. */
+  command: string;
+}
+
+interface ToolStatusResponse {
+  id: ToolId;
+  label: string;
+  found: boolean;
+  path: string | null;
+  version: string | null;
+  required: boolean;
+  purpose: string;
+  install: InstallStep[];
+  /** Official install page, always https. */
+  installUrl: string;
+}
+
+interface ToolsResponse {
+  tools: ToolStatusResponse[];
+  ready: boolean;
+}
+```
+
+- Every tool has at least one step of kind `install`, and those come before the `sign-in` ones.
+- A tool not found has `path` and `version` as `null`. A found tool always has `path`, and its `version` is `null` when it didn't tell it.
+
+## Setup guide
+
+What the guide remembers, in the `localStorage` of the web under the key `bifrost.setupGuide`, as JSON. It is never sent to the server.
+
+```ts
+interface SetupGuideState {
+  clouds: CloudProvider[];
+  step: "welcome" | "tools" | "ready";
+  complete: boolean;
+}
+```
+
+| Field | Fresh value | Changes when |
+| --- | --- | --- |
+| `clouds` | `[]` | The person changes a choice. It has no repeated values |
+| `step` | `welcome` | The guide shows another step, also when it is reopened by hand, which saves `welcome` |
+| `complete` | `false` | The guide closes as complete. It never goes back to `false` |
+
+- Every change is saved at once, so a reload without closing the guide opens it at the same step.
+- **Between launches:** it survives quitting and reopening the installed app, as well as a reload, so the clouds, the step and the completion are kept.
+  - The storage belongs to the address of the app. If its usual port is taken and it starts on another one, the guide starts as fresh there. The saved value is back with the usual port.
+- **Several windows or tabs:** they share the saved value. Each change reads it again and writes only the field that changed, so an older window never undoes a completion, and never changes the clouds unless the person chooses them there.
+  - If two windows change the same field, the last change stays, except that `complete` stays `true`.
+  - An open guide doesn't react to changes from another window. Opening the guide reads the saved value again.
+- The result of a tools check is never saved.
+- **Reading:** a missing value, invalid JSON or something that isn't an object counts as fresh. Otherwise each field is read by itself, and an invalid one takes its fresh value. Unknown clouds are dropped.
+- With no clouds left, `step` is `welcome`.
+- If `localStorage` can't be read or written, the guide works in memory until the page reloads and shows no error.
+- The key of the missing-tools dialog, `bifrost.toolsCheck.dismissed`, doesn't change, and the guide never writes it.

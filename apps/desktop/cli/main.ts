@@ -1,5 +1,6 @@
 import { loadConfig as loadMcpConfig, runMcp } from "@bifrost/mcp";
 import { APP_BUILD, APP_VERSION, VERSION_ID, checkConfiguredTools, loadConfig, widenPath } from "@bifrost/server";
+import { installStepText } from "@bifrost/shared";
 import { ensureServer, findRunning, requestDrain } from "./control.js";
 import { installVersion } from "./install.js";
 import { appPaths, tokenFileFor } from "./paths.js";
@@ -61,7 +62,7 @@ export async function main(argv: string[], embedded: Embedded): Promise<void> {
       const config = loadConfig();
       const tools = await checkConfiguredTools(config);
       for (const t of tools) {
-        console.log(`${t.found ? "✓" : t.required ? "✗" : "·"} ${t.label}: ${t.found ? `${t.found.path} (${t.found.version ?? "unknown version"})` : `not found. ${t.install.join("; ")}`}`);
+        console.log(`${t.found ? "✓" : t.required ? "✗" : "·"} ${t.label}: ${t.found ? `${t.found.path} (${t.found.version ?? "unknown version"})` : `not found. ${t.install.map(installStepText).join("; ")}`}`);
       }
       if (tools.some((t) => t.required && !t.found)) process.exitCode = 1;
       return;
