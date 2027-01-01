@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="logo.gif" alt="Bifrost logo" width="160">
-</p>
-
 <h1 align="center">Bifrost</h1>
 
 <p align="center">Draw your AWS and Google Cloud architecture, deploy it in one click and hand it off to your team.</p>
