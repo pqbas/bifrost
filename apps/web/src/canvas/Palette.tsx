@@ -1,4 +1,4 @@
-import { useState, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
+import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
 import { BLOCK_CATEGORIES, BLOCKS, kindsInCategory, type BlockCategory, type BlockKind } from "@bifrost/shared";
@@ -21,9 +21,13 @@ interface Drag {
 
 function useBlockDrag(onDrop: Props["onDrop"]): { drag: Drag | null; start: StartDrag } {
   const [drag, setDrag] = useState<Drag | null>(null);
+  const stopCurrent = useRef<(() => void) | null>(null);
+  // A layout effect cleans up synchronously with the unmount, before any other pointer event.
+  useLayoutEffect(() => () => stopCurrent.current?.(), []);
   const start: StartDrag = (item) => (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
+    stopCurrent.current?.();
     const x0 = e.clientX;
     const y0 = e.clientY;
     let active = false;
@@ -32,6 +36,7 @@ function useBlockDrag(onDrop: Props["onDrop"]): { drag: Drag | null; start: Star
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", stop);
       document.body.classList.remove("dragging-block");
+      stopCurrent.current = null;
       setDrag(null);
     };
     const move = (ev: PointerEvent): void => {
@@ -44,6 +49,7 @@ function useBlockDrag(onDrop: Props["onDrop"]): { drag: Drag | null; start: Star
       stop();
       if (active) onDrop(item, ev.clientX, ev.clientY);
     };
+    stopCurrent.current = stop;
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", stop);

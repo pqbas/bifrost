@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { DIAGRAM_EVENT, DIAGRAM_PING_EVENT, parseDiagram, type Diagram, type DiagramEventData } from "@bifrost/shared";
+import { DIAGRAM_EVENT, DIAGRAM_PING_EVENT, parseDiagram, type Diagram } from "@bifrost/shared";
 import { diagramEventsUrl, fetchDiagram, saveDiagram } from "./api";
 import { DiagramSync, type SaveStatus } from "./sync";
 import { keptChangesOf } from "./kept-change";
@@ -26,6 +26,19 @@ function trackSaveAfterLeaving(projectId: string, saving: Promise<void>): void {
 async function saveAfterLeavingEnds(projectId: string): Promise<void> {
   const saving = savesAfterLeaving.get(projectId);
   if (saving) await Promise.race([saving, new Promise((resolve) => setTimeout(resolve, LEAVING_WAIT_MS))]);
+}
+
+function readDiagramEvent(raw: string): { diagram: Diagram; writer: unknown } | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof data !== "object" || data === null || !("diagram" in data)) return null;
+  const parsed = parseDiagram(data.diagram);
+  if (!parsed.ok) return null;
+  return { diagram: parsed.diagram, writer: "writer" in data ? data.writer : undefined };
 }
 
 interface Callbacks {
@@ -87,10 +100,9 @@ export function useDiagramSync(projectId: string, local: Diagram | null, callbac
           [DIAGRAM_PING_EVENT]: alive,
           [DIAGRAM_EVENT]: (raw) => {
             alive();
-            const data = JSON.parse(raw) as DiagramEventData;
-            if (data.writer === WRITER) return;
-            const parsed = parseDiagram(data.diagram);
-            if (parsed.ok) sync.receive(parsed.diagram);
+            const event = readDiagramEvent(raw);
+            if (!event || event.writer === WRITER) return;
+            sync.receive(event.diagram);
           },
         },
       });
