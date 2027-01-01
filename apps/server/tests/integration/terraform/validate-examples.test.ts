@@ -4,7 +4,7 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { API, type ProjectResponse } from "@bifrost/shared";
-import { terraformBin, TerraformValidator, VALIDATE_TIMEOUT_MS, validateEnabled } from "../../terraform-validator.js";
+import { terraformBin, TerraformValidator, VALIDATE_TIMEOUT_MS, validateEnabled } from "#tests/terraform-validator.js";
 
 const EXAMPLES = join(import.meta.dir, "../../../../../examples/architectures");
 
@@ -20,8 +20,8 @@ describe.skipIf(!terraformBin)("generated Terraform passes terraform validate of
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), "bifrost-tf-validate-"));
     validator = new TerraformValidator(root);
-    const { createApp } = await import("../../../src/main.js");
-    const { FileUnitOfWork } = await import("../../../src/storage/uow.js");
+    const { createApp } = await import("#server/main.js");
+    const { FileUnitOfWork } = await import("#server/storage/uow.js");
     app = () => createApp(new FileUnitOfWork(join(root, "projects")), { log: false });
   });
   afterAll(async () => {

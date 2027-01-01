@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import type { LogLine } from "@bifrost/shared";
-import { FileDeployWorkspace } from "../../../src/features/deploy/adapters/workspace.js";
-import { RunFeed, type DeployEvent } from "../../../src/features/deploy/services/run-feed.js";
-import { captureLog } from "../../captured-log.js";
+import { FileDeployWorkspace } from "#server/features/deploy/adapters/workspace.js";
+import { RunFeed, type DeployEvent } from "#server/features/deploy/services/run-feed.js";
+import { captureLog } from "#tests/captured-log.js";
 
 const line = (text: string): LogLine => ({ step: "prepare", text, level: "info" });
 

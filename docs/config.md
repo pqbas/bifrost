@@ -1,6 +1,6 @@
 # Configuration
 
-Environment variables and tools that Google Cloud and the cloud check add, and the server log. The rest stays as it is.
+Environment variables and tools that Google Cloud and the cloud check add, the server log, and the import alias of the server code. The rest stays as it is.
 
 ## Environment variables
 
@@ -423,3 +423,80 @@ With `BIFROST_SIMULATED_CLOUD=1`, the file of `BIFROST_SIMULATED_CLOUD_FILE` acc
 | An old partial deploy that doesn't tell it | Same, and remove `status` from every entry of `plan.resources` | Partially deployed, with `known: false` |
 | An old deploy that the app closed halfway | In a deploy that failed on one resource, remove `steps` and set the `status` of the run to `applying` | As the first row, with `failed` in `stack.run.status` |
 | An old complete deploy | In a deploy that succeeded, remove `steps` and set the `status` of the run to `applied` | Deployed, with nothing missing |
+
+## Server imports
+
+For people who change the code. Nothing here changes how Bifrost runs.
+
+### The alias
+
+`#server/{path}` is the module at `apps/server/src/{path}`, from any file in `apps/server`. For example, `#server/features/deploy/domain/deployment.js` is `apps/server/src/features/deploy/domain/deployment.ts`.
+
+- It is declared in the `imports` field of `apps/server/package.json`. TypeScript `paths` alone is not enough, because only TypeScript reads it.
+- `{path}` ends as the relative import did, so a `.ts` module is still written with `.js`.
+- It resolves the same way in `bun run typecheck`, `bun test`, `bun run dev` and the binary of `bun run app:build`. It also works when a file of another package imports a server file by relative path, as some MCP tests do.
+- It is private to `apps/server`. The `exports` of the package don't change, and other packages keep importing as they do today.
+- Test helpers have a replacement too, because their deep imports also go away. The builder chooses its name, such as `#tests/{path}` for `apps/server/tests/{path}`, and declares it in the same field. Code in `src` never uses it.
+
+How to import a module that is two or more folders up:
+
+| Where the module is | How |
+| --- | --- |
+| `apps/server/src` | `#server/{path}` |
+| `apps/server/tests`, such as helpers and fixtures | The alias of the tests |
+| Anywhere else in `apps/server` | An entry in the same `imports` field |
+| Another package of the repo | Its package name, such as `@bifrost/shared` |
+| Anywhere else in the repo | No alias can reach it. The case of the root `package.json` is described in the rule |
+
+### The rule
+
+No code file under `apps/server/src` or `apps/server/tests` imports, re-exports or mocks a module with a path that climbs two or more folders, which means a relative path with two or more `..` segments.
+
+A code file ends in `.ts` (`.d.ts` included), `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs` or `.cjs`. Other files, such as `.tmpl` and `.snap`, are text and the rule doesn't apply to them.
+
+| Case | Result |
+| --- | --- |
+| `import … from "../../x.js"`, with or without `type`, and `import "../../x.js"` | Not allowed |
+| `export … from "../../x.js"`, with or without `type` | Not allowed |
+| `import("../../x.js")`, as a call or inside a type | Not allowed |
+| `require("../../x.js")`, also as `import x = require("../../x.js")` | Not allowed |
+| `mock.module("../../x.js", …)`, and the same path in `jest.mock` or `vi.mock` | Not allowed |
+| The same with single quotes, a template without `${}`, line breaks inside the statement, or a deeper path | Not allowed |
+| `./x.js` and `../x.js` | Allowed |
+| `#server/…`, the alias of the tests, and packages such as `@bifrost/shared` | Allowed |
+| `../../` in a comment or in any other text, such as `join(import.meta.dir, "../../src")`, generated Terraform or a hostile path used as test data | Allowed |
+| `require.resolve("../../x")`, `import.meta.resolve("../../x")` and `new URL("../../x", import.meta.url)` | Allowed, because they give a path and don't import |
+| `/// <reference path="../../x.d.ts" />` and `declare module "../../x.js"` | Allowed, because they aren't imports |
+| `import()`, `require()` or a mock call with a path in a variable or an expression | Allowed, even if that path was built with `../../` |
+
+The rule has no exceptions by file. That includes `apps/server/src/version.ts`, which reads the `package.json` of the repo root:
+
+- The version the server reports is still the `version` of the root `package.json`, not the one of `apps/server/package.json`, which a release doesn't bump.
+- The desktop binary still has that version built in, and doesn't look for a `package.json` when it runs.
+- The target of an entry in `imports` can't leave `apps/server`, so an alias can't point to that file directly.
+- The builder chooses how to read it, and may change `version.ts` and the build configuration for that, as little as possible. What `version.ts` exports stays the same.
+
+### The structure test
+
+A test in `apps/server/tests/unit/structure/` checks the rule, and runs with `bun test`.
+
+- It reads every code file under `apps/server/src` and `apps/server/tests`, itself included, each time it runs. A new file needs no registration.
+- It passes when no file breaks the rule.
+- It fails when at least one does, and its output has the path of each of those files from the repo root, such as `apps/server/src/features/deploy/routes.ts`.
+
+### What doesn't change
+
+- The API, the files Bifrost saves, the generated Terraform and the starter code are the same as before.
+- For the Terraform and the starter code, the proof is that the existing snapshots in `apps/server/tests` don't change and the existing tests pass with the same expectations. Outputs they don't cover need no other comparison, because only import paths change.
+- No module moves or changes its name, and no package is added.
+- `apps/web`, `apps/mcp` and `packages/shared` have no changes.
+
+### What the change contains
+
+- Import, re-export and mock paths in `apps/server/src` and `apps/server/tests`.
+- The configuration that the aliases need.
+- What `apps/server/src/version.ts` needs to follow the rule, as described above. It is the only change of code beyond a path.
+- The structure test, and the other tests approved for this change.
+- This section of `docs/config.md`, and the rule in the root `CLAUDE.md`.
+
+The root `CLAUDE.md` gains this bullet under Rules: "**Server imports:** import server modules with `#server/…`, never with `../../` or deeper."

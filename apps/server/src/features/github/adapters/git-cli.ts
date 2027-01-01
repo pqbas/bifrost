@@ -1,7 +1,7 @@
 import { mkdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { StorageError, Unavailable } from "../../../shared/errors.js";
-import { writeFileAtomically } from "../../../storage/project-folders.js";
+import { StorageError, Unavailable } from "#server/shared/errors.js";
+import { writeFileAtomically } from "#server/storage/project-folders.js";
 import type { ChangedPath, Divergence, MergeOutcome, RepoLink } from "../domain/model.js";
 import type { GitRepo } from "../domain/ports.js";
 

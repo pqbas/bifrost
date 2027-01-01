@@ -1,5 +1,5 @@
 import { GCP_PROJECT_PATTERN, GCP_REGION_PATTERN, type GcpIdentity, type GcpTarget } from "@bifrost/shared";
-import { InvalidInput } from "../../../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 import { GCP_REQUIRED } from "./rules.js";
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

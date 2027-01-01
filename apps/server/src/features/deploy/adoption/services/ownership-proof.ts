@@ -1,11 +1,11 @@
 import { cloudOfResourceType, isAdoptableType, type AdoptedResource, type CloudProvider, type TerraformFile } from "@bifrost/shared";
-import { untilAborted } from "../../../../shared/abort.js";
-import { CloudCheckFailure } from "../../check/domain/failures.js";
-import { projectSlugIn } from "../../check/domain/generated-names.js";
-import type { JsonRecord } from "../../check/domain/json.js";
-import type { CloudPlaces, ExpectedResource, StateResource } from "../../check/domain/model.js";
-import type { CloudReaders, TrackedState } from "../../check/domain/ports.js";
-import type { DeployWorkspace, StoredRun } from "../../domain/ports.js";
+import { untilAborted } from "#server/shared/abort.js";
+import { CloudCheckFailure } from "#server/features/deploy/check/domain/failures.js";
+import { projectSlugIn } from "#server/features/deploy/check/domain/generated-names.js";
+import type { JsonRecord } from "#server/features/deploy/check/domain/json.js";
+import type { CloudPlaces, ExpectedResource, StateResource } from "#server/features/deploy/check/domain/model.js";
+import type { CloudReaders, TrackedState } from "#server/features/deploy/check/domain/ports.js";
+import type { DeployWorkspace, StoredRun } from "#server/features/deploy/domain/ports.js";
 import type { ConflictingResource } from "../domain/adoption.js";
 import { placeOfRun } from "../domain/places.js";
 import type { NamedResource, OwnershipQuery, OwnershipReaders } from "../domain/ports.js";

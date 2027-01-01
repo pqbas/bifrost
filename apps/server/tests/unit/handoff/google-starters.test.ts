@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type { BlockKind, Diagram, DiagramNode } from "@bifrost/shared";
-import type { HandoffPlan } from "../../../src/features/handoff/domain/sync.js";
-import { edge, node } from "../../fixtures.js";
-import { fileOf, pathsOf, plan, withNodes, withProps } from "../../handoff-plan.js";
+import type { HandoffPlan } from "#server/features/handoff/domain/sync.js";
+import { edge, node } from "#tests/fixtures.js";
+import { fileOf, pathsOf, plan, withNodes, withProps } from "#tests/handoff-plan.js";
 
 const IDLE = "Nothing in the diagram calls it yet. Whoever has permission can call its URL.";
 const PUBSUB_SENTENCE = 'Receives each message of Pub/Sub "Jobs" as an HTTP POST, with the data in message.data in base64.';

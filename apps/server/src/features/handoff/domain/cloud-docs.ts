@@ -1,5 +1,5 @@
-import type { AccessGrant } from "../../../blocks/model.js";
-import type { NamedNode } from "../../terraform/domain/model.js";
+import type { AccessGrant } from "#server/blocks/model.js";
+import type { NamedNode } from "#server/features/terraform/domain/model.js";
 import type { PermissionFact, Place } from "./context.js";
 
 /** What each cloud says about itself in the handoff documents. */

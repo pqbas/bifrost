@@ -1,4 +1,4 @@
-import type { GoogleServerBlock } from "../../model.js";
+import type { GoogleServerBlock } from "#server/blocks/model.js";
 import { eventarcHandoff } from "./handoff.js";
 import { eventarcTerraform } from "./terraform.js";
 

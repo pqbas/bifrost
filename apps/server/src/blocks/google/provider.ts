@@ -1,9 +1,9 @@
 import { SUGGESTED_GCP_REGION } from "@bifrost/shared";
-import { attr, block, bool, hashicorpProvider, obj, raw, str, variable, type Item, type Value } from "../../features/terraform/domain/hcl.js";
-import { usesGoogleBuild } from "../../features/terraform/domain/google/build.js";
-import { googleChunks } from "../../features/terraform/domain/google/files.js";
-import { GCP_PROJECT, GCP_REGION } from "../../features/terraform/domain/google/names.js";
-import { isGoogleBetaType } from "../../features/terraform/domain/google/resources.js";
+import { attr, block, bool, hashicorpProvider, obj, raw, str, variable, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import { usesGoogleBuild } from "#server/features/terraform/domain/google/build.js";
+import { googleChunks } from "#server/features/terraform/domain/google/files.js";
+import { GCP_PROJECT, GCP_REGION } from "#server/features/terraform/domain/google/names.js";
+import { isGoogleBetaType } from "#server/features/terraform/domain/google/resources.js";
 import type { ProviderDeclaration, TerraformProvider } from "../model.js";
 import { usesNeed } from "../registry.js";
 

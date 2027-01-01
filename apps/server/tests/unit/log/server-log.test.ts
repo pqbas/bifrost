@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { createServerLog } from "../../../src/log/server-log.js";
-import { InvalidState } from "../../../src/shared/errors.js";
-import { captureLog, LOG_TIME } from "../../captured-log.js";
+import { createServerLog } from "#server/log/server-log.js";
+import { InvalidState } from "#server/shared/errors.js";
+import { captureLog, LOG_TIME } from "#tests/captured-log.js";
 
 function withStack(error: Error, stack: string | undefined): Error {
   Object.defineProperty(error, "stack", { value: stack });

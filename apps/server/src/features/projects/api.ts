@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { API, DELETE_CONFIRM_PARAM } from "@bifrost/shared";
-import { idParam, readJsonBody } from "../../http-input.js";
-import type { UnitOfWork } from "../../shared/uow.js";
+import { idParam, readJsonBody } from "#server/http-input.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
 import type { TemplateCatalog } from "../templates/domain.js";
 import { NO_REPOS, type ProjectDeployments, type ProjectRepos } from "./domain.js";
 import { parseCreateBody, parseNameBody, toListOut, toProjectOut } from "./schemas.js";

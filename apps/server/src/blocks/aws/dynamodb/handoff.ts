@@ -1,11 +1,11 @@
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { incoming, settings } from "../../../features/terraform/domain/topology.js";
-import { physical, title as plainTitle, type Place } from "../../../features/handoff/domain/context.js";
-import { bullet, code, fence, header, identity, sections, statusLine, title, todo, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
-import { json } from "../../../features/handoff/domain/events.js";
-import type { Item } from "../../../features/terraform/domain/hcl.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, settings } from "#server/features/terraform/domain/topology.js";
+import { physical, title as plainTitle, type Place } from "#server/features/handoff/domain/context.js";
+import { bullet, code, fence, header, identity, sections, statusLine, title, todo, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import { json } from "#server/features/handoff/domain/events.js";
+import type { Item } from "#server/features/terraform/domain/hcl.js";
 import { AwsBlockHandoff } from "../contract.js";
-import type { EnvMeanings, SdkHints } from "../../contract/handoff.js";
+import type { EnvMeanings, SdkHints } from "#server/blocks/contract/handoff.js";
 
 class DynamodbHandoff extends AwsBlockHandoff {
   override readonly buildRank = 0;

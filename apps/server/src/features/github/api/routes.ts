@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import { GITHUB_API, GITHUB_FETCH_PARAM } from "@bifrost/shared";
-import { idParam, readJsonBody } from "../../../http-input.js";
+import { idParam, readJsonBody } from "#server/http-input.js";
 import type { GitHubDeps } from "../services/context.js";
 import { cancelInvitation, inviteCollaborator, listCollaborators, removeCollaborator } from "../services/collaborators.js";
 import { publish } from "../services/publish.js";

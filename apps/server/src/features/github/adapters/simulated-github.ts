@@ -1,8 +1,8 @@
 import { mkdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { CollaboratorPermission, GhState, GitHubAccount, GitHubCollaborator, GitHubInvitation, GitHubOwner } from "@bifrost/shared";
-import { InvalidInput, NotFound, Unavailable } from "../../../shared/errors.js";
-import { writeFileAtomically } from "../../../storage/project-folders.js";
+import { InvalidInput, NotFound, Unavailable } from "#server/shared/errors.js";
+import { writeFileAtomically } from "#server/storage/project-folders.js";
 import type { CreatedRepo, InviteOutcome, NewRepo } from "../domain/model.js";
 import type { GitHubHost } from "../domain/ports.js";
 

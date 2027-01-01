@@ -14,9 +14,9 @@ import { connectionResources, connectionSummary, nodesShapedBy } from "./connect
 import { attr, blank, block, comment, hashicorpProvider, lit, raw, renderLines, str, variable, type Item } from "./hcl.js";
 import { CODE_DIR_DEFAULT, CODE_DIR_VARIABLE, defaultCodeLayout, usesCodeFolders } from "./code.js";
 import type { Chunk, GenerateOptions, NamedNode, Rejection, TerraformProject, Topology } from "./model.js";
-import { serverBlock, usesNeed } from "../../../blocks/registry.js";
-import { TERRAFORM_PROVIDERS } from "../../../blocks/providers.js";
-import type { CloudFile, ProviderDeclaration, RequiredProvider } from "../../../blocks/model.js";
+import { serverBlock, usesNeed } from "#server/blocks/registry.js";
+import { TERRAFORM_PROVIDERS } from "#server/blocks/providers.js";
+import type { CloudFile, ProviderDeclaration, RequiredProvider } from "#server/blocks/model.js";
 import { readDiagram } from "./wiring.js";
 import { wrongZoneWarnings } from "./zones.js";
 

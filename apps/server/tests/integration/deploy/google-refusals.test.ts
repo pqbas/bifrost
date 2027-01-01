@@ -15,8 +15,8 @@ import {
   type GcpIdentity,
   type TerraformResponse,
 } from "@bifrost/shared";
-import type { GcloudState } from "../../../src/features/deploy/google/adapters/simulated.js";
-import { emptyWorkspace, node } from "../../fixtures.js";
+import type { GcloudState } from "#server/features/deploy/google/adapters/simulated.js";
+import { emptyWorkspace, node } from "#tests/fixtures.js";
 
 const GCP: GcpIdentity = { account: "simulated@example.com", project: "sandbox-project", region: "us-central1" };
 const AWS_ACCOUNT = "123456789012";

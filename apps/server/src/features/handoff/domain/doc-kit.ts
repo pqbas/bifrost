@@ -1,9 +1,9 @@
 import { BLOCKS, cloudOfKind, CODE_DIR, DEFAULT_PROVIDER, type HandoffMode } from "@bifrost/shared";
-import { handoffConnection } from "../../../blocks/registry.js";
-import { accessGrant } from "../../terraform/domain/access.js";
-import type { Connection, NamedNode, Topology } from "../../terraform/domain/model.js";
-import { incoming, outgoing } from "../../terraform/domain/topology.js";
-import { markdown, markdownCode } from "../../../shared/escape.js";
+import { handoffConnection } from "#server/blocks/registry.js";
+import { accessGrant } from "#server/features/terraform/domain/access.js";
+import type { Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, outgoing } from "#server/features/terraform/domain/topology.js";
+import { markdown, markdownCode } from "#server/shared/escape.js";
 import { accessPermissions, cloudOfBlock, physical, title as plainTitle, type EnvVarFact, type PermissionFact, type Place } from "./context.js";
 import { CLOUD_DOCS } from "./clouds.js";
 

@@ -1,9 +1,9 @@
 import { isAdoptableType, type AdoptedResource, type CloudProvider } from "@bifrost/shared";
-import { attr, block, comment, lit, raw, renderLines } from "../../../terraform/domain/hcl.js";
-import { AWS_IMPORT_IDS } from "../../aws/domain/adoptable.js";
-import type { CloudPlaces } from "../../check/domain/model.js";
-import { GOOGLE_IMPORT_IDS } from "../../google/domain/adoptable.js";
-import type { StoredRun } from "../../domain/ports.js";
+import { attr, block, comment, lit, raw, renderLines } from "#server/features/terraform/domain/hcl.js";
+import { AWS_IMPORT_IDS } from "#server/features/deploy/aws/domain/adoptable.js";
+import type { CloudPlaces } from "#server/features/deploy/check/domain/model.js";
+import { GOOGLE_IMPORT_IDS } from "#server/features/deploy/google/domain/adoptable.js";
+import type { StoredRun } from "#server/features/deploy/domain/ports.js";
 import { placeOfRun } from "./places.js";
 
 type ImportIds = { readonly [C in CloudProvider]: Readonly<Record<string, (name: string, place: CloudPlaces[C]) => string>> };

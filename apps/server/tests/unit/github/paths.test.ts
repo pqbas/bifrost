@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { classifyChanges, inPublishedScope, isRegenerated } from "../../../src/features/github/domain/paths.js";
-import type { CodeSnapshot } from "../../../src/features/handoff/domain/model.js";
+import { classifyChanges, inPublishedScope, isRegenerated } from "#server/features/github/domain/paths.js";
+import type { CodeSnapshot } from "#server/features/handoff/domain/model.js";
 
 const snapshot: CodeSnapshot = {
   projectFolder: "/p",

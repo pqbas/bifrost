@@ -1,5 +1,5 @@
 import type { RuntimeFamily } from "@bifrost/shared";
-import { serverBlock } from "../../../blocks/registry.js";
+import { serverBlock } from "#server/blocks/registry.js";
 import type { EnvVarFact } from "./context.js";
 
 export function sdkHints(family: RuntimeFamily, env: readonly EnvVarFact[]): string[] {

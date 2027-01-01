@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { explainBillingFailure } from "../../../../src/features/deploy/google/domain/billing-failure.js";
+import { explainBillingFailure } from "#server/features/deploy/google/domain/billing-failure.js";
 
 const BILLING = "Error creating a\nBilling must be enabled. UREQ_PROJECT_BILLING_NOT_FOUND";
 const OTHER = "quota exceeded\nAsk for more.";

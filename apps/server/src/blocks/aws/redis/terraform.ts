@@ -1,10 +1,10 @@
-import { attr, bool, list, num, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { DEFAULT_SUBNET_IDS, securityGroup, securityGroupId } from "../../../features/terraform/domain/aws/network.js";
-import { fittedName } from "../../../features/terraform/domain/aws/resources.js";
-import { ref, resource, settings } from "../../../features/terraform/domain/topology.js";
+import { attr, bool, list, num, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { DEFAULT_SUBNET_IDS, securityGroup, securityGroupId } from "#server/features/terraform/domain/aws/network.js";
+import { fittedName } from "#server/features/terraform/domain/aws/resources.js";
+import { ref, resource, settings } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 export const REDIS_PORT = 6379;
 export const REDIS_CLUSTER_ID_MAX = 40;

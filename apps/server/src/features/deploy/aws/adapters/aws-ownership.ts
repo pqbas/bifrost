@@ -1,7 +1,7 @@
 import type { AWS_ADOPTABLE_TYPES } from "@bifrost/shared";
-import type { NamedResource, OwnershipQuery, OwnershipReader } from "../../adoption/domain/ports.js";
-import { CloudCheckFailure } from "../../check/domain/failures.js";
-import { isRecord, records, text, type JsonRecord } from "../../check/domain/json.js";
+import type { NamedResource, OwnershipQuery, OwnershipReader } from "#server/features/deploy/adoption/domain/ports.js";
+import { CloudCheckFailure } from "#server/features/deploy/check/domain/failures.js";
+import { isRecord, records, text, type JsonRecord } from "#server/features/deploy/check/domain/json.js";
 import { AWS_IMPORT_IDS } from "../domain/adoptable.js";
 import { awsCalls, confirmAccount, type AwsCall } from "./aws-calls.js";
 

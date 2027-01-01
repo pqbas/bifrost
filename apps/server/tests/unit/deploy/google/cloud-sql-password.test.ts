@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { cleanupError, cloudSqlErrors, holdsCloudSqlPassword, lastPart, migrationNotice, newPassword } from "../../../../src/features/deploy/google/domain/cloud-sql-password.js";
+import { cleanupError, cloudSqlErrors, holdsCloudSqlPassword, lastPart, migrationNotice, newPassword } from "#server/features/deploy/google/domain/cloud-sql-password.js";
 
 const LABEL = 'Cloud SQL "Orders" password';
 const entry = (type: string, name: string, hasPassword = false) => ({ type, name, hasPassword });

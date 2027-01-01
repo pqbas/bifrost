@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "bun:test";
 import { emptyDiagram, parseDiagram, type Diagram } from "@bifrost/shared";
-import { generateTerraform } from "../../../../src/features/terraform/domain/generate.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
 
 const EXAMPLES = join(import.meta.dir, "../../../../../../examples/architectures");
 

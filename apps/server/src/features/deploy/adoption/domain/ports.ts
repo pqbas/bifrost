@@ -1,6 +1,6 @@
 import type { AdoptableType, CloudProvider } from "@bifrost/shared";
-import type { JsonRecord } from "../../check/domain/json.js";
-import type { CloudPlaces } from "../../check/domain/model.js";
+import type { JsonRecord } from "#server/features/deploy/check/domain/json.js";
+import type { CloudPlaces } from "#server/features/deploy/check/domain/model.js";
 
 export interface NamedResource {
   type: AdoptableType;

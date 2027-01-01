@@ -1,13 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { GITHUB_API, type GitHubStatusResponse, type SyncResultResponse } from "@bifrost/shared";
-import { saveDiagram } from "../../../src/features/diagram/services/diagram.js";
-import { GitCli } from "../../../src/features/github/adapters/git-cli.js";
-import { SimulatedGitHub } from "../../../src/features/github/adapters/simulated-github.js";
-import { createProject } from "../../../src/features/projects/service.js";
-import { createApp } from "../../../src/main.js";
-import { FileUnitOfWork } from "../../../src/storage/uow.js";
-import { orderPipeline } from "../../fixtures.js";
+import { saveDiagram } from "#server/features/diagram/services/diagram.js";
+import { GitCli } from "#server/features/github/adapters/git-cli.js";
+import { SimulatedGitHub } from "#server/features/github/adapters/simulated-github.js";
+import { createProject } from "#server/features/projects/service.js";
+import { createApp } from "#server/main.js";
+import { FileUnitOfWork } from "#server/storage/uow.js";
+import { orderPipeline } from "#tests/fixtures.js";
 
 export async function isolatedGitEnv(dir: string): Promise<Record<string, string>> {
   const config = join(dir, "gitconfig");

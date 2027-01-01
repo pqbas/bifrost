@@ -1,5 +1,5 @@
 import { adoptedResourceText, CLOUD_PROVIDERS, type AdoptedResource, type AdoptionReason, type AdoptionStatus, type CloudProvider, type PlanSummary } from "@bifrost/shared";
-import { CloudCheckFailure } from "../../check/domain/failures.js";
+import { CloudCheckFailure } from "#server/features/deploy/check/domain/failures.js";
 
 export type Rejection = { reason: Exclude<AdoptionReason, "unreadable" | "unsafe_plan"> } | { reason: "unreadable"; detail: string };
 

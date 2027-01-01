@@ -1,4 +1,4 @@
-import type { GoogleServerBlock } from "../../model.js";
+import type { GoogleServerBlock } from "#server/blocks/model.js";
 import { cloudFunctionsHandoff } from "./handoff.js";
 import { cloudFunctionsTerraform } from "./terraform.js";
 

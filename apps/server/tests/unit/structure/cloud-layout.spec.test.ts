@@ -29,6 +29,7 @@ const known = new Set(files);
 const resolve = (from: string, spec: string): string | null => {
   let base: string;
   if (spec.startsWith(".")) base = join(dirname(from), spec);
+  else if (spec.startsWith("#server/")) base = `apps/server/src/${spec.slice("#server/".length)}`;
   else if (spec === "@bifrost/shared" || spec.startsWith("@bifrost/shared/")) base = `packages/shared/src/${spec.slice("@bifrost/shared".length + 1) || "index"}`;
   else if (spec.startsWith("@/")) base = `${from.split("/src/")[0]}/src/${spec.slice(2)}`;
   else return null;

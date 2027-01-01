@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { RunDiagnostic } from "@bifrost/shared";
-import { classifyErrors, isAlreadyExists } from "../../../../src/features/deploy/adoption/domain/conflicts.js";
+import { classifyErrors, isAlreadyExists } from "#server/features/deploy/adoption/domain/conflicts.js";
 
 const failure = (address: string | null, summary: string, detail = ""): RunDiagnostic => ({ severity: "error", summary, detail, address });
 const classify = (diagnostics: RunDiagnostic[], { inState = [] as string[], errorOutsideDiagnostics = null as string | null } = {}) =>

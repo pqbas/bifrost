@@ -1,11 +1,11 @@
 import type { DiagramChange } from "@bifrost/shared";
-import { Conflict } from "../../../shared/errors.js";
-import type { Repositories, UnitOfWork } from "../../../shared/uow.js";
-import { regenerateArtifacts } from "../../artifacts/services/regenerate.js";
-import type { ServiceKeyStore } from "../../service-keys/domain/model.js";
-import { dropReplacedKeys } from "../../service-keys/services/keys.js";
+import { Conflict } from "#server/shared/errors.js";
+import type { Repositories, UnitOfWork } from "#server/shared/uow.js";
+import { regenerateArtifacts } from "#server/features/artifacts/services/regenerate.js";
+import type { ServiceKeyStore } from "#server/features/service-keys/domain/model.js";
+import { dropReplacedKeys } from "#server/features/service-keys/services/keys.js";
 import { applyChanges, type AppliedChanges } from "../domain/changes.js";
-import { newDiagramIfMissing, type Diagram } from "../../../shared/diagram.js";
+import { newDiagramIfMissing, type Diagram } from "#server/shared/diagram.js";
 import { NO_FEED, nextRevision, type DiagramFeed } from "../domain/model.js";
 
 export interface SaveOptions {

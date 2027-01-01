@@ -1,8 +1,8 @@
-import { newDiagramIfMissing, type Diagram } from "../../../shared/diagram.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
-import type { TerraformProject } from "../../terraform/domain/model.js";
-import { missingKeyWarnings, type ServiceKeyStore } from "../../service-keys/domain/model.js";
-import { savedKeyIds } from "../../service-keys/services/keys.js";
+import { newDiagramIfMissing, type Diagram } from "#server/shared/diagram.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
+import type { TerraformProject } from "#server/features/terraform/domain/model.js";
+import { missingKeyWarnings, type ServiceKeyStore } from "#server/features/service-keys/domain/model.js";
+import { savedKeyIds } from "#server/features/service-keys/services/keys.js";
 import { previewTerraform } from "./regenerate.js";
 
 async function withKeyWarnings(project: TerraformProject, projectId: string, diagram: Diagram, keys: ServiceKeyStore | undefined): Promise<TerraformProject> {

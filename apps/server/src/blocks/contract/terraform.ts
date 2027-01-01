@@ -1,6 +1,6 @@
 import type { ConnectionKind } from "@bifrost/shared";
-import type { Item, Value } from "../../features/terraform/domain/hcl.js";
-import type { Chunk, Connection, NamedNode, Topology } from "../../features/terraform/domain/model.js";
+import type { Item, Value } from "#server/features/terraform/domain/hcl.js";
+import type { Chunk, Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 
 export interface Output {
   suffix: string;

@@ -1,6 +1,6 @@
 import type { GcpTarget } from "@bifrost/shared";
-import { CloudCheckFailure } from "../../check/domain/failures.js";
-import { isRecord, type JsonRecord } from "../../check/domain/json.js";
+import { CloudCheckFailure } from "#server/features/deploy/check/domain/failures.js";
+import { isRecord, type JsonRecord } from "#server/features/deploy/check/domain/json.js";
 import { googleCheckFailure } from "../domain/check-failure.js";
 import type { GoogleAccounts } from "../domain/ports.js";
 import { accessToken, type Answer, type Fetch } from "./gcloud-cli.js";

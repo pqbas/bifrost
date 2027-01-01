@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { buildSetup, claudeCodeCommand, describeAgentRequest, desktopConfigPath, shellQuote, webUrlFromHost, type AgentInstall } from "../../../src/features/agent/domain.js";
-import { AgentPresence } from "../../../src/features/agent/presence.js";
+import { buildSetup, claudeCodeCommand, describeAgentRequest, desktopConfigPath, shellQuote, webUrlFromHost, type AgentInstall } from "#server/features/agent/domain.js";
+import { AgentPresence } from "#server/features/agent/presence.js";
 
 const install: AgentInstall = {
   bunBin: "/Users/ana/.bun/bin/bun",

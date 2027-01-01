@@ -1,5 +1,5 @@
 import { WEB_CRASH_MESSAGE_MAX, WEB_CRASH_STACK_MAX, type WebCrashReport } from "@bifrost/shared";
-import { InvalidInput } from "../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 
 export function parseCrashReport(raw: unknown): WebCrashReport {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new InvalidInput("The crash report must be an object.");

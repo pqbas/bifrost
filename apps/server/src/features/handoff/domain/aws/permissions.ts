@@ -1,5 +1,5 @@
-import type { AccessGrant } from "../../../../blocks/model.js";
-import type { Value } from "../../../terraform/domain/hcl.js";
+import type { AccessGrant } from "#server/blocks/model.js";
+import type { Value } from "#server/features/terraform/domain/hcl.js";
 import type { PermissionFact } from "../context.js";
 
 function textOf(v: Value | undefined): string[] {

@@ -1,5 +1,5 @@
 import type { CloudProvider, DeploySettings, Deployment, Diagram, GcpIdentity } from "@bifrost/shared";
-import type { DeployedFootprint } from "../../projects/domain.js";
+import type { DeployedFootprint } from "#server/features/projects/domain.js";
 import type { CloudTargets, StoredRun } from "./ports.js";
 
 /** What the person confirmed, one field per cloud. */

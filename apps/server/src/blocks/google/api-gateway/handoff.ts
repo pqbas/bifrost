@@ -1,8 +1,8 @@
-import { outgoing, settings } from "../../../features/terraform/domain/topology.js";
-import { bullet, code, title, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
+import { outgoing, settings } from "#server/features/terraform/domain/topology.js";
+import { bullet, code, title, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
 import { configDoc } from "../docs.js";
 import { gatewayPrefix } from "./terraform.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import { GoogleBlockHandoff, type GoogleHandoffConnections } from "../contract.js";
 
 class GcpApiGatewayHandoff extends GoogleBlockHandoff {

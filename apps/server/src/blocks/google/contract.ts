@@ -1,7 +1,7 @@
 import type { GoogleConnectionKind } from "@bifrost/shared";
-import type { GoogleTriggerKind } from "../../features/handoff/domain/google/context.js";
-import type { GoogleRole } from "../../features/terraform/domain/google/model.js";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
+import type { GoogleTriggerKind } from "#server/features/handoff/domain/google/context.js";
+import type { GoogleRole } from "#server/features/terraform/domain/google/model.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import type { OwnConnections } from "../contract/connections.js";
 import { BlockHandoff, type ConnectionHandoff } from "../contract/handoff.js";
 import { BlockTerraform, type AccessGrantBase, type CommonNeed, type ConnectionTerraform } from "../contract/terraform.js";

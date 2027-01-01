@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { saveDiagram } from "../../../src/features/diagram/services/diagram.js";
-import { createProject } from "../../../src/features/projects/service.js";
-import { FileUnitOfWork } from "../../../src/storage/uow.js";
-import { edge, node } from "../../fixtures.js";
-import { withNodes, withProps } from "../../handoff-plan.js";
+import { saveDiagram } from "#server/features/diagram/services/diagram.js";
+import { createProject } from "#server/features/projects/service.js";
+import { FileUnitOfWork } from "#server/storage/uow.js";
+import { edge, node } from "#tests/fixtures.js";
+import { withNodes, withProps } from "#tests/handoff-plan.js";
 
 let dir = "";
 beforeEach(async () => {

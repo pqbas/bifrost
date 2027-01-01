@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { WEB_CRASH_API } from "@bifrost/shared";
-import { readLimitedJsonBody } from "../../http-input.js";
-import type { ServerLog } from "../../log/server-log.js";
+import { readLimitedJsonBody } from "#server/http-input.js";
+import type { ServerLog } from "#server/log/server-log.js";
 import { parseCrashReport } from "./domain.js";
 
 const REPORT_MAX_BYTES = 131_072;

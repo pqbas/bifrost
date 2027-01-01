@@ -1,9 +1,9 @@
-import { settings } from "../../../features/terraform/domain/topology.js";
-import { title } from "../../../features/handoff/domain/context.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import type { DocInput } from "../../../features/handoff/domain/doc-kit.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
+import { title } from "#server/features/handoff/domain/context.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import type { DocInput } from "#server/features/handoff/domain/doc-kit.js";
 import { AwsBlockHandoff } from "../contract.js";
-import type { EnvMeanings, SdkHints } from "../../contract/handoff.js";
+import type { EnvMeanings, SdkHints } from "#server/blocks/contract/handoff.js";
 
 class BedrockHandoff extends AwsBlockHandoff {
   doc(_input: DocInput): null {

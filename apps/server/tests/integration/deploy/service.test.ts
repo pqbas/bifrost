@@ -3,13 +3,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DeployKind, DeployRun, DeployStatusResponse, Diagram, DiagramNode, StepId } from "@bifrost/shared";
-import { FileDeployWorkspace } from "../../../src/features/deploy/adapters/workspace.js";
-import { DeployService, type DeployEvent } from "../../../src/features/deploy/services/deploy-service.js";
-import { createProject } from "../../../src/features/projects/service.js";
-import { Conflict, InvalidInput } from "../../../src/shared/errors.js";
-import { FileUnitOfWork } from "../../../src/storage/uow.js";
-import { FakeAws, ScriptedTerraform, fakeGenerate } from "../../deploy-fakes.js";
-import { edge, orderPipeline } from "../../fixtures.js";
+import { FileDeployWorkspace } from "#server/features/deploy/adapters/workspace.js";
+import { DeployService, type DeployEvent } from "#server/features/deploy/services/deploy-service.js";
+import { createProject } from "#server/features/projects/service.js";
+import { Conflict, InvalidInput } from "#server/shared/errors.js";
+import { FileUnitOfWork } from "#server/storage/uow.js";
+import { FakeAws, ScriptedTerraform, fakeGenerate } from "#tests/deploy-fakes.js";
+import { edge, orderPipeline } from "#tests/fixtures.js";
 
 const ACCOUNT = "111111111111";
 

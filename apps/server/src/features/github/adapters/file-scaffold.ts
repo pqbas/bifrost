@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { writeFileAtomically } from "../../../storage/project-folders.js";
+import { writeFileAtomically } from "#server/storage/project-folders.js";
 import type { RepoScaffold } from "../domain/ports.js";
 
 export class FileRepoScaffold implements RepoScaffold {

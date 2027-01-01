@@ -1,8 +1,8 @@
 import { cloudOfKind, DEFAULT_PROVIDER, type CloudProvider, type ConnectionKind, type RuntimeFamily } from "@bifrost/shared";
-import type { Place, TriggerFact } from "../../features/handoff/domain/context.js";
-import type { DocInput } from "../../features/handoff/domain/doc-kit.js";
-import type { Starter } from "../../features/handoff/domain/model.js";
-import type { Connection, NamedNode, Topology } from "../../features/terraform/domain/model.js";
+import type { Place, TriggerFact } from "#server/features/handoff/domain/context.js";
+import type { DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import type { Starter } from "#server/features/handoff/domain/model.js";
+import type { Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 
 export interface EnvMeaning {
   meaning: string;

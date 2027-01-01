@@ -1,5 +1,5 @@
 import { cloudsOfResources, type Diagram, type ProjectStack, type ProjectSync } from "@bifrost/shared";
-import { NO_DEPLOYMENTS, NOT_DEPLOYED, type DeployedFootprint, type LastRun, type Project, type ProjectDeployments } from "../../projects/domain.js";
+import { NO_DEPLOYMENTS, NOT_DEPLOYED, type DeployedFootprint, type LastRun, type Project, type ProjectDeployments } from "#server/features/projects/domain.js";
 import { TerraformTrackedState } from "../check/adapters/terraform-state.js";
 import type { RecordedState } from "../check/domain/ports.js";
 import { CLOUD_RULES } from "../domain/clouds.js";

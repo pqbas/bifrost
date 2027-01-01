@@ -1,11 +1,11 @@
-import { attr, block, bool, list, num, raw, str, strList, type Item } from "../../../features/terraform/domain/hcl.js";
-import type { Connection, NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { lambdaPermission } from "../../../features/terraform/domain/aws/iam.js";
-import { DEFAULT_SUBNET_IDS, DEFAULT_VPC_ID, ingressFromGroup, ingressFromInternet, securityGroup, securityGroupId } from "../../../features/terraform/domain/aws/network.js";
-import { fittedName, tags } from "../../../features/terraform/domain/aws/resources.js";
-import { outgoing, ref, resource, settings } from "../../../features/terraform/domain/topology.js";
+import { attr, block, bool, list, num, raw, str, strList, type Item } from "#server/features/terraform/domain/hcl.js";
+import type { Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { lambdaPermission } from "#server/features/terraform/domain/aws/iam.js";
+import { DEFAULT_SUBNET_IDS, DEFAULT_VPC_ID, ingressFromGroup, ingressFromInternet, securityGroup, securityGroupId } from "#server/features/terraform/domain/aws/network.js";
+import { fittedName, tags } from "#server/features/terraform/domain/aws/resources.js";
+import { outgoing, ref, resource, settings } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsTerraformConnections } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 export const ALB_NAME_MAX = 32;
 export const ALB_RULE_BASE_PRIORITY = 100;

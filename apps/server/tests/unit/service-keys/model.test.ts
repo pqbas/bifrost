@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { SERVICE_KEY_MAX, type Diagram, type DiagramNode } from "@bifrost/shared";
-import { checkRef, missingKeyWarnings, parseKeyValue } from "../../../src/features/service-keys/domain/model.js";
-import { InvalidInput } from "../../../src/shared/errors.js";
-import { emptyWorkspace, node } from "../../fixtures.js";
+import { checkRef, missingKeyWarnings, parseKeyValue } from "#server/features/service-keys/domain/model.js";
+import { InvalidInput } from "#server/shared/errors.js";
+import { emptyWorkspace, node } from "#tests/fixtures.js";
 
 describe("service keys", () => {
   test("a key is trimmed printable ASCII up to the limit", () => {

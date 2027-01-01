@@ -26,14 +26,14 @@ import {
   type TerraformFile,
   type UpdateDeploySettingsRequest,
 } from "@bifrost/shared";
-import type { ServerLog } from "../../../log/server-log.js";
-import { Conflict, InvalidInput, InvalidState, NotFound } from "../../../shared/errors.js";
-import { ProjectLocks } from "../../../shared/project-locks.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
-import { newDiagram, newDiagramIfMissing, type Diagram } from "../../../shared/diagram.js";
-import { regenerateArtifacts } from "../../artifacts/services/regenerate.js";
-import { generateTerraform } from "../../terraform/domain/generate.js";
-import type { CodeLayout } from "../../terraform/domain/model.js";
+import type { ServerLog } from "#server/log/server-log.js";
+import { Conflict, InvalidInput, InvalidState, NotFound } from "#server/shared/errors.js";
+import { ProjectLocks } from "#server/shared/project-locks.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
+import { newDiagram, newDiagramIfMissing, type Diagram } from "#server/shared/diagram.js";
+import { regenerateArtifacts } from "#server/features/artifacts/services/regenerate.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import type { CodeLayout } from "#server/features/terraform/domain/model.js";
 import { checkedAgain, closed, discarded } from "../adoption/domain/adoption.js";
 import type { OwnershipReaders } from "../adoption/domain/ports.js";
 import { OwnershipProof } from "../adoption/services/ownership-proof.js";
@@ -50,9 +50,9 @@ import { CLOUD_RULES } from "../domain/clouds.js";
 import { hasResources } from "../domain/deployment.js";
 import { googleErrors } from "../google/domain/errors.js";
 import { googleAccounts } from "../google/services/google-deploy.js";
-import { externalServices, keyLabelOf, keyRefOf, missingKeyMessage, type ServiceKeyStore } from "../../service-keys/domain/model.js";
-import { nameNodes } from "../../terraform/domain/names.js";
-import { secretOutput } from "../../../blocks/external-service/terraform.js";
+import { externalServices, keyLabelOf, keyRefOf, missingKeyMessage, type ServiceKeyStore } from "#server/features/service-keys/domain/model.js";
+import { nameNodes } from "#server/features/terraform/domain/names.js";
+import { secretOutput } from "#server/blocks/external-service/terraform.js";
 import {
   DEFAULT_SETTINGS,
   LOG_LINES_KEPT,

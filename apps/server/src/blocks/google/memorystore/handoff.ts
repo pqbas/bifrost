@@ -1,10 +1,10 @@
-import { settings } from "../../../features/terraform/domain/topology.js";
-import { GCP_PROJECT_TEXT } from "../../../features/handoff/domain/google/context.js";
-import { title } from "../../../features/handoff/domain/context.js";
-import { bullet, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
+import { GCP_PROJECT_TEXT } from "#server/features/handoff/domain/google/context.js";
+import { title } from "#server/features/handoff/domain/context.js";
+import { bullet, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
 import { configDoc } from "../docs.js";
 import { GoogleBlockHandoff } from "../contract.js";
-import type { EnvMeanings } from "../../contract/handoff.js";
+import type { EnvMeanings } from "#server/blocks/contract/handoff.js";
 
 class MemorystoreHandoff extends GoogleBlockHandoff {
   override readonly buildRank = 2;

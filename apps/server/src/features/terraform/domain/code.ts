@@ -1,6 +1,6 @@
 import { codeSlug, handoffModeOf, ZIP_EXCLUDES } from "@bifrost/shared";
 import { str, strList, type Value } from "./hcl.js";
-import { usesNeed } from "../../../blocks/registry.js";
+import { usesNeed } from "#server/blocks/registry.js";
 import type { CodeFolder, CodeLayout, NamedNode, Topology } from "./model.js";
 
 export const CODE_DIR_VARIABLE = "code_dir";

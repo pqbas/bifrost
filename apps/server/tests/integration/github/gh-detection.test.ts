@@ -3,7 +3,7 @@ import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GITHUB_API, type ErrorResponse, type GitHubStatusResponse } from "@bifrost/shared";
-import { GhCli } from "../../../src/features/github/adapters/gh-cli.js";
+import { GhCli } from "#server/features/github/adapters/gh-cli.js";
 import { setup } from "./helpers.js";
 
 let dir = "";

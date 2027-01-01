@@ -1,4 +1,4 @@
-import { InvalidInput, Unavailable, type DomainError } from "../../../../shared/errors.js";
+import { InvalidInput, Unavailable, type DomainError } from "#server/shared/errors.js";
 
 export class GoogleCheckFailed extends Unavailable {
   constructor(

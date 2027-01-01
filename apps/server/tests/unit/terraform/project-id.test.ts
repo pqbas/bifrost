@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { emptyWorkspace, node } from "../../fixtures.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { emptyWorkspace, node } from "#tests/fixtures.js";
 
 const diagram = { ...emptyWorkspace(), nodes: [node("q", "sqs", "Orders"), node("t", "pubsub", "Events"), node("g", "gcpApiGateway", "Entry")] };
 const textOf = (projectId?: string): string =>

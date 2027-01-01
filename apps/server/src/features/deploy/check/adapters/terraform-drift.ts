@@ -1,12 +1,12 @@
 import { copyFile, mkdir, rm, rmdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cloudOfResourceType, emptyDiagram, type CloudProvider } from "@bifrost/shared";
-import { DomainError } from "../../../../shared/errors.js";
-import { generateTerraform } from "../../../terraform/domain/generate.js";
-import type { TerraformCommands } from "../../adapters/terraform-cli.js";
-import { DEPLOY_DIR, LOCK_FILE, STATE_FILE } from "../../adapters/workspace.js";
-import { configKeyOf } from "../../domain/addresses.js";
-import type { CloudTargets } from "../../domain/ports.js";
+import { DomainError } from "#server/shared/errors.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import type { TerraformCommands } from "#server/features/deploy/adapters/terraform-cli.js";
+import { DEPLOY_DIR, LOCK_FILE, STATE_FILE } from "#server/features/deploy/adapters/workspace.js";
+import { configKeyOf } from "#server/features/deploy/domain/addresses.js";
+import type { CloudTargets } from "#server/features/deploy/domain/ports.js";
 import { CloudCheckFailure } from "../domain/failures.js";
 import { isRecord, parseJson, records, text, type JsonRecord } from "../domain/json.js";
 import type { CloudFindings, DeclaredResource } from "../domain/model.js";

@@ -1,9 +1,9 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { CLOUD_PROVIDERS } from "@bifrost/shared";
-import { sleep } from "../../../../shared/abort.js";
-import { writeFileAtomically } from "../../../../storage/project-folders.js";
-import { simulatedOutput, type SimResource, type SimulatedStore } from "../../adapters/simulated-terraform.js";
+import { sleep } from "#server/shared/abort.js";
+import { writeFileAtomically } from "#server/storage/project-folders.js";
+import { simulatedOutput, type SimResource, type SimulatedStore } from "#server/features/deploy/adapters/simulated-terraform.js";
 import { cloudSqlErrors, cloudSqlOwnerOf, lastPart, USER_TIMEOUT } from "../domain/cloud-sql-password.js";
 import type { CloudSqlPasswords, SqlPasswordPlace } from "../domain/ports.js";
 

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import type { HandoffBlock } from "@bifrost/shared";
-import { saveDiagram } from "../../../src/features/diagram/services/diagram.js";
-import { getHandoff } from "../../../src/features/handoff/services/handoff.js";
-import { FakeDiagramRepository, FakeProjectRepository, FakeUnitOfWork, project } from "../../fakes.js";
-import { edge, node } from "../../fixtures.js";
-import { withNodes, withProps } from "../../handoff-plan.js";
+import { saveDiagram } from "#server/features/diagram/services/diagram.js";
+import { getHandoff } from "#server/features/handoff/services/handoff.js";
+import { FakeDiagramRepository, FakeProjectRepository, FakeUnitOfWork, project } from "#tests/fakes.js";
+import { edge, node } from "#tests/fixtures.js";
+import { withNodes, withProps } from "#tests/handoff-plan.js";
 
 const newUow = () => new FakeUnitOfWork(new FakeProjectRepository([project("p1", "Shop")]), new FakeDiagramRepository());
 const terraform = (uow: FakeUnitOfWork): string => (uow.terraformFiles.stored.get("p1") ?? []).map((f) => f.content).join("\n");

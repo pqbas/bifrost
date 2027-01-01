@@ -1,10 +1,10 @@
 import type { KeyAttribute } from "@bifrost/shared";
-import { attr, block, lit, num, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { statement, statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { ref, resource, settings } from "../../../features/terraform/domain/topology.js";
+import { attr, block, lit, num, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { ref, resource, settings } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 class DynamodbTerraform extends AwsBlockTerraform {
   resources(_t: Topology, table: NamedNode): Item[] {

@@ -1,9 +1,9 @@
 import type { CloudProvider } from "@bifrost/shared";
-import { untilAborted } from "../../../../shared/abort.js";
-import { sameResource, type SimulatedCloud } from "../../adapters/simulated-cloud.js";
-import { simulatedId } from "../../check/adapters/simulated-state.js";
-import { CloudCheckFailure } from "../../check/domain/failures.js";
-import type { JsonRecord } from "../../check/domain/json.js";
+import { untilAborted } from "#server/shared/abort.js";
+import { sameResource, type SimulatedCloud } from "#server/features/deploy/adapters/simulated-cloud.js";
+import { simulatedId } from "#server/features/deploy/check/adapters/simulated-state.js";
+import { CloudCheckFailure } from "#server/features/deploy/check/domain/failures.js";
+import type { JsonRecord } from "#server/features/deploy/check/domain/json.js";
 import type { NamedResource, OwnershipQuery, OwnershipReader, OwnershipReaders } from "../domain/ports.js";
 
 const neverAnswers = (): Promise<never> => new Promise(() => undefined);

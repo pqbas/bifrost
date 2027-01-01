@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { WEB_CRASH_API } from "@bifrost/shared";
-import { createApp } from "../../src/main.js";
+import { createApp } from "#server/main.js";
 import { captureLog } from "../captured-log.js";
 import { FakeUnitOfWork } from "../fakes.js";
 

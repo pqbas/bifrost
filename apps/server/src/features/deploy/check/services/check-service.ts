@@ -1,6 +1,6 @@
 import { cloudOfResourceType, type CloudProvider, type Deployment, type DeploySettings, type DeployStatusResponse, type Diagram, type TerraformFile } from "@bifrost/shared";
-import type { DeployWorkspace } from "../../domain/ports.js";
-import { DEFAULT_SETTINGS } from "../../domain/rules.js";
+import type { DeployWorkspace } from "#server/features/deploy/domain/ports.js";
+import { DEFAULT_SETTINGS } from "#server/features/deploy/domain/rules.js";
 import { declaredResources } from "../domain/declared.js";
 import { checkErrorOf, CloudCheckFailure } from "../domain/failures.js";
 import type { CloudPlaces, CloudRecord, DeclaredResource, OwnedExpected, TrackedResource } from "../domain/model.js";

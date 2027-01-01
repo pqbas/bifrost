@@ -1,7 +1,7 @@
-import { DomainError } from "../../../../shared/errors.js";
-import { CloudCheckFailure } from "../../check/domain/failures.js";
-import { isRecord, parseJson, text } from "../../check/domain/json.js";
-import type { CloudPlaces } from "../../check/domain/model.js";
+import { DomainError } from "#server/shared/errors.js";
+import { CloudCheckFailure } from "#server/features/deploy/check/domain/failures.js";
+import { isRecord, parseJson, text } from "#server/features/deploy/check/domain/json.js";
+import type { CloudPlaces } from "#server/features/deploy/check/domain/model.js";
 import { awsCheckFailure } from "../domain/check-failure.js";
 import { awsEnv, runAws } from "./aws-cli.js";
 import { isNotFound } from "./aws-kinds.js";

@@ -1,11 +1,11 @@
 import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { holdsCloudSqlPassword, type TrackedEntry } from "../domain/cloud-sql-password.js";
-import { PLAN_FILE } from "../../domain/pipeline.js";
+import { PLAN_FILE } from "#server/features/deploy/domain/pipeline.js";
 import type { PasswordCopies } from "../domain/ports.js";
-import { SIMULATED_STATE_FILE } from "../../adapters/simulated-terraform.js";
-import { DEPLOY_DIR, RUNS_DIR, STATE_FILE } from "../../adapters/workspace.js";
-import { readZipEntries } from "../../adapters/zip-entries.js";
+import { SIMULATED_STATE_FILE } from "#server/features/deploy/adapters/simulated-terraform.js";
+import { DEPLOY_DIR, RUNS_DIR, STATE_FILE } from "#server/features/deploy/adapters/workspace.js";
+import { readZipEntries } from "#server/features/deploy/adapters/zip-entries.js";
 
 type EntriesReader = (content: Buffer) => TrackedEntry[];
 

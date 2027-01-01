@@ -1,5 +1,5 @@
 import { CODE_DIR } from "@bifrost/shared";
-import { hasNeed } from "../../../../blocks/registry.js";
+import { hasNeed } from "#server/blocks/registry.js";
 import { codeFolder, codePathValue, zipExcludes } from "../code.js";
 import { attr, block, bool, call, comment, list, obj, raw, str, type Item, type Value } from "../hcl.js";
 import type { Chunk, NamedNode, Topology } from "../model.js";

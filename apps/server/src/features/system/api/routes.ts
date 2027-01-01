@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { SYSTEM_API, SYSTEM_CONTROL_HEADER, type CloudProvider, type DrainRequest, type SystemInfoResponse, type ToolsResponse } from "@bifrost/shared";
-import { Conflict, InvalidInput } from "../../../shared/errors.js";
-import { APP_BUILD, APP_VERSION, VERSION_ID } from "../../../version.js";
+import { Conflict, InvalidInput } from "#server/shared/errors.js";
+import { APP_BUILD, APP_VERSION, VERSION_ID } from "#server/version.js";
 import { checkTools, toolSpecs, type ToolBins, type ToolProbe, type ToolStatus } from "../domain/tools.js";
 import type { ServerLifecycle } from "../services/lifecycle.js";
 

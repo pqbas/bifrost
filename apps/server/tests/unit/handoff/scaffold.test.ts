@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { Diagram, DiagramNode, TerraformFile } from "@bifrost/shared";
-import { saveDiagram } from "../../../src/features/diagram/services/diagram.js";
-import { getHandoff } from "../../../src/features/handoff/services/handoff.js";
-import { FakeDiagramRepository, FakeProjectRepository, FakeUnitOfWork, project } from "../../fakes.js";
-import { edge, emptyWorkspace, node } from "../../fixtures.js";
+import { saveDiagram } from "#server/features/diagram/services/diagram.js";
+import { getHandoff } from "#server/features/handoff/services/handoff.js";
+import { FakeDiagramRepository, FakeProjectRepository, FakeUnitOfWork, project } from "#tests/fakes.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const withNodes = (nodes: Diagram["nodes"], edges: Diagram["edges"] = []): Diagram => ({ ...emptyWorkspace(), name: "Shop", nodes, edges });
 const withProps = (n: DiagramNode, properties: DiagramNode["properties"]): DiagramNode => ({ ...n, properties } as DiagramNode);

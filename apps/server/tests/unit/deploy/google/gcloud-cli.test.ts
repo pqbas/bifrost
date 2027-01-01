@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { chmod, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { GcloudCli, GcloudSecrets, type Fetch } from "../../../../src/features/deploy/google/adapters/gcloud-cli.js";
-import { DomainError } from "../../../../src/shared/errors.js";
+import { GcloudCli, GcloudSecrets, type Fetch } from "#server/features/deploy/google/adapters/gcloud-cli.js";
+import { DomainError } from "#server/shared/errors.js";
 
 const TOKEN = "ya29.test-token";
 const KEY = "sk-live-do-not-leak";

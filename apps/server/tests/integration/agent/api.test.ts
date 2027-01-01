@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { AGENT_API, AGENT_CLIENT_HEADER, AGENT_SESSION_HEADER, type AgentSetupResponse, type AgentStatusResponse, type ProjectResponse } from "@bifrost/shared";
-import type { AgentInstall } from "../../../src/features/agent/domain.js";
-import { AgentPresence } from "../../../src/features/agent/presence.js";
-import { createApp } from "../../../src/main.js";
-import { FakeUnitOfWork } from "../../fakes.js";
+import type { AgentInstall } from "#server/features/agent/domain.js";
+import { AgentPresence } from "#server/features/agent/presence.js";
+import { createApp } from "#server/main.js";
+import { FakeUnitOfWork } from "#tests/fakes.js";
 
 const install: AgentInstall = {
   bunBin: "/opt/bun/bin/bun",

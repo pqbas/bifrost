@@ -1,4 +1,4 @@
-import type { Diagram } from "../../../shared/diagram.js";
+import type { Diagram } from "#server/shared/diagram.js";
 
 export type { Diagram };
 

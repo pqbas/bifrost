@@ -1,6 +1,6 @@
 import { locksGcpTarget, type Deployment, type GcpIdentity, type GcpTarget } from "@bifrost/shared";
-import { Conflict } from "../../../../shared/errors.js";
-import type { CloudRules } from "../../domain/cloud-rules.js";
+import { Conflict } from "#server/shared/errors.js";
+import type { CloudRules } from "#server/features/deploy/domain/cloud-rules.js";
 
 export const GCP_REQUIRED = "gcp must be the confirmed {account, project, region}";
 

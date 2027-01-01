@@ -1,5 +1,5 @@
 import { cloudOfKind, settingsOf } from "@bifrost/shared";
-import { googleSide } from "../../../../blocks/google/side.js";
+import { googleSide } from "#server/blocks/google/side.js";
 import { accessGrant } from "../access.js";
 import { attr, block, comment, raw, str, type Item, type Value } from "../hcl.js";
 import type { Chunk, Connection, NamedNode, Topology } from "../model.js";

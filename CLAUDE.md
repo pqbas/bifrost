@@ -27,6 +27,7 @@ Local app to draw, deploy and watch AWS architecture on one diagram. See `README
 - **Terraform is BUSL:** never bundle or redistribute its binary.
 - **Untouchable:** don't edit `art/`, `logo.gif` or `README.md` unless asked.
 - **No side-stripe callouts:** never style a notice with a colored `border-left` or `border-right` accent.
+- **Server imports:** import server modules with `#server/…`, never with `../../` or deeper.
 
 ## Shipping
 

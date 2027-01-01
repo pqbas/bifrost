@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type { Diagram, DiagramNode, TerraformFile } from "@bifrost/shared";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { toIdentifier } from "../../../src/features/terraform/domain/names.js";
-import { edge, emptyWorkspace, node, orderPipeline } from "../../fixtures.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { toIdentifier } from "#server/features/terraform/domain/names.js";
+import { edge, emptyWorkspace, node, orderPipeline } from "#tests/fixtures.js";
 
 const file = (files: TerraformFile[], name: string): string => {
   const f = files.find((x) => x.name === name);

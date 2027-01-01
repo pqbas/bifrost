@@ -1,6 +1,6 @@
-import type { SimulatedCloud } from "../../adapters/simulated-cloud.js";
-import type { SimProblem } from "../../adapters/simulated-terraform.js";
-import { strings } from "../../check/domain/json.js";
+import type { SimulatedCloud } from "#server/features/deploy/adapters/simulated-cloud.js";
+import type { SimProblem } from "#server/features/deploy/adapters/simulated-terraform.js";
+import { strings } from "#server/features/deploy/check/domain/json.js";
 import { BILLING_NOT_FOUND } from "../domain/billing-failure.js";
 
 const REFUSAL = `Billing must be enabled for activation of service(s) to proceed. ${BILLING_NOT_FOUND} (simulated)`;

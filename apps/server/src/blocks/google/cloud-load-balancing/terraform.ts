@@ -1,12 +1,12 @@
 import { shortHash } from "@bifrost/shared";
-import { attr, block, bool, comment, list, raw, str, strList, type Item, type Value } from "../../../features/terraform/domain/hcl.js";
-import { serviceName } from "../../../features/terraform/domain/google/compute.js";
-import { GCP_REGION } from "../../../features/terraform/domain/google/names.js";
-import { googleResource } from "../../../features/terraform/domain/google/resources.js";
-import type { Connection, NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { outgoing, ref, settings, title } from "../../../features/terraform/domain/topology.js";
+import { attr, block, bool, comment, list, raw, str, strList, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import { serviceName } from "#server/features/terraform/domain/google/compute.js";
+import { GCP_REGION } from "#server/features/terraform/domain/google/names.js";
+import { googleResource } from "#server/features/terraform/domain/google/resources.js";
+import type { Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { outgoing, ref, settings, title } from "#server/features/terraform/domain/topology.js";
 import { GoogleBlockTerraform, type GoogleTerraformConnections } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 const HTTPS_PORT = "443";
 

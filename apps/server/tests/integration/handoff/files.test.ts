@@ -3,15 +3,15 @@ import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { HandoffResponse, OpenFolderResponse } from "@bifrost/shared";
-import { FileDeployWorkspace } from "../../../src/features/deploy/adapters/workspace.js";
-import { saveDiagram } from "../../../src/features/diagram/services/diagram.js";
-import { FileHandoffBundle } from "../../../src/features/handoff/adapters/file-store.js";
-import type { FolderOpener } from "../../../src/features/handoff/domain/ports.js";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { createProject } from "../../../src/features/projects/service.js";
-import { createApp } from "../../../src/main.js";
-import { FileUnitOfWork } from "../../../src/storage/uow.js";
-import { orderPipeline } from "../../fixtures.js";
+import { FileDeployWorkspace } from "#server/features/deploy/adapters/workspace.js";
+import { saveDiagram } from "#server/features/diagram/services/diagram.js";
+import { FileHandoffBundle } from "#server/features/handoff/adapters/file-store.js";
+import type { FolderOpener } from "#server/features/handoff/domain/ports.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { createProject } from "#server/features/projects/service.js";
+import { createApp } from "#server/main.js";
+import { FileUnitOfWork } from "#server/storage/uow.js";
+import { orderPipeline } from "#tests/fixtures.js";
 
 let dir = "";
 beforeEach(async () => {

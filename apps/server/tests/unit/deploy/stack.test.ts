@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { emptyDiagram, NOTHING_MISSING, UNKNOWN_MISSING, type PlannedResource, type RunAdoption, type RunStep, type StepId, type StepStatus } from "@bifrost/shared";
-import type { StoredRun } from "../../../src/features/deploy/domain/ports.js";
-import { normalizeRun } from "../../../src/features/deploy/domain/pipeline.js";
-import { projectStack, runsToKeep, touchedCloud, type StackInput } from "../../../src/features/deploy/domain/stack.js";
+import type { StoredRun } from "#server/features/deploy/domain/ports.js";
+import { normalizeRun } from "#server/features/deploy/domain/pipeline.js";
+import { projectStack, runsToKeep, touchedCloud, type StackInput } from "#server/features/deploy/domain/stack.js";
 
 const AT = "2026-12-01T10:00:00.000Z";
 const step = (id: StepId, status: StepStatus): RunStep => ({ id, status, startedAt: status === "skipped" || status === "pending" ? null : AT, finishedAt: null });

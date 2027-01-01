@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { cloudOfResourceType, type CloudProvider } from "@bifrost/shared";
-import { writeFileAtomically } from "../../../storage/project-folders.js";
+import { writeFileAtomically } from "#server/storage/project-folders.js";
 import { resolveName } from "../check/domain/generated-names.js";
 import { isRecord, records, strings, text, type JsonRecord } from "../check/domain/json.js";
 import type { ScannedResource } from "../check/domain/scan.js";

@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { declaredResources } from "../../../../src/features/deploy/check/domain/declared.js";
-import { scanResources } from "../../../../src/features/deploy/check/domain/scan.js";
-import { generateTerraform } from "../../../../src/features/terraform/domain/generate.js";
-import { edge, emptyWorkspace, node } from "../../../fixtures.js";
+import { declaredResources } from "#server/features/deploy/check/domain/declared.js";
+import { scanResources } from "#server/features/deploy/check/domain/scan.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 test("keeps the properties that Terraform sets, without values or ignored ones", () => {
   const content = [

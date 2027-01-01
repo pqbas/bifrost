@@ -1,5 +1,5 @@
 import { DEFAULT_AWS_PROFILE, type AwsIdentity, type AwsTarget, type CloudProvider } from "@bifrost/shared";
-import { SimulatedSecrets } from "../../adapters/simulated-secrets.js";
+import { SimulatedSecrets } from "#server/features/deploy/adapters/simulated-secrets.js";
 import type { AwsAccounts, SecretValues } from "../domain/ports.js";
 
 const SIMULATED_ACCOUNT = "123456789012";

@@ -1,5 +1,5 @@
 import type { DeployLogEvent, DeployStatusResponse, LogLine } from "@bifrost/shared";
-import { defaultServerLog, loggedMessage, type ServerLog } from "../../../log/server-log.js";
+import { defaultServerLog, loggedMessage, type ServerLog } from "#server/log/server-log.js";
 import { LOG_LINES_KEPT } from "../domain/rules.js";
 import type { DeployWorkspace } from "../domain/ports.js";
 

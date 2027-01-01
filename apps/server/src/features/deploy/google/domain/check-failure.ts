@@ -1,6 +1,6 @@
 import type { CloudCheckCode } from "@bifrost/shared";
-import { DomainError } from "../../../../shared/errors.js";
-import { CloudCheckFailure } from "../../check/domain/failures.js";
+import { DomainError } from "#server/shared/errors.js";
+import { CloudCheckFailure } from "#server/features/deploy/check/domain/failures.js";
 import { GoogleCheckFailed } from "./errors.js";
 
 export function googleCheckFailure(err: unknown, binary: string): CloudCheckFailure {

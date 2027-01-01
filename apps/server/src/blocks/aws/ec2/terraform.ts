@@ -1,15 +1,15 @@
 import { CODE_DIR, EC2_USER_DATA_FILE, isArmInstanceType } from "@bifrost/shared";
-import { codeFolder, codePathValue, missingFile } from "../../../features/terraform/domain/code.js";
-import { accessEnvironment } from "../../../features/terraform/domain/compute.js";
-import { accessStatements } from "../../../features/terraform/domain/aws/compute.js";
-import { attr, block, bool, call, comment, list, raw, str, type Item, type Value } from "../../../features/terraform/domain/hcl.js";
-import { managedPolicy, roleResources } from "../../../features/terraform/domain/aws/iam.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { ingressFromInternet, securityGroup, securityGroupId, subnetsInZonesOffering } from "../../../features/terraform/domain/aws/network.js";
-import { ref, resource, settings, title } from "../../../features/terraform/domain/topology.js";
-import { tags } from "../../../features/terraform/domain/aws/resources.js";
+import { codeFolder, codePathValue, missingFile } from "#server/features/terraform/domain/code.js";
+import { accessEnvironment } from "#server/features/terraform/domain/compute.js";
+import { accessStatements } from "#server/features/terraform/domain/aws/compute.js";
+import { attr, block, bool, call, comment, list, raw, str, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import { managedPolicy, roleResources } from "#server/features/terraform/domain/aws/iam.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { ingressFromInternet, securityGroup, securityGroupId, subnetsInZonesOffering } from "#server/features/terraform/domain/aws/network.js";
+import { ref, resource, settings, title } from "#server/features/terraform/domain/topology.js";
+import { tags } from "#server/features/terraform/domain/aws/resources.js";
 import { AwsBlockTerraform, type AwsNeed } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 const SSM_CORE_POLICY = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore";
 export const ENV_FILE = "/etc/bifrost/app.env";

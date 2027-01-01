@@ -3,9 +3,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SystemInfoResponse, ToolsResponse } from "@bifrost/shared";
-import { createApp } from "../../../src/main.js";
-import { ServerLifecycle } from "../../../src/features/system/services/lifecycle.js";
-import { FakeUnitOfWork } from "../../fakes.js";
+import { createApp } from "#server/main.js";
+import { ServerLifecycle } from "#server/features/system/services/lifecycle.js";
+import { FakeUnitOfWork } from "#tests/fakes.js";
 
 const stops: boolean[] = [];
 let dir = "";

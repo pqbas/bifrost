@@ -1,4 +1,4 @@
-import type { Escaper } from "../../../shared/escape.js";
+import type { Escaper } from "#server/shared/escape.js";
 
 export type TemplateValue = string | number | boolean | undefined | TemplateView[];
 export interface TemplateView {

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DEPLOY_DIR, STATE_FILE } from "../../adapters/workspace.js";
+import { DEPLOY_DIR, STATE_FILE } from "#server/features/deploy/adapters/workspace.js";
 import { isRecord, records, text, type JsonRecord } from "../domain/json.js";
 import type { StateResource } from "../domain/model.js";
 import type { RecordedState, TrackedState } from "../domain/ports.js";

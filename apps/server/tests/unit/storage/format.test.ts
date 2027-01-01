@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DataFromNewerVersion, ensureDataFormat, FORMAT_FILE, type Migration } from "../../../src/storage/format.js";
+import { DataFromNewerVersion, ensureDataFormat, FORMAT_FILE, type Migration } from "#server/storage/format.js";
 
 const dirs: string[] = [];
 async function root(): Promise<string> {

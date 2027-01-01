@@ -1,15 +1,15 @@
 import { cloudFunctionsFamily } from "@bifrost/shared";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { settings } from "../../../features/terraform/domain/topology.js";
-import { title as plainTitle, type Place } from "../../../features/handoff/domain/context.js";
-import { bullet, code, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
-import { json } from "../../../features/handoff/domain/events.js";
-import type { Starter } from "../../../features/handoff/domain/model.js";
-import { renderTemplate } from "../../../features/handoff/domain/template.js";
-import { jsComment, pyDocstring } from "../../../shared/escape.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
+import { title as plainTitle, type Place } from "#server/features/handoff/domain/context.js";
+import { bullet, code, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import { json } from "#server/features/handoff/domain/events.js";
+import type { Starter } from "#server/features/handoff/domain/model.js";
+import { renderTemplate } from "#server/features/handoff/domain/template.js";
+import { jsComment, pyDocstring } from "#server/shared/escape.js";
 import { computeDoc, computeEnv, computeSummary, readsSecrets } from "../compute-docs.js";
 import { GoogleBlockHandoff } from "../contract.js";
-import type { EnvMeanings } from "../../contract/handoff.js";
+import type { EnvMeanings } from "#server/blocks/contract/handoff.js";
 import nodeTemplate from "./index.mjs.tmpl" with { type: "text" };
 import pythonTemplate from "./main.py.tmpl" with { type: "text" };
 

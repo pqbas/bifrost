@@ -1,11 +1,11 @@
 import { bedrockModelParts } from "@bifrost/shared";
-import { comment, lit, str, type Item, type Value } from "../../../features/terraform/domain/hcl.js";
-import { grantedBy, unusedAccessTarget } from "../../../features/terraform/domain/aws/compute.js";
-import { statement, statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
-import { settings } from "../../../features/terraform/domain/topology.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
+import { comment, lit, str, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import { grantedBy, unusedAccessTarget } from "#server/features/terraform/domain/aws/compute.js";
+import { statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import { AwsBlockTerraform, type AwsAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 class BedrockTerraform extends AwsBlockTerraform {
   resources(t: Topology, n: NamedNode): Item[] {

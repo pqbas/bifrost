@@ -1,5 +1,5 @@
 import { codeSlug, handoffModeOf } from "@bifrost/shared";
-import type { NamedNode } from "../../terraform/domain/model.js";
+import type { NamedNode } from "#server/features/terraform/domain/model.js";
 import { isCodeSlug, type CodeManifest } from "./model.js";
 
 export function assignSlugs(nodes: readonly NamedNode[], manifest: CodeManifest, existingFolders: readonly string[]): Map<string, string> {

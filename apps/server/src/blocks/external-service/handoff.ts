@@ -1,9 +1,9 @@
 import { cloudOfKind, DEFAULT_PROVIDER, externalServiceBaseUrl, externalServiceKeyLabel, externalServiceLabel, type CloudProvider, type RuntimeFamily } from "@bifrost/shared";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
-import { incoming, settings } from "../../features/terraform/domain/topology.js";
-import { title as plainTitle, type TriggerKind } from "../../features/handoff/domain/context.js";
-import { bullet, code, header, identity, sections, statusLine, title, todo, type DocInput } from "../../features/handoff/domain/doc-kit.js";
-import { markdown } from "../../shared/escape.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, settings } from "#server/features/terraform/domain/topology.js";
+import { title as plainTitle, type TriggerKind } from "#server/features/handoff/domain/context.js";
+import { bullet, code, header, identity, sections, statusLine, title, todo, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import { markdown } from "#server/shared/escape.js";
 import { BlockHandoff, type EnvMeanings, type HintBuilder, type SdkHints } from "../contract/handoff.js";
 import { allServiceClouds, cloudsOfService, EXTERNAL_SERVICE_CLOUDS, partsOfService } from "./clouds.js";
 import type { CloudWords } from "./model.js";

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { BLOCK_KINDS, checkConnection, cloudOfKind, parseDiagram, runTargets, type BlockKind, type ConnectionKind, type Diagram } from "@bifrost/shared";
-import { edge, emptyWorkspace, node } from "../../../fixtures.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const COMPUTE: BlockKind[] = ["cloudRun", "cloudFunctions"];
 

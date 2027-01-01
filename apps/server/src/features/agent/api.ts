@@ -1,8 +1,8 @@
 import type { Context, Hono, MiddlewareHandler } from "hono";
 import { streamSSE } from "hono/streaming";
 import { AGENT_API, AGENT_PING_EVENT, AGENT_STATUS_EVENT } from "@bifrost/shared";
-import { InvalidInput } from "../../shared/errors.js";
-import type { UnitOfWork } from "../../shared/uow.js";
+import { InvalidInput } from "#server/shared/errors.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
 import type { AgentInstall } from "./domain.js";
 import type { AgentPresence } from "./presence.js";
 import { callerOf, isSessionId, toSetupOut, toStatusOut } from "./schemas.js";

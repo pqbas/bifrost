@@ -1,15 +1,15 @@
 import { CODE_DIR, handlerParts, lambdaEntryCandidates, runtimeFamily, type LambdaSettings } from "@bifrost/shared";
-import { codeFolder, codePathValue, missingFile, zipExcludes } from "../../../features/terraform/domain/code.js";
-import { accessEnvironment } from "../../../features/terraform/domain/compute.js";
-import { accessStatements } from "../../../features/terraform/domain/aws/compute.js";
-import { attr, block, bool, comment, list, lit, num, obj, raw, str, type Item, type Value } from "../../../features/terraform/domain/hcl.js";
-import { managedPolicy, roleResources, statement, statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
+import { codeFolder, codePathValue, missingFile, zipExcludes } from "#server/features/terraform/domain/code.js";
+import { accessEnvironment } from "#server/features/terraform/domain/compute.js";
+import { accessStatements } from "#server/features/terraform/domain/aws/compute.js";
+import { attr, block, bool, comment, list, lit, num, obj, raw, str, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import { managedPolicy, roleResources, statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
 import { HTTP_API_INTEGRATION_TIMEOUT_SECONDS } from "../api-gateway/terraform.js";
-import { DEFAULT_SUBNET_IDS, reachesPrivateNetwork, securityGroup, securityGroupId } from "../../../features/terraform/domain/aws/network.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { incoming, interp, outgoing, ref, settings, title } from "../../../features/terraform/domain/topology.js";
+import { DEFAULT_SUBNET_IDS, reachesPrivateNetwork, securityGroup, securityGroupId } from "#server/features/terraform/domain/aws/network.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, interp, outgoing, ref, settings, title } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsAccessGrant, type AwsNeed } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 const VPC_ACCESS_POLICY = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole";
 

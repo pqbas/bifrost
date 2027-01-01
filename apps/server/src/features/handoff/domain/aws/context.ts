@@ -1,5 +1,5 @@
-import { awsSide } from "../../../../blocks/aws/side.js";
-import type { NamedNode } from "../../../terraform/domain/model.js";
+import { awsSide } from "#server/blocks/aws/side.js";
+import type { NamedNode } from "#server/features/terraform/domain/model.js";
 import { physical, type Place } from "../context.js";
 
 export type AwsTriggerKind = "http" | "alb" | "sqs" | "sns" | "eventbridge" | "s3" | "sfn" | "invoke";

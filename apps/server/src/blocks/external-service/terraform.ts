@@ -1,7 +1,7 @@
 import { cloudOfKind, DEFAULT_PROVIDER, externalServiceBaseUrl, externalServiceLabel, type CloudProvider } from "@bifrost/shared";
-import { lit, type Item, type Value } from "../../features/terraform/domain/hcl.js";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
-import { settings } from "../../features/terraform/domain/topology.js";
+import { lit, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
 import { BlockTerraform, type CommonNeed, type Output } from "../contract/terraform.js";
 import type { AccessGrant } from "../model.js";
 import { EXTERNAL_SERVICE_CLOUDS, partsOfService } from "./clouds.js";

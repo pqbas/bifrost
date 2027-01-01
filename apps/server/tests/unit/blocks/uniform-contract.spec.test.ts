@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import { allowedTargets, BLOCK_KINDS, emptyDiagram, kindsOfProvider, parseBlockProperties, propertyFields, type BlockKind, type Diagram, type DiagramNode, type PropertyField } from "@bifrost/shared";
-import { emptyManifest } from "../../../src/features/handoff/domain/model.js";
-import { planHandoff } from "../../../src/features/handoff/domain/sync.js";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
+import { emptyManifest } from "#server/features/handoff/domain/model.js";
+import { planHandoff } from "#server/features/handoff/domain/sync.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
 
 const STRINGS: Record<string, string> = {
   stageName: "prod",

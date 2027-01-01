@@ -1,5 +1,5 @@
 import { BLOCK_NAME_MAX, blockLabel, kebab, pascal, physicalName, snakeCase, toIdentifier, DEFAULT_PROJECT, uniqueBlockIdentifiers, sanitizeNameText, type DiagramNode } from "@bifrost/shared";
-import { terraformProviderOf } from "../../../blocks/providers.js";
+import { terraformProviderOf } from "#server/blocks/providers.js";
 import type { NamedNode } from "./model.js";
 
 export { kebab, pascal, snakeCase, toIdentifier };

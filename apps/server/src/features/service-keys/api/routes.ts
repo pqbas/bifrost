@@ -1,9 +1,9 @@
 import type { Context, Hono } from "hono";
 import { API, SERVICE_KEYS_API } from "@bifrost/shared";
-import { idParam, readJsonBody } from "../../../http-input.js";
-import { Forbidden, InvalidInput } from "../../../shared/errors.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
-import { callerOf } from "../../agent/schemas.js";
+import { idParam, readJsonBody } from "#server/http-input.js";
+import { Forbidden, InvalidInput } from "#server/shared/errors.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
+import { callerOf } from "#server/features/agent/schemas.js";
 import { parseSaveKeyBody, type ServiceKeyStore } from "../domain/model.js";
 import { keyStatus, removeKey, saveKey } from "../services/keys.js";
 

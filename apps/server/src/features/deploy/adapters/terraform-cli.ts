@@ -1,5 +1,5 @@
 import { mkdir } from "node:fs/promises";
-import { InvalidState } from "../../../shared/errors.js";
+import { InvalidState } from "#server/shared/errors.js";
 import { terraformEnv } from "./process-env.js";
 import type { TerraformCommand, TerraformInvocation, TerraformResult, TerraformRunner } from "../domain/ports.js";
 

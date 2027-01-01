@@ -1,6 +1,6 @@
 import type { Diagram, ExternalServiceId, ServiceKeysResponse } from "@bifrost/shared";
-import { newDiagramIfMissing } from "../../../shared/diagram.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
+import { newDiagramIfMissing } from "#server/shared/diagram.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
 import { checkRef, externalServices, keyRefOf, staleAfter, type ServiceKeyStore } from "../domain/model.js";
 
 type Blocks = Pick<Diagram, "nodes">;

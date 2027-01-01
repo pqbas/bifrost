@@ -1,5 +1,5 @@
-import { NotFound } from "../../shared/errors.js";
-import type { UnitOfWork } from "../../shared/uow.js";
+import { NotFound } from "#server/shared/errors.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
 import { buildSetup, describeAgentRequest, type AgentInstall, type AgentSetup, type ObservedRequest } from "./domain.js";
 import type { AgentPresence } from "./presence.js";
 

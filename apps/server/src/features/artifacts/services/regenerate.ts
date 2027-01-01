@@ -1,9 +1,9 @@
-import type { Diagram } from "../../../shared/diagram.js";
-import type { Repositories } from "../../../shared/uow.js";
-import { planHandoff } from "../../handoff/domain/sync.js";
-import { syncHandoff, type SyncedHandoff } from "../../handoff/services/sync-handoff.js";
-import { generateTerraform } from "../../terraform/domain/generate.js";
-import type { TerraformProject } from "../../terraform/domain/model.js";
+import type { Diagram } from "#server/shared/diagram.js";
+import type { Repositories } from "#server/shared/uow.js";
+import { planHandoff } from "#server/features/handoff/domain/sync.js";
+import { syncHandoff, type SyncedHandoff } from "#server/features/handoff/services/sync-handoff.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import type { TerraformProject } from "#server/features/terraform/domain/model.js";
 
 export interface Artifacts {
   terraform: TerraformProject;

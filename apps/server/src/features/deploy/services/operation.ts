@@ -1,5 +1,5 @@
 import type { LogLevel, LogLine, StepId } from "@bifrost/shared";
-import type { ServiceKeyStore } from "../../service-keys/domain/model.js";
+import type { ServiceKeyStore } from "#server/features/service-keys/domain/model.js";
 import type { OwnershipProof } from "../adoption/services/ownership-proof.js";
 import type { DeployWorkspace, StoredRun, TerraformRunner } from "../domain/ports.js";
 import type { DeployClouds } from "./deploy-clouds.js";

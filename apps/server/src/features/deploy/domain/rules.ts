@@ -13,8 +13,8 @@ import {
   type ResourceStatus,
   type TerraformWarning,
 } from "@bifrost/shared";
-import { Conflict, InvalidInput } from "../../../shared/errors.js";
-import type { DeployTarget } from "../../handoff/domain/model.js";
+import { Conflict, InvalidInput } from "#server/shared/errors.js";
+import type { DeployTarget } from "#server/features/handoff/domain/model.js";
 import type { Confirmation } from "./cloud-rules.js";
 import { CLOUD_RULES } from "./clouds.js";
 

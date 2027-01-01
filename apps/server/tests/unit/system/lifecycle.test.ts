@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ServerLifecycle } from "../../../src/features/system/services/lifecycle.js";
+import { ServerLifecycle } from "#server/features/system/services/lifecycle.js";
 
 describe("ServerLifecycle", () => {
   test("an idle server stops at once when drained", () => {

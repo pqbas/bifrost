@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { defaultSimulatedName, type SimulatedIdentity } from "../../adapters/simulated-cloud.js";
-import { SIMULATED_STATE_FILE } from "../../adapters/simulated-terraform.js";
-import { DEPLOY_DIR } from "../../adapters/workspace.js";
+import { defaultSimulatedName, type SimulatedIdentity } from "#server/features/deploy/adapters/simulated-cloud.js";
+import { SIMULATED_STATE_FILE } from "#server/features/deploy/adapters/simulated-terraform.js";
+import { DEPLOY_DIR } from "#server/features/deploy/adapters/workspace.js";
 import { isRecord, records, text } from "../domain/json.js";
 import type { StateResource } from "../domain/model.js";
 import type { RecordedState, TrackedState } from "../domain/ports.js";

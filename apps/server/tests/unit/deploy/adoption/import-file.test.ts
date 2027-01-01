@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { cloudOfResourceType, type AdoptedResource } from "@bifrost/shared";
-import { importFile } from "../../../../src/features/deploy/adoption/domain/import-file.js";
+import { importFile } from "#server/features/deploy/adoption/domain/import-file.js";
 import { storedRun } from "./runs.js";
 
 const RUN = storedRun({ clouds: ["aws", "gcp"], gcp: { account: "ana@example.com", project: "shop-dev", region: "us-central1" } });

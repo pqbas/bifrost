@@ -1,14 +1,14 @@
 import { cloudOfKind, DEFAULT_AWS_REGION, DEFAULT_PROVIDER, projectSlug, settingsOf, SUGGESTED_GCP_REGION, type CloudProvider, type EnvVar } from "@bifrost/shared";
-import { handoffConnection, serverBlock } from "../../../blocks/registry.js";
-import { accessGrant } from "../../terraform/domain/access.js";
-import type { Connection, NamedNode, Topology } from "../../terraform/domain/model.js";
-import { incoming, outgoing, title } from "../../terraform/domain/topology.js";
+import { handoffConnection, serverBlock } from "#server/blocks/registry.js";
+import { accessGrant } from "#server/features/terraform/domain/access.js";
+import type { Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, outgoing, title } from "#server/features/terraform/domain/topology.js";
 import { SAMPLE_ACCOUNT, type AwsTriggerKind } from "./aws/context.js";
 import { CLOUD_DOCS } from "./clouds.js";
 import type { GoogleTriggerKind } from "./google/context.js";
 import type { DeployTarget } from "./model.js";
 
-export { title } from "../../terraform/domain/topology.js";
+export { title } from "#server/features/terraform/domain/topology.js";
 
 export interface Place {
   project: string;

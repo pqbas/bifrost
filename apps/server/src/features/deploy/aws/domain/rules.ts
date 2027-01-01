@@ -8,9 +8,9 @@ import {
   type Deployment,
   type Diagram,
 } from "@bifrost/shared";
-import { Conflict, InvalidInput } from "../../../../shared/errors.js";
-import type { CloudRules } from "../../domain/cloud-rules.js";
-import { hasResourcesIn } from "../../domain/deployment.js";
+import { Conflict, InvalidInput } from "#server/shared/errors.js";
+import type { CloudRules } from "#server/features/deploy/domain/cloud-rules.js";
+import { hasResourcesIn } from "#server/features/deploy/domain/deployment.js";
 
 export const ACCOUNT_REQUIRED = "account must be the confirmed 12-digit AWS account id";
 

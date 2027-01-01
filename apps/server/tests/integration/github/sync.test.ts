@@ -3,9 +3,9 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GITHUB_API, type CollaboratorsResponse, type ErrorResponse, type GitHubOwnersResponse, type GitHubStatusResponse } from "@bifrost/shared";
-import { FileDeployWorkspace } from "../../../src/features/deploy/adapters/workspace.js";
-import { saveDiagram } from "../../../src/features/diagram/services/diagram.js";
-import { orderPipeline } from "../../fixtures.js";
+import { FileDeployWorkspace } from "#server/features/deploy/adapters/workspace.js";
+import { saveDiagram } from "#server/features/diagram/services/diagram.js";
+import { orderPipeline } from "#tests/fixtures.js";
 import { git, json, setup, type SyncBody } from "./helpers.js";
 
 let dir = "";

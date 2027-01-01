@@ -1,10 +1,10 @@
 import type { GcpTarget, TerraformFile } from "@bifrost/shared";
-import { GOOGLE_PROJECT_ID_LABEL } from "../../../../blocks/google/provider.js";
-import type { CloudDrift } from "../../check/adapters/terraform-drift.js";
-import { expectedNames } from "../../check/domain/generated-names.js";
-import { isRecord, records, text, type JsonRecord } from "../../check/domain/json.js";
-import type { CloudFindings, ExpectedResource, FoundOrphan, TrackedResource } from "../../check/domain/model.js";
-import type { CheckInput, CloudReader } from "../../check/domain/ports.js";
+import { GOOGLE_PROJECT_ID_LABEL } from "#server/blocks/google/provider.js";
+import type { CloudDrift } from "#server/features/deploy/check/adapters/terraform-drift.js";
+import { expectedNames } from "#server/features/deploy/check/domain/generated-names.js";
+import { isRecord, records, text, type JsonRecord } from "#server/features/deploy/check/domain/json.js";
+import type { CloudFindings, ExpectedResource, FoundOrphan, TrackedResource } from "#server/features/deploy/check/domain/model.js";
+import type { CheckInput, CloudReader } from "#server/features/deploy/check/domain/ports.js";
 import { googleTerraformFailure, isApiDisabled } from "../domain/check-failure.js";
 import type { GoogleAccounts } from "../domain/ports.js";
 import { isServiceDisabled, type Fetch } from "./gcloud-cli.js";

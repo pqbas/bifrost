@@ -1,5 +1,5 @@
 import { CODE_DIR, HANDOFF_FILE } from "@bifrost/shared";
-import { MANIFEST_FILE, type CodeSnapshot } from "../../handoff/domain/model.js";
+import { MANIFEST_FILE, type CodeSnapshot } from "#server/features/handoff/domain/model.js";
 import type { ChangedPath } from "./model.js";
 
 export const GITIGNORE_FILE = ".gitignore";

@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { allowedTargets, BLOCK_KINDS, cloudOfKind, emptyDiagram, kindsOfProvider, type BlockKind, type Diagram, type DiagramNode } from "@bifrost/shared";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { terraformBin, TerraformValidator, VALIDATE_TIMEOUT_MS } from "../../terraform-validator.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { terraformBin, TerraformValidator, VALIDATE_TIMEOUT_MS } from "#tests/terraform-validator.js";
 
 const nodeOf = (kind: BlockKind, id: string = kind): DiagramNode => ({
   id,

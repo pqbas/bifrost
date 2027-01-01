@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { ErrorResponse, ProjectListResponse, ProjectResponse, PutDiagramResponse, TerraformResponse } from "@bifrost/shared";
-import { createApp } from "../../src/main.js";
+import { createApp } from "#server/main.js";
 import { FakeUnitOfWork } from "../fakes.js";
 import { orderPipeline } from "../fixtures.js";
 

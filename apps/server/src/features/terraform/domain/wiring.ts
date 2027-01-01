@@ -1,5 +1,5 @@
 import { BLOCKS, checkConnection, externalServiceClouds, type Diagram, type DiagramEdge } from "@bifrost/shared";
-import { terraformProviderOf } from "../../../blocks/providers.js";
+import { terraformProviderOf } from "#server/blocks/providers.js";
 import type { Connection, NamedNode, Rejection, Topology } from "./model.js";
 import { nameNodes } from "./names.js";
 

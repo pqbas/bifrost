@@ -1,8 +1,8 @@
 import { SUGGESTED_GCP_REGION, type CloudProvider, type GcpBilling, type GcpIdentity, type GcpProject, type GcpProjectsResponse, type GcpTarget } from "@bifrost/shared";
-import { sleep } from "../../../../shared/abort.js";
-import type { SimulatedCloud } from "../../adapters/simulated-cloud.js";
-import { SimulatedSecrets } from "../../adapters/simulated-secrets.js";
-import { isRecord } from "../../check/domain/json.js";
+import { sleep } from "#server/shared/abort.js";
+import type { SimulatedCloud } from "#server/features/deploy/adapters/simulated-cloud.js";
+import { SimulatedSecrets } from "#server/features/deploy/adapters/simulated-secrets.js";
+import { isRecord } from "#server/features/deploy/check/domain/json.js";
 import { googleErrors } from "../domain/errors.js";
 import type { CloudSqlPasswords, GoogleAccounts, GoogleSecretValues } from "../domain/ports.js";
 import { SimulatedCloudSqlPasswords, type SimulatedSqlStore, type SqlPasswordFailure } from "./simulated-cloud-sql.js";

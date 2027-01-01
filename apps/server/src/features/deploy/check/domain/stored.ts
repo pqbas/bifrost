@@ -1,5 +1,5 @@
 import { CLOUD_IDS, isCloudProvider, type CloudCheckCode, type CloudCheckError, type SyncIssue } from "@bifrost/shared";
-import { storedGcpIdentity } from "../../google/domain/target.js";
+import { storedGcpIdentity } from "#server/features/deploy/google/domain/target.js";
 import { isRecord, records, strings, text, type JsonRecord } from "./json.js";
 import type { CloudRecord, DeclaredResource, FoundIssue, SavedCheck, SavedCloudCheck, SavedTracked } from "./model.js";
 

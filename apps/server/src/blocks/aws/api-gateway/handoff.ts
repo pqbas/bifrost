@@ -1,9 +1,9 @@
-import type { Topology, NamedNode } from "../../../features/terraform/domain/model.js";
-import { settings } from "../../../features/terraform/domain/topology.js";
-import { SAMPLE_ACCOUNT } from "../../../features/handoff/domain/aws/context.js";
-import type { Place, TriggerFact } from "../../../features/handoff/domain/context.js";
-import { title, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
-import { SAMPLE_EPOCH_MS, sampleMessage } from "../../../features/handoff/domain/events.js";
+import type { Topology, NamedNode } from "#server/features/terraform/domain/model.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
+import { SAMPLE_ACCOUNT } from "#server/features/handoff/domain/aws/context.js";
+import type { Place, TriggerFact } from "#server/features/handoff/domain/context.js";
+import { title, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import { SAMPLE_EPOCH_MS, sampleMessage } from "#server/features/handoff/domain/events.js";
 import { routeKey } from "./terraform.js";
 import { AwsBlockHandoff, type AwsHandoffConnections } from "../contract.js";
 
