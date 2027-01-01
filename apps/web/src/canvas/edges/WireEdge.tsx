@@ -1,6 +1,7 @@
 import { memo, type ReactElement } from "react";
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, useReactFlow, type EdgeProps } from "@xyflow/react";
 import type { FlowEdge, FlowNode } from "../../diagram/flow-types";
+import { Callout } from "../../design/Callout";
 import { EditableText } from "../EditableText";
 import { useEdgeWarnings } from "./edge-warnings";
 
@@ -52,12 +53,12 @@ function WireEdgeView(props: EdgeProps<FlowEdge>): ReactElement {
                 <circle cx="12" cy="19" r="1.2" />
               </svg>
             </button>
-            <div className="wire-error-tip" role="tooltip">
-              <strong>Invalid connection</strong>
+            <Callout tone="error" stack className="popover wire-error-tip" role="tooltip">
+              <strong className="callout-title">Invalid connection</strong>
               {warnings.map((w, i) => (
                 <span key={i}>{w}</span>
               ))}
-            </div>
+            </Callout>
           </div>
         )}
       </EdgeLabelRenderer>

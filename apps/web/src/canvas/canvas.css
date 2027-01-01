@@ -88,13 +88,11 @@
 .wire-error-badge svg path { fill: none; }
 .wire-error-badge:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .wire-error.selected .wire-error-badge { box-shadow: 0 0 0 2px var(--danger), 0 0 0 6px var(--danger-soft); }
-.wire-error-tip {
+.wire-error .wire-error-tip {
   display: none; position: absolute; left: 50%; top: calc(100% + 8px); pointer-events: none; transform: translateX(-50%);
-  width: max-content; max-width: 300px; padding: 8px 10px; border-radius: var(--radius-lg);
-  background: var(--bg-overlay); color: var(--fg); font-size: var(--text-sm); line-height: var(--leading); text-align: left;
-  flex-direction: column; gap: 3px; box-shadow: var(--shadow-2); border-left: 2px solid var(--danger);
+  width: max-content; max-width: 300px; text-align: left;
 }
-.wire-error-tip strong { color: var(--danger); font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
+.wire-error-tip .callout-title { font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 .wire-error:hover .wire-error-tip, .wire-error:focus-within .wire-error-tip, .wire-error.selected .wire-error-tip { display: flex; }
 
 .react-flow__controls { box-shadow: var(--shadow-2); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-panel); }
@@ -145,7 +143,5 @@ body.dragging-block, body.dragging-block * { cursor: grabbing !important; user-s
 .react-flow__connection.invalid .react-flow__connection-path { stroke: var(--danger) !important; }
 .conn-hint {
   position: absolute; left: 0; top: 0; z-index: 10; pointer-events: none;
-  width: max-content; max-width: 300px; padding: 8px 10px;
-  border-radius: var(--radius-lg); background: var(--bg-overlay); color: var(--fg); font-size: var(--text-sm); line-height: var(--leading);
-  box-shadow: var(--shadow-2); border-left: 2px solid var(--danger);
+  width: max-content; max-width: 300px;
 }

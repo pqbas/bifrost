@@ -13,6 +13,7 @@ import type { GitHubSnapshot, GitHubStore } from "./store";
 import "./github.css";
 import { PanelHeader } from "../shell/Shell";
 import { GitHubMark } from "../design/brand";
+import { Callout } from "../design/Callout";
 
 interface Props {
   store: GitHubStore;
@@ -23,14 +24,14 @@ interface Props {
 function AccountHelp({ account, onRetry, busy }: { account: GitHubAccount; onRetry: () => void; busy: boolean }): ReactElement {
   const missing = account.state === "missing";
   return (
-    <section className="gh-box warn" data-testid="github-account-help">
-      <strong>{missing ? "GitHub CLI is missing" : account.state === "logged-out" ? "Sign in to GitHub" : "GitHub isn't responding"}</strong>
+    <Callout tone="warning" stack className="gh-help" data-testid="github-account-help">
+      <strong className="callout-title">{missing ? "GitHub CLI is missing" : account.state === "logged-out" ? "Sign in to GitHub" : "GitHub isn't responding"}</strong>
       {account.state === "error" && account.detail && <p>{account.detail}</p>}
       <code>{missing ? "brew install gh" : account.state === "error" ? "gh auth status" : "gh auth login"}</code>
       <button className="btn small" onClick={onRetry} disabled={busy} data-testid="github-recheck">
         {busy ? "Checking…" : "Check again"}
       </button>
-    </section>
+    </Callout>
   );
 }
 
@@ -180,15 +181,15 @@ export function GitHubPanel({ store, state, onClose }: Props): ReactElement {
       />
       <div className="gh-scroll">
         {state.notice && (
-          <div className={`gh-notice ${state.notice.tone}`} role={state.notice.tone === "bad" ? "alert" : "status"} data-testid="github-notice">
+          <Callout tone={state.notice.tone === "bad" ? "error" : "success"} stack role={state.notice.tone === "bad" ? "alert" : "status"} data-testid="github-notice">
             <div className="gh-notice-head">
-              <strong>{state.notice.title}</strong>
+              <strong className="callout-title">{state.notice.title}</strong>
               <button className="link-btn" onClick={store.dismiss} aria-label="Dismiss">
                 ×
               </button>
             </div>
             <div>{state.notice.text}</div>
-          </div>
+          </Callout>
         )}
         {state.loadError && <div className="dp-err-text">Couldn't read GitHub status: {state.loadError}</div>}
         {account && !ready && !status?.repo && <AccountHelp account={account} onRetry={store.refresh} busy={state.refreshing} />}

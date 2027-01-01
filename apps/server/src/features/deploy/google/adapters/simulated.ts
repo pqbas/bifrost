@@ -31,7 +31,7 @@ export class SimulatedGoogle implements GoogleAccounts {
   async projects(): Promise<GcpProjectsResponse> {
     const state = await this.signedIn();
     if (state === "check-failed") throw googleErrors.checkFailed("simulated failure");
-    return { account: this.accountIn(state), projects: this.projectsIn(state) };
+    return { account: this.accountIn(state), projects: await this.projectsIn(state) };
   }
 
   async identity(target: GcpTarget | null): Promise<GcpIdentity> {
@@ -39,7 +39,7 @@ export class SimulatedGoogle implements GoogleAccounts {
     if (!target) throw googleErrors.targetMissing();
     if (state === "check-failed") throw googleErrors.checkFailed("simulated failure");
     const account = this.accountIn(state);
-    if (!this.projectsIn(state).some((p) => p.id === target.project)) throw googleErrors.projectInaccessible(account, target.project);
+    if (!(await this.projectsIn(state)).some((p) => p.id === target.project)) throw googleErrors.projectInaccessible(account, target.project);
     return { account, project: target.project, region: target.region };
   }
 
@@ -73,8 +73,17 @@ export class SimulatedGoogle implements GoogleAccounts {
     return state === "other-account" ? "other@example.com" : "simulated@example.com";
   }
 
-  private projectsIn(state: GcloudState): GcpProject[] {
-    return state === "no-access" ? [] : SIMULATED_PROJECTS.map((p) => ({ ...p }));
+  private async projectsIn(state: GcloudState): Promise<GcpProject[]> {
+    if (state === "no-access") return [];
+    const fixed = SIMULATED_PROJECTS.map((p) => ({ ...p }));
+    const added = (await this.projectsWithBilling()).filter((id) => !fixed.some((p) => p.id === id));
+    return [...fixed, ...added.map((id) => ({ id, name: id }))];
+  }
+
+  /** A broken cloud file only hides the added projects. `billing` is the one that reports it, as `unchecked`. */
+  private async projectsWithBilling(): Promise<string[]> {
+    const content = await this.options.cloud?.content().catch(() => null);
+    return isRecord(content?.billing) ? Object.keys(content.billing) : [];
   }
 }
 

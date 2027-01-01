@@ -126,16 +126,7 @@
 .dp-res.st-done .dp-state { color: var(--ok); }
 .dp-res.st-failed .dp-state, .dp-res.st-failed .dp-addr { color: var(--danger); }
 
-.dp-adoption { border: 1px solid var(--border); border-left: 3px solid var(--run); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); background: var(--bg-inset); overflow-wrap: anywhere; }
-.dp-adoption.adopted { border-left-color: var(--ok); }
-.dp-adoption.rejected, .dp-adoption.failed { border-left-color: var(--danger); }
-.dp-adoption.waiting { border-left-color: var(--warn); }
-.dp-adoption p, .dp-adoption ul { margin: 0; }
-.dp-adoption ul { padding-left: 16px; color: var(--fg-muted); font-size: var(--text-xs); }
-.dp-errors { border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); border-left: 3px solid var(--danger); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); background: var(--danger-soft); overflow-wrap: anywhere; }
-.dp-errors strong { color: var(--danger); }
-.dp-errors pre { margin: 0; white-space: pre-wrap; font: var(--text-xs) var(--font-mono); color: var(--fg); }
-.dp-note { font-size: var(--text-sm); border-left: 2px solid var(--warn); padding: 4px 10px; }
+.dp-adoption-list { padding-left: 16px; color: var(--fg-muted); font-size: var(--text-xs); }
 
 .dp-target + .dp-target { margin-top: 14px; }
 .dp-target-title { margin: 0 0 6px; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--fg-muted); }
@@ -148,8 +139,7 @@
 .dp-confirm-table dd { margin: 0; overflow-wrap: anywhere; }
 .dp-confirm-table code { font-size: var(--text-sm); }
 .dp-confirm-warn { margin: 12px 0 0; font-size: var(--text-sm); color: var(--danger); }
-.dp-billing-warn { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--warn); border-radius: var(--radius-lg); font-size: var(--text-sm); color: var(--fg); background: var(--warn-soft); overflow-wrap: anywhere; }
-.dp-billing-warn a { color: var(--accent); }
+.dp-billing { margin-top: var(--space-2); }
 .dp-arn { font-size: var(--text-xs); }
 .dp-confirm-type { margin-top: 14px; }
 .dp-select { height: var(--control-h-sm); padding: 0 24px 0 8px; font-size: var(--text-sm); color: var(--fg); background-color: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); appearance: none; cursor: pointer;

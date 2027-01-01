@@ -73,10 +73,8 @@
 .template-meta { font: var(--text-2xs) var(--font-mono); color: var(--fg-subtle); margin-top: auto; padding-top: 4px; }
 .template-name { margin-top: 16px; }
 
-.cloud-warning { border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); border-left: 3px solid var(--danger); border-radius: var(--radius-lg); padding: 12px 14px; background: var(--danger-soft); }
-.cloud-warning p { margin: 0; overflow-wrap: anywhere; }
-.cloud-warning-title { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--danger); }
-.cloud-warning .cloud-warning-where { margin-top: 3px; font: var(--text-xs) var(--font-mono); color: var(--fg-muted); }
-.cloud-warning .cloud-warning-text { margin-top: 8px; font-size: var(--text-base); line-height: var(--leading); color: var(--fg); }
+.cloud-warning-title { font-size: var(--text-md); }
+.cloud-warning-where { font: var(--text-xs) var(--font-mono); color: var(--fg-muted); }
+.cloud-warning-text { margin-top: var(--space-1); font-size: var(--text-base); }
 .dialog-actions.cloud-actions { position: static; justify-content: flex-start; margin: 14px 0 0; padding: 0; border: 0; background: none; }
 .cloud-force { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }

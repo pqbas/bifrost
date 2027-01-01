@@ -7,12 +7,12 @@ import { API, API_TOKEN_HEADER, DEPLOY_API } from "@bifrost/shared";
 import { emptyWorkspace, node } from "../../../server/tests/fixtures.js";
 
 const REPO = resolve(import.meta.dir, "../../../..");
-const SHOT = join(REPO, ".features/state/feat-aviso-de-facturacion-antes-de-desplegar/billing-warning.png");
+const SHOT = join(REPO, ".features/state/feat-style-web-replace-left-stripe-callouts-w/billing-warning.png");
 const TIMEOUT = 60_000;
 const FIRST = "sandbox-project";
 const SECOND = "simulated-project";
-const warningText = (project: string) =>
-  `The Google Cloud project ${project} has no active billing account, so this deploy will probably fail. To link one, open its billing page in the Google Cloud console, choose "Link a billing account" and select an active account.`;
+const warningText = (project: string) => `${project} has no billing account, so the deploy will fail.`;
+const LONGEST_PROJECT_ID = "bifrost-billing-test-0101-long";
 
 interface Seen {
   open: boolean;
@@ -194,15 +194,41 @@ async function choose(project: string): Promise<void> {
   await until(`${project} to be saved`, saved);
 }
 
-test("opening the Deploy dialog for a project without billing shows the exact warning naming it, a link to its billing page that opens outside, and the Deploy button stays enabled", async () => {
-  await billing({ [FIRST]: "missing" });
-  await openFor(FIRST);
+const countWarningTextLines = () =>
+  run<number>(`
+    const walker = document.createTreeWalker(document.querySelector('[data-testid="deploy-gcp-billing-warning"]'), NodeFilter.SHOW_TEXT);
+    const rects = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
+    }
+    let lines = 0;
+    let last = -Infinity;
+    for (const r of rects.sort((a, b) => a.top + a.height / 2 - (b.top + b.height / 2))) {
+      const center = r.top + r.height / 2;
+      if (center - last > r.height / 2) { lines++; last = center; }
+    }
+    return lines;`);
+
+const withoutWhitespace = (value: string) => value.replace(/\s+/g, "");
+
+test("for a project without billing with a 30-character ID, the Deploy dialog warning reads exactly '<project> has no billing account, so the deploy will fail.' plus a 'Link billing' link to its billing page (target _blank), in at most 2 lines, with Deploy enabled", async () => {
+  await billing({ [LONGEST_PROJECT_ID]: "missing" });
+  await openFor(LONGEST_PROJECT_ID);
   const shown = await seeUntil("the billing warning with an enabled Deploy button", (s) => s.warning !== null && s.canStart);
   await Bun.write(SHOT, await view!.screenshot());
-  expect({ hasText: shown.warning!.includes(warningText(FIRST)), warning: shown.warning, link: shown.link, canStart: shown.canStart }).toEqual({
-    hasText: true,
-    warning: expect.any(String),
-    link: { text: `Open the billing page of ${FIRST}`, href: `https://console.cloud.google.com/billing/linkedaccount?project=${FIRST}`, target: "_blank" },
+  const lines = await countWarningTextLines();
+  expect({
+    warning: withoutWhitespace(shown.warning!),
+    link: shown.link,
+    atMostTwoLines: lines >= 1 && lines <= 2,
+    canStart: shown.canStart,
+  }).toEqual({
+    warning: withoutWhitespace(`${warningText(LONGEST_PROJECT_ID)} Link billing`),
+    link: { text: "Link billing", href: `https://console.cloud.google.com/billing/linkedaccount?project=${LONGEST_PROJECT_ID}`, target: "_blank" },
+    atMostTwoLines: true,
     canStart: true,
   });
 }, TIMEOUT);
