@@ -1,4 +1,4 @@
-import type { Project, ProjectRepos, RepoRef } from "../../projects/domain.js";
+import type { Project, ProjectRepos, RepoRef } from "#server/features/projects/domain.js";
 import type { GitRepo } from "../domain/ports.js";
 
 export class LinkedRepos implements ProjectRepos {

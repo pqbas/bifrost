@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { Unavailable, type DomainError } from "../../../../shared/errors.js";
+import { Unavailable, type DomainError } from "#server/shared/errors.js";
 import type { SqlPasswordTarget } from "./ports.js";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { getDiagram, saveDiagram } from "../../../src/features/diagram/services/diagram.js";
-import { InvalidState, NotFound } from "../../../src/shared/errors.js";
-import { FakeDiagramRepository, FakeProjectRepository, FakeUnitOfWork, project } from "../../fakes.js";
-import { orderPipeline } from "../../fixtures.js";
+import { getDiagram, saveDiagram } from "#server/features/diagram/services/diagram.js";
+import { InvalidState, NotFound } from "#server/shared/errors.js";
+import { FakeDiagramRepository, FakeProjectRepository, FakeUnitOfWork, project } from "#tests/fakes.js";
+import { orderPipeline } from "#tests/fixtures.js";
 
 const withProject = (diagrams = new FakeDiagramRepository()) => new FakeUnitOfWork(new FakeProjectRepository([project("p1", "Orders")]), diagrams);
 

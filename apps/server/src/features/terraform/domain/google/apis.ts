@@ -1,4 +1,4 @@
-import { googleSide } from "../../../../blocks/google/side.js";
+import { googleSide } from "#server/blocks/google/side.js";
 import { attr, block, bool, comment, str, type Item } from "../hcl.js";
 import type { Chunk, NamedNode, Topology } from "../model.js";
 import { GCP_PROJECT } from "./names.js";

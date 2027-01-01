@@ -1,5 +1,5 @@
 import { attr, block, list, raw, str, strList, type Item, type Value } from "../hcl.js";
-import { awsSide } from "../../../../blocks/aws/side.js";
+import { awsSide } from "#server/blocks/aws/side.js";
 import type { NamedNode, Topology } from "../model.js";
 import { outgoing, ref, resource, type Addressable } from "../topology.js";
 import { tags } from "./resources.js";

@@ -1,11 +1,11 @@
-import { AwsBlockHandoff, AwsBlockTerraform, type AwsAccessGrant, type AwsTerraformConnections } from "../../src/blocks/aws/contract.js";
-import { AWS_SERVER_BLOCKS } from "../../src/blocks/aws/index.js";
-import type { ConnectionTerraform, Output } from "../../src/blocks/contract/terraform.js";
-import { externalServiceServer } from "../../src/blocks/external-service/index.js";
-import { GoogleBlockHandoff, GoogleBlockTerraform, type GoogleAccessGrant, type GoogleTerraformConnections } from "../../src/blocks/google/contract.js";
-import { GCP_SERVER_BLOCKS } from "../../src/blocks/google/index.js";
-import type { AwsServerBlocks, GoogleServerBlocks, ServerBlocks } from "../../src/blocks/model.js";
-import type { Item } from "../../src/features/terraform/domain/hcl.js";
+import { AwsBlockHandoff, AwsBlockTerraform, type AwsAccessGrant, type AwsTerraformConnections } from "#server/blocks/aws/contract.js";
+import { AWS_SERVER_BLOCKS } from "#server/blocks/aws/index.js";
+import type { ConnectionTerraform, Output } from "#server/blocks/contract/terraform.js";
+import { externalServiceServer } from "#server/blocks/external-service/index.js";
+import { GoogleBlockHandoff, GoogleBlockTerraform, type GoogleAccessGrant, type GoogleTerraformConnections } from "#server/blocks/google/contract.js";
+import { GCP_SERVER_BLOCKS } from "#server/blocks/google/index.js";
+import type { AwsServerBlocks, GoogleServerBlocks, ServerBlocks } from "#server/blocks/model.js";
+import type { Item } from "#server/features/terraform/domain/hcl.js";
 
 const connection: ConnectionTerraform = { resources: () => [], summary: () => "", shapes: () => [] };
 

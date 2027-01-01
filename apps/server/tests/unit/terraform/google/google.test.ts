@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { allowedTargets, kindsOfProvider, type Diagram, type DiagramNode } from "@bifrost/shared";
-import { generateTerraform } from "../../../../src/features/terraform/domain/generate.js";
-import type { GenerateOptions } from "../../../../src/features/terraform/domain/model.js";
-import { edge, emptyWorkspace, node } from "../../../fixtures.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import type { GenerateOptions } from "#server/features/terraform/domain/model.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const GOOGLE = kindsOfProvider("gcp");
 

@@ -1,6 +1,6 @@
 import type { CloudProvider } from "@bifrost/shared";
-import { AWS_PROJECT_ID_TAG } from "../../../blocks/aws/provider.js";
-import { GOOGLE_PROJECT_ID_LABEL } from "../../../blocks/google/provider.js";
+import { AWS_PROJECT_ID_TAG } from "#server/blocks/aws/provider.js";
+import { GOOGLE_PROJECT_ID_LABEL } from "#server/blocks/google/provider.js";
 
 export interface OwnershipKeys {
   managed: string;

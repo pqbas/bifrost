@@ -1,5 +1,5 @@
 import { CLOUD_IDS, DEFAULT_PROVIDER, type CloudProvider, type StepId, type StepStatus } from "@bifrost/shared";
-import { untilAborted } from "../../../shared/abort.js";
+import { untilAborted } from "#server/shared/abort.js";
 import { AdoptionSteps } from "../adoption/services/adoption-steps.js";
 import { CANCELLED, closeOpenSteps, hasStep, INTERRUPTED, withStep } from "../domain/pipeline.js";
 import type { KeyTarget } from "../domain/ports.js";

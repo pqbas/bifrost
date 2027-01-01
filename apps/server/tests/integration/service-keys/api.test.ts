@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { AGENT_CLIENT_HEADER, AGENT_SESSION_HEADER, DIAGRAM_BASE_REVISION_HEADER, SERVICE_KEYS_API, type Diagram, type DiagramNode, type ExternalServiceId, type ProjectResponse, type ServiceKeysResponse, type TerraformResponse } from "@bifrost/shared";
-import { createApp } from "../../../src/main.js";
-import { FakeUnitOfWork, MemoryKeyStore } from "../../fakes.js";
-import { edge, emptyWorkspace, node } from "../../fixtures.js";
+import { createApp } from "#server/main.js";
+import { FakeUnitOfWork, MemoryKeyStore } from "#tests/fakes.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const SECRET = "sk-live-do-not-leak-1234";
 const json = (body: unknown, method: string, headers: Record<string, string> = {}): RequestInit => ({

@@ -1,4 +1,4 @@
-import type { AccessGrant } from "../../../../blocks/model.js";
+import type { AccessGrant } from "#server/blocks/model.js";
 import type { PermissionFact } from "../context.js";
 
 export function googlePermissions({ roles = [] }: AccessGrant, on: string): PermissionFact[] {

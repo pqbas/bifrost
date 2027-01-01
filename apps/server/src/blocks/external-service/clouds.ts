@@ -1,5 +1,5 @@
 import { CLOUD_IDS, DEFAULT_PROVIDER, type CloudProvider } from "@bifrost/shared";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import { awsExternalService } from "../aws/external-service.js";
 import { googleExternalService } from "../google/external-service.js";
 import type { ExternalServiceClouds, ExternalServicePart } from "./model.js";

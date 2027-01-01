@@ -1,7 +1,7 @@
-import { accessGrant } from "../../features/terraform/domain/access.js";
-import { defaultNetworkItems, ingressFromGroup, usesDefaultNetwork } from "../../features/terraform/domain/aws/network.js";
-import { attr, block, comment, hashicorpProvider, obj, raw, str, variable, type Value } from "../../features/terraform/domain/hcl.js";
-import type { Chunk } from "../../features/terraform/domain/model.js";
+import { accessGrant } from "#server/features/terraform/domain/access.js";
+import { defaultNetworkItems, ingressFromGroup, usesDefaultNetwork } from "#server/features/terraform/domain/aws/network.js";
+import { attr, block, comment, hashicorpProvider, obj, raw, str, variable, type Value } from "#server/features/terraform/domain/hcl.js";
+import type { Chunk } from "#server/features/terraform/domain/model.js";
 import type { TerraformProvider } from "../model.js";
 import { usesNeed } from "../registry.js";
 import { awsSide } from "./side.js";

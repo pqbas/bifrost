@@ -1,5 +1,5 @@
 import type { SyncResultResponse } from "@bifrost/shared";
-import { Conflict } from "../../../shared/errors.js";
+import { Conflict } from "#server/shared/errors.js";
 import { classifyChanges, isRegenerated } from "../domain/paths.js";
 import { fetchRemote, now, readProject, regenerate, requireLink, statusOf, type GitHubDeps } from "./context.js";
 

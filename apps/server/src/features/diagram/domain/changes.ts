@@ -20,7 +20,7 @@ import {
   type PropertyInput,
   type UpdateBlockChange,
 } from "@bifrost/shared";
-import { InvalidInput } from "../../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 import { besidePosition, categoryPosition, handlesBetween, keepOutsideZones, layoutDiagram, placeAutoBlocks } from "./layout.js";
 
 export const MAX_CHANGES = 100;

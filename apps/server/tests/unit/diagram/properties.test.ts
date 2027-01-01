@@ -8,7 +8,7 @@ import {
   validateProperties,
   type Diagram,
 } from "@bifrost/shared";
-import { orderPipeline } from "../../fixtures.js";
+import { orderPipeline } from "#tests/fixtures.js";
 
 const withProperties = (id: string, properties: unknown): unknown => {
   const d = orderPipeline();

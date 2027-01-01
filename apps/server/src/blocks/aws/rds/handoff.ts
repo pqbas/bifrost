@@ -1,10 +1,10 @@
-import { incoming, settings } from "../../../features/terraform/domain/topology.js";
-import { SAMPLE_ACCOUNT } from "../../../features/handoff/domain/aws/context.js";
-import { physical, title as plainTitle, type Place } from "../../../features/handoff/domain/context.js";
-import { bullet, code, header, identity, sections, statusLine, title, todo, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
-import { json } from "../../../features/handoff/domain/events.js";
+import { incoming, settings } from "#server/features/terraform/domain/topology.js";
+import { SAMPLE_ACCOUNT } from "#server/features/handoff/domain/aws/context.js";
+import { physical, title as plainTitle, type Place } from "#server/features/handoff/domain/context.js";
+import { bullet, code, header, identity, sections, statusLine, title, todo, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import { json } from "#server/features/handoff/domain/events.js";
 import { AwsBlockHandoff } from "../contract.js";
-import type { EnvMeanings, SdkHints } from "../../contract/handoff.js";
+import type { EnvMeanings, SdkHints } from "#server/blocks/contract/handoff.js";
 
 class RdsHandoff extends AwsBlockHandoff {
   override readonly buildRank = 1;

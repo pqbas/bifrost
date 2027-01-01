@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { DEPLOY_API, type DeployProfilesResponse, type DeployRunLogResponse, type DeployRunsResponse } from "@bifrost/shared";
-import { idParam, readJsonBody } from "../../../http-input.js";
+import { idParam, readJsonBody } from "#server/http-input.js";
 import type { DeployEvent, DeployService } from "../services/deploy-service.js";
 import { parseSettingsBody, parseStartBody, runIdParam } from "./schemas.js";
 

@@ -1,5 +1,5 @@
 import { hasForbiddenNameChars, type ProjectListResponse, type ProjectResponse, type ProjectSummaryResponse } from "@bifrost/shared";
-import { InvalidInput } from "../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 import { PROJECT_NAME_MAX, type Project, type ProjectSummary } from "./domain.js";
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

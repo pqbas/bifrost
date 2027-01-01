@@ -1,5 +1,5 @@
 import type { AdoptedResource, AdoptionReason, AdoptionStatus, DeployRun, PlannedResource, PlanSummary, RunAdoption } from "@bifrost/shared";
-import { countedPlan } from "../../domain/terraform-json.js";
+import { countedPlan } from "#server/features/deploy/domain/terraform-json.js";
 import { ADOPTION_MESSAGES } from "./texts.js";
 
 export type ConflictingResource = Omit<AdoptedResource, "outcome" | "reason">;

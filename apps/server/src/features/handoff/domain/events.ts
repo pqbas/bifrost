@@ -1,5 +1,5 @@
-import { serverBlock } from "../../../blocks/registry.js";
-import type { Topology } from "../../terraform/domain/model.js";
+import { serverBlock } from "#server/blocks/registry.js";
+import type { Topology } from "#server/features/terraform/domain/model.js";
 import type { Place, TriggerFact } from "./context.js";
 
 export const SAMPLE_TIME = "2026-01-15T12:00:00Z";

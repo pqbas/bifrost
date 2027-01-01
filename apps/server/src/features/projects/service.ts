@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { InvalidInput, InvalidState } from "../../shared/errors.js";
-import type { Repositories, UnitOfWork } from "../../shared/uow.js";
-import { newDiagram, nullIfMissing, type Diagram } from "../../shared/diagram.js";
+import { InvalidInput, InvalidState } from "#server/shared/errors.js";
+import type { Repositories, UnitOfWork } from "#server/shared/uow.js";
+import { newDiagram, nullIfMissing, type Diagram } from "#server/shared/diagram.js";
 import type { TemplateCatalog } from "../templates/domain.js";
 import { regenerateArtifacts } from "../artifacts/services/regenerate.js";
 import {

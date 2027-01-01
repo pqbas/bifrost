@@ -1,13 +1,13 @@
 import { shortHash } from "@bifrost/shared";
-import { attr, block, call, list, lit, obj, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { jsonHeaders, oidcToken, serviceUrl } from "../../../features/terraform/domain/google/compute.js";
-import { serviceAccount } from "../../../features/terraform/domain/google/iam.js";
-import { GCP_REGION } from "../../../features/terraform/domain/google/names.js";
-import { accountEmail, googleResource } from "../../../features/terraform/domain/google/resources.js";
-import type { Connection, Topology, NamedNode } from "../../../features/terraform/domain/model.js";
-import { outgoing, settings, title } from "../../../features/terraform/domain/topology.js";
+import { attr, block, call, list, lit, obj, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { jsonHeaders, oidcToken, serviceUrl } from "#server/features/terraform/domain/google/compute.js";
+import { serviceAccount } from "#server/features/terraform/domain/google/iam.js";
+import { GCP_REGION } from "#server/features/terraform/domain/google/names.js";
+import { accountEmail, googleResource } from "#server/features/terraform/domain/google/resources.js";
+import type { Connection, Topology, NamedNode } from "#server/features/terraform/domain/model.js";
+import { outgoing, settings, title } from "#server/features/terraform/domain/topology.js";
 import { GoogleBlockTerraform, type GoogleTerraformConnections } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 const MESSAGE = '{"source":"cloud-scheduler"}';
 

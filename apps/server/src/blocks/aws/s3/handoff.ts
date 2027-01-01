@@ -1,10 +1,10 @@
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { incoming, outgoing, settings } from "../../../features/terraform/domain/topology.js";
-import { physical, title as plainTitle, type Place, type TriggerFact } from "../../../features/handoff/domain/context.js";
-import { bullet, code, connectionEffect, header, identity, sections, statusLine, title, todo, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
-import { SAMPLE_TIME } from "../../../features/handoff/domain/events.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, outgoing, settings } from "#server/features/terraform/domain/topology.js";
+import { physical, title as plainTitle, type Place, type TriggerFact } from "#server/features/handoff/domain/context.js";
+import { bullet, code, connectionEffect, header, identity, sections, statusLine, title, todo, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import { SAMPLE_TIME } from "#server/features/handoff/domain/events.js";
 import { AwsBlockHandoff, type AwsHandoffConnections } from "../contract.js";
-import type { EnvMeanings, SdkHints } from "../../contract/handoff.js";
+import type { EnvMeanings, SdkHints } from "#server/blocks/contract/handoff.js";
 
 class S3Handoff extends AwsBlockHandoff {
   override readonly buildRank = 2;

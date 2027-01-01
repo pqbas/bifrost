@@ -1,5 +1,5 @@
 import { NOT_DEPLOYED_STACK, PROJECT_NAME_MAX, UNKNOWN_MISSING, type DeployKind, type Diagram, type GcpTarget, type ProjectStack, type ProjectSync, type RunStatus } from "@bifrost/shared";
-import { Conflict } from "../../shared/errors.js";
+import { Conflict } from "#server/shared/errors.js";
 
 export { PROJECT_NAME_MAX };
 

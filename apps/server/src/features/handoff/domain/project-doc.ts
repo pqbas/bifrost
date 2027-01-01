@@ -1,9 +1,9 @@
 import { BLOCKS, CLOUD_IDS, CODE_DIR, DEFAULT_PROVIDER, HANDOFF_FILE } from "@bifrost/shared";
-import type { NamedNode, Topology } from "../../terraform/domain/model.js";
-import { serverBlock } from "../../../blocks/registry.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { serverBlock } from "#server/blocks/registry.js";
 import { CLOUD_DOCS } from "./clouds.js";
 import { connectionEffect } from "./doc-kit.js";
-import { markdown } from "../../../shared/escape.js";
+import { markdown } from "#server/shared/escape.js";
 import { cloudOfBlock, title as plainTitle, type Place } from "./context.js";
 import type { BlockView } from "./model.js";
 

@@ -1,18 +1,18 @@
 import { SAMPLE_EVENT_FILE, STEP_FUNCTIONS_DEFINITION_FILE } from "@bifrost/shared";
-import { sfnTemplateVariable } from "../../../features/terraform/domain/aws/step-functions.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { incoming, outgoing, settings } from "../../../features/terraform/domain/topology.js";
-import { arnOf, SAMPLE_ACCOUNT } from "../../../features/handoff/domain/aws/context.js";
-import { title as plainTitle, type Place, type TriggerFact } from "../../../features/handoff/domain/context.js";
-import { bullet, code, connectionEffect, fence, folderOf, header, identity, permissionList, sections, statusLine, title, todo, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
-import { json, sampleMessage } from "../../../features/handoff/domain/events.js";
-import type { Starter } from "../../../features/handoff/domain/model.js";
-import { terraformTemplate } from "../../../shared/escape.js";
+import { sfnTemplateVariable } from "#server/features/terraform/domain/aws/step-functions.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, outgoing, settings } from "#server/features/terraform/domain/topology.js";
+import { arnOf, SAMPLE_ACCOUNT } from "#server/features/handoff/domain/aws/context.js";
+import { title as plainTitle, type Place, type TriggerFact } from "#server/features/handoff/domain/context.js";
+import { bullet, code, connectionEffect, fence, folderOf, header, identity, permissionList, sections, statusLine, title, todo, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import { json, sampleMessage } from "#server/features/handoff/domain/events.js";
+import type { Starter } from "#server/features/handoff/domain/model.js";
+import { terraformTemplate } from "#server/shared/escape.js";
 import { eventbridgeHandoff } from "../eventbridge/handoff.js";
-import { statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
-import type { Value } from "../../../features/terraform/domain/hcl.js";
+import { statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import type { Value } from "#server/features/terraform/domain/hcl.js";
 import { AwsBlockHandoff, type AwsHandoffConnections } from "../contract.js";
-import type { EnvMeanings, SdkHints } from "../../contract/handoff.js";
+import type { EnvMeanings, SdkHints } from "#server/blocks/contract/handoff.js";
 
 const LAMBDA_RETRY = {
   ErrorEquals: ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.SdkClientException", "Lambda.TooManyRequestsException"],

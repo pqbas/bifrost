@@ -3,9 +3,9 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Diagram, ProjectResponse, TemplateListResponse } from "@bifrost/shared";
-import { createApp } from "../../../src/main.js";
-import { TemplateFolder } from "../../../src/features/templates/storage.js";
-import { FakeUnitOfWork } from "../../fakes.js";
+import { createApp } from "#server/main.js";
+import { TemplateFolder } from "#server/features/templates/storage.js";
+import { FakeUnitOfWork } from "#tests/fakes.js";
 
 const EXAMPLES = join(import.meta.dir, "../../../../../examples/architectures");
 const post = (body: unknown): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

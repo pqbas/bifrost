@@ -1,6 +1,6 @@
 import { rename, stat } from "node:fs/promises";
 import { parseDiagram, type Diagram } from "@bifrost/shared";
-import { InvalidState } from "../../shared/errors.js";
+import { InvalidState } from "#server/shared/errors.js";
 import type { LegacyDiagramSource } from "./domain.js";
 
 export class LegacyDiagramFile implements LegacyDiagramSource {

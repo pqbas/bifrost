@@ -1,12 +1,12 @@
 import { cloudOfKind, externalServiceKeyLabel } from "@bifrost/shared";
-import { physical, title, type Place } from "../../features/handoff/domain/context.js";
-import { GCP_PROJECT_TEXT } from "../../features/handoff/domain/google/context.js";
-import { secretIdOf } from "../../features/terraform/domain/google/names.js";
-import { secretFullName, secretResource } from "../../features/terraform/domain/google/resources.js";
-import { notInUse } from "../../features/terraform/domain/google/warnings.js";
-import { comment, type Item } from "../../features/terraform/domain/hcl.js";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
-import { incoming, settings } from "../../features/terraform/domain/topology.js";
+import { physical, title, type Place } from "#server/features/handoff/domain/context.js";
+import { GCP_PROJECT_TEXT } from "#server/features/handoff/domain/google/context.js";
+import { secretIdOf } from "#server/features/terraform/domain/google/names.js";
+import { secretFullName, secretResource } from "#server/features/terraform/domain/google/resources.js";
+import { notInUse } from "#server/features/terraform/domain/google/warnings.js";
+import { comment, type Item } from "#server/features/terraform/domain/hcl.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, settings } from "#server/features/terraform/domain/topology.js";
 import type { ExternalServiceClouds } from "../external-service/model.js";
 
 function googleSecret(t: Topology, n: NamedNode): Item[] {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { PlannedResource } from "@bifrost/shared";
-import { isCandidate, judge, provesCreation, type Verdict } from "../../../../src/features/deploy/adoption/domain/proof.js";
-import type { StoredRun } from "../../../../src/features/deploy/domain/ports.js";
+import { isCandidate, judge, provesCreation, type Verdict } from "#server/features/deploy/adoption/domain/proof.js";
+import type { StoredRun } from "#server/features/deploy/domain/ports.js";
 import { storedRun } from "./runs.js";
 
 const ADDRESS = "aws_iam_role.orders";

@@ -1,4 +1,4 @@
-import type { AwsServerBlock } from "../../model.js";
+import type { AwsServerBlock } from "#server/blocks/model.js";
 import { fargateHandoff } from "./handoff.js";
 import { fargateTerraform } from "./terraform.js";
 

@@ -1,6 +1,6 @@
 import { GCP_BLOCKS, type BlockKind, type GoogleKind } from "@bifrost/shared";
-import type { Item } from "../../features/terraform/domain/hcl.js";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
+import type { Item } from "#server/features/terraform/domain/hcl.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import type { Output } from "../contract/terraform.js";
 import { cloudsOfService } from "../external-service/clouds.js";
 import { GoogleBlockTerraform } from "./contract.js";

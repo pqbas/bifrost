@@ -1,8 +1,8 @@
 import { join } from "node:path";
-import { defaultServerLog, type ServerLog } from "../../../log/server-log.js";
-import { readFailure } from "../../../storage/json-file.js";
-import type { DeployTarget } from "../../handoff/domain/model.js";
-import type { DeployTargets } from "../../handoff/domain/ports.js";
+import { defaultServerLog, type ServerLog } from "#server/log/server-log.js";
+import { readFailure } from "#server/storage/json-file.js";
+import type { DeployTarget } from "#server/features/handoff/domain/model.js";
+import type { DeployTargets } from "#server/features/handoff/domain/ports.js";
 import type { DeployWorkspace } from "../domain/ports.js";
 import { deployTargetOf } from "../domain/rules.js";
 import { DEPLOY_DIR, DEPLOYMENT_FILE, SETTINGS_FILE } from "./workspace.js";

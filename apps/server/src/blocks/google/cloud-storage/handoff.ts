@@ -1,12 +1,12 @@
 import { physicalNameOverride } from "@bifrost/shared";
-import { settings } from "../../../features/terraform/domain/topology.js";
-import { physical, title } from "../../../features/handoff/domain/context.js";
-import { GCP_PROJECT_TEXT } from "../../../features/handoff/domain/google/context.js";
-import { bullet, code, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
+import { physical, title } from "#server/features/handoff/domain/context.js";
+import { GCP_PROJECT_TEXT } from "#server/features/handoff/domain/google/context.js";
+import { bullet, code, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
 import { configDoc } from "../docs.js";
-import type { NamedNode } from "../../../features/terraform/domain/model.js";
+import type { NamedNode } from "#server/features/terraform/domain/model.js";
 import { GoogleBlockHandoff } from "../contract.js";
-import type { EnvMeanings } from "../../contract/handoff.js";
+import type { EnvMeanings } from "#server/blocks/contract/handoff.js";
 
 class CloudStorageHandoff extends GoogleBlockHandoff {
   override readonly buildRank = 0;

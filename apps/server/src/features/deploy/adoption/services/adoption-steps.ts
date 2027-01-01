@@ -1,10 +1,10 @@
 import { cloudOfResourceType, type ChangeAction, type CloudProvider, type DeployRun, type PlanSummary, type ResourceStatus, type RunAdoption } from "@bifrost/shared";
-import { placeText } from "../../check/domain/failures.js";
-import { hasStep, withStep } from "../../domain/pipeline.js";
-import type { StoredRun } from "../../domain/ports.js";
-import { withAllStatuses } from "../../domain/rules.js";
-import { forgetErrors, PAUSED, WAITING_FOR_REVIEW, type ErrorText, type Operation, type PipelineHost, type StepOutcome } from "../../services/operation.js";
-import type { TerraformSteps } from "../../services/terraform-steps.js";
+import { placeText } from "#server/features/deploy/check/domain/failures.js";
+import { hasStep, withStep } from "#server/features/deploy/domain/pipeline.js";
+import type { StoredRun } from "#server/features/deploy/domain/ports.js";
+import { withAllStatuses } from "#server/features/deploy/domain/rules.js";
+import { forgetErrors, PAUSED, WAITING_FOR_REVIEW, type ErrorText, type Operation, type PipelineHost, type StepOutcome } from "#server/features/deploy/services/operation.js";
+import type { TerraformSteps } from "#server/features/deploy/services/terraform-steps.js";
 import { adopted, adopting, closed, isOpen, opened, rejected, retriedPlan, waiting } from "../domain/adoption.js";
 import { classifyErrors, type ClassifiedErrors } from "../domain/conflicts.js";
 import { importFile } from "../domain/import-file.js";

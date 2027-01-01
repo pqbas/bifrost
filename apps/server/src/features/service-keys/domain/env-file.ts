@@ -1,5 +1,5 @@
 import { EXTERNAL_SERVICES, type ExternalServiceId } from "@bifrost/shared";
-import { InvalidState } from "../../../shared/errors.js";
+import { InvalidState } from "#server/shared/errors.js";
 
 export interface SavedKey {
   nodeId: string;

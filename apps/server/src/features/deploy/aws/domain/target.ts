@@ -1,5 +1,5 @@
 import { AWS_PROFILE_PATTERN, AWS_REGION_PATTERN, type AwsTarget } from "@bifrost/shared";
-import { InvalidInput } from "../../../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 import { ACCOUNT_REQUIRED } from "./rules.js";
 
 type Fields = Readonly<Record<string, unknown>>;

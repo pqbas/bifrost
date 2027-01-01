@@ -1,5 +1,5 @@
 import type { Diagram } from "@bifrost/shared";
-import type { Repositories } from "../../../shared/uow.js";
+import type { Repositories } from "#server/shared/uow.js";
 import type { CodeSnapshot } from "../domain/model.js";
 import { planHandoff, type HandoffPlan } from "../domain/sync.js";
 

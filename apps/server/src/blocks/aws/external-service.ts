@@ -1,12 +1,12 @@
 import { externalServiceKeyLabel, externalServiceLabel } from "@bifrost/shared";
-import { SAMPLE_ACCOUNT } from "../../features/handoff/domain/aws/context.js";
-import { title, type Place } from "../../features/handoff/domain/context.js";
-import { grantedBy, unusedAccessTarget } from "../../features/terraform/domain/aws/compute.js";
-import { statement, statementIdOf } from "../../features/terraform/domain/aws/iam.js";
-import { tags } from "../../features/terraform/domain/aws/resources.js";
-import { attr, comment, lit, num, str, type Item } from "../../features/terraform/domain/hcl.js";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
-import { ref, resource, settings } from "../../features/terraform/domain/topology.js";
+import { SAMPLE_ACCOUNT } from "#server/features/handoff/domain/aws/context.js";
+import { title, type Place } from "#server/features/handoff/domain/context.js";
+import { grantedBy, unusedAccessTarget } from "#server/features/terraform/domain/aws/compute.js";
+import { statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import { tags } from "#server/features/terraform/domain/aws/resources.js";
+import { attr, comment, lit, num, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { ref, resource, settings } from "#server/features/terraform/domain/topology.js";
 import { keyVar, NODE_CALL, PYTHON_CALL, serviceOf } from "../external-service/calls.js";
 import type { ExternalServiceClouds } from "../external-service/model.js";
 

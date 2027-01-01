@@ -6,11 +6,11 @@ import {
   importLegacyDiagram,
   listProjects,
   renameProject,
-} from "../../../src/features/projects/service.js";
-import { NO_DEPLOYMENTS } from "../../../src/features/projects/domain.js";
-import { Conflict, NotFound } from "../../../src/shared/errors.js";
-import { FakeDiagramRepository, FakeLegacyDiagram, FakeProjectRepository, FakeUnitOfWork, project } from "../../fakes.js";
-import { emptyWorkspace, orderPipeline } from "../../fixtures.js";
+} from "#server/features/projects/service.js";
+import { NO_DEPLOYMENTS } from "#server/features/projects/domain.js";
+import { Conflict, NotFound } from "#server/shared/errors.js";
+import { FakeDiagramRepository, FakeLegacyDiagram, FakeProjectRepository, FakeUnitOfWork, project } from "#tests/fakes.js";
+import { emptyWorkspace, orderPipeline } from "#tests/fixtures.js";
 
 const at = (iso: string) => () => new Date(iso);
 

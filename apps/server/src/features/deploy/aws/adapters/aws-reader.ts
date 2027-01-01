@@ -1,10 +1,10 @@
 import { projectSlug, type TerraformFile } from "@bifrost/shared";
-import { AWS_PROJECT_ID_TAG } from "../../../../blocks/aws/provider.js";
-import type { CloudDrift } from "../../check/adapters/terraform-drift.js";
-import { expectedNames } from "../../check/domain/generated-names.js";
-import { isRecord, records, strings, text, type JsonRecord } from "../../check/domain/json.js";
-import type { CloudFindings, ExpectedResource, FoundOrphan } from "../../check/domain/model.js";
-import type { CheckInput, CloudReader } from "../../check/domain/ports.js";
+import { AWS_PROJECT_ID_TAG } from "#server/blocks/aws/provider.js";
+import type { CloudDrift } from "#server/features/deploy/check/adapters/terraform-drift.js";
+import { expectedNames } from "#server/features/deploy/check/domain/generated-names.js";
+import { isRecord, records, strings, text, type JsonRecord } from "#server/features/deploy/check/domain/json.js";
+import type { CloudFindings, ExpectedResource, FoundOrphan } from "#server/features/deploy/check/domain/model.js";
+import type { CheckInput, CloudReader } from "#server/features/deploy/check/domain/ports.js";
 import { awsCheckFailure } from "../domain/check-failure.js";
 import { awsCalls, confirmAccount, type AwsCall, type AwsPlace } from "./aws-calls.js";
 import { AWS_KINDS, isGone, type AwsKind } from "./aws-kinds.js";

@@ -1,5 +1,5 @@
-import { title, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
+import { title, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import { GoogleBlockHandoff, type GoogleHandoffConnections } from "../contract.js";
 
 class CloudLoadBalancingHandoff extends GoogleBlockHandoff {

@@ -1,5 +1,5 @@
 import type { Diagram, TerraformFile } from "@bifrost/shared";
-import { indexAddresses, ownerOf, type AddressIndex } from "../../domain/addresses.js";
+import { indexAddresses, ownerOf, type AddressIndex } from "#server/features/deploy/domain/addresses.js";
 import type { DeclaredResource } from "./model.js";
 import { scanResources } from "./scan.js";
 

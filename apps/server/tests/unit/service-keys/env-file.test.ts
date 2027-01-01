@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { formatEnvFile, parseEnvFile, type SavedKey } from "../../../src/features/service-keys/domain/env-file.js";
-import { InvalidState } from "../../../src/shared/errors.js";
+import { formatEnvFile, parseEnvFile, type SavedKey } from "#server/features/service-keys/domain/env-file.js";
+import { InvalidState } from "#server/shared/errors.js";
 
 const openai = (nodeId: string, value: string): SavedKey => ({ nodeId, service: "openai", value });
 

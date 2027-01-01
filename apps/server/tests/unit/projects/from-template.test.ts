@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { createProjectFromTemplate } from "../../../src/features/projects/service.js";
-import type { Template } from "../../../src/features/templates/domain.js";
-import { toTemplateListOut } from "../../../src/features/templates/schemas.js";
-import { listTemplates } from "../../../src/features/templates/service.js";
-import { Conflict, InvalidInput } from "../../../src/shared/errors.js";
-import { FakeProjectRepository, FakeTemplateCatalog, FakeUnitOfWork, project } from "../../fakes.js";
-import { orderPipeline } from "../../fixtures.js";
+import { createProjectFromTemplate } from "#server/features/projects/service.js";
+import type { Template } from "#server/features/templates/domain.js";
+import { toTemplateListOut } from "#server/features/templates/schemas.js";
+import { listTemplates } from "#server/features/templates/service.js";
+import { Conflict, InvalidInput } from "#server/shared/errors.js";
+import { FakeProjectRepository, FakeTemplateCatalog, FakeUnitOfWork, project } from "#tests/fakes.js";
+import { orderPipeline } from "#tests/fixtures.js";
 
 const at = () => new Date("2026-06-01T00:00:00.000Z");
 const orders = (): Template => ({ id: "01-orders", name: "Pedidos", description: "Una cola y sus workers.", diagram: orderPipeline() });

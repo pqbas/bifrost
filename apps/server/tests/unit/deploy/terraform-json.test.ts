@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { blockDeployMarks, type DeployRun, type TerraformFile } from "@bifrost/shared";
-import { gcloudEnv } from "../../../src/features/deploy/google/adapters/gcloud-cli.js";
-import { terraformEnv } from "../../../src/features/deploy/adapters/process-env.js";
-import { terraformArgs } from "../../../src/features/deploy/adapters/terraform-cli.js";
-import { configKeyOf, indexAddresses, ownerOf } from "../../../src/features/deploy/domain/addresses.js";
-import { actionOf, parseUiLine, summarizePlan, summarizeState } from "../../../src/features/deploy/domain/terraform-json.js";
+import { gcloudEnv } from "#server/features/deploy/google/adapters/gcloud-cli.js";
+import { terraformEnv } from "#server/features/deploy/adapters/process-env.js";
+import { terraformArgs } from "#server/features/deploy/adapters/terraform-cli.js";
+import { configKeyOf, indexAddresses, ownerOf } from "#server/features/deploy/domain/addresses.js";
+import { actionOf, parseUiLine, summarizePlan, summarizeState } from "#server/features/deploy/domain/terraform-json.js";
 
 const files: TerraformFile[] = [
   {

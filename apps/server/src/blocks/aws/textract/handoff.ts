@@ -1,7 +1,7 @@
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import type { DocInput } from "../../../features/handoff/domain/doc-kit.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import type { DocInput } from "#server/features/handoff/domain/doc-kit.js";
 import { AwsBlockHandoff } from "../contract.js";
-import type { SdkHints } from "../../contract/handoff.js";
+import type { SdkHints } from "#server/blocks/contract/handoff.js";
 
 class TextractHandoff extends AwsBlockHandoff {
   doc(_input: DocInput): null {

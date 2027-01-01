@@ -1,10 +1,10 @@
 import { defaultVisibilityTimeout, FIFO_SUFFIX, physicalNameOverride, SQS_DLQ_RETENTION_SECONDS } from "@bifrost/shared";
-import { attr, bool, call, list, num, obj, raw, str, strList, type Item, type Value } from "../../../features/terraform/domain/hcl.js";
-import { policyDocument, servicePrincipalPolicy, statement, statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
-import type { Connection, NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { incoming, named, outgoing, ref, resource, settings, title } from "../../../features/terraform/domain/topology.js";
+import { attr, bool, call, list, num, obj, raw, str, strList, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import { policyDocument, servicePrincipalPolicy, statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import type { Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, named, outgoing, ref, resource, settings, title } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsTerraformConnections, type AwsAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 export const DLQ_SUFFIX = "_dlq";
 const QUEUE_NAME_MAX = 80;

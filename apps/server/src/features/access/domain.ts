@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { API_TICKET_PARAM, API_TOKEN_HEADER } from "@bifrost/shared";
-import { Forbidden, Unauthorized, UnsupportedMedia } from "../../shared/errors.js";
+import { Forbidden, Unauthorized, UnsupportedMedia } from "#server/shared/errors.js";
 
 export const TICKET_TTL_MS = 30_000;
 const TICKETS_MAX = 256;

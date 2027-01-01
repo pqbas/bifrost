@@ -12,10 +12,10 @@ import {
   type ConnectionKind,
   type Diagram,
 } from "@bifrost/shared";
-import { SERVER_BLOCKS } from "../../../src/blocks/registry.js";
-import { TERRAFORM_PROVIDERS } from "../../../src/blocks/providers.js";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { orderPipeline } from "../../fixtures.js";
+import { SERVER_BLOCKS } from "#server/blocks/registry.js";
+import { TERRAFORM_PROVIDERS } from "#server/blocks/providers.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { orderPipeline } from "#tests/fixtures.js";
 
 const OWNED: ConnectionKind[] = ["apiRoute", "apiToAlb", "albTarget", "consumeQueue", "snsSubscription", "eventTarget", "s3Notification", "sfnInvoke", "gatewayBackend", "balancerBackend", "pubsubPush", "eventarcSource", "eventarcTarget", "schedulerTarget"];
 

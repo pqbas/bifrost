@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseDiagram, type Diagram, type DiagramNode, type TerraformFile } from "@bifrost/shared";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { edge, emptyWorkspace, node } from "../../fixtures.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const EXAMPLES = join(import.meta.dir, "../../../../../examples/architectures");
 

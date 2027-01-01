@@ -1,5 +1,5 @@
 import type { CloudCheckCode } from "@bifrost/shared";
-import { CloudCheckFailure } from "../../check/domain/failures.js";
+import { CloudCheckFailure } from "#server/features/deploy/check/domain/failures.js";
 
 const CODES: readonly (readonly [CloudCheckCode, RegExp])[] = [
   [

@@ -1,8 +1,8 @@
 import type { Hono } from "hono";
 import { API, type OpenFolderResponse } from "@bifrost/shared";
-import { idParam } from "../../../http-input.js";
-import { InvalidInput } from "../../../shared/errors.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
+import { idParam } from "#server/http-input.js";
+import { InvalidInput } from "#server/shared/errors.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
 import type { FolderOpener, HandoffFiles } from "../domain/ports.js";
 import { getHandoff, handoffZip, openBlockFolder } from "../services/handoff.js";
 

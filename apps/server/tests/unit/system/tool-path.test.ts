@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { parsePathProbe } from "../../../src/features/system/adapters/tool-path.js";
+import { parsePathProbe } from "#server/features/system/adapters/tool-path.js";
 
 const LAUNCHD_PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
 const toolPathModule = resolve(import.meta.dir, "../../../src/features/system/adapters/tool-path.ts");

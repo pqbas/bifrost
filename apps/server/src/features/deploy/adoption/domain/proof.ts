@@ -1,8 +1,8 @@
 import type { AdoptionReason, CloudProvider } from "@bifrost/shared";
-import type { JsonRecord } from "../../check/domain/json.js";
-import type { CloudPlaces, ExpectedResource } from "../../check/domain/model.js";
-import { MANAGED_BY_BIFROST, OWNERSHIP_TAGS } from "../../domain/ownership-tags.js";
-import type { StoredRun } from "../../domain/ports.js";
+import type { JsonRecord } from "#server/features/deploy/check/domain/json.js";
+import type { CloudPlaces, ExpectedResource } from "#server/features/deploy/check/domain/model.js";
+import { MANAGED_BY_BIFROST, OWNERSHIP_TAGS } from "#server/features/deploy/domain/ownership-tags.js";
+import type { StoredRun } from "#server/features/deploy/domain/ports.js";
 import { isAlreadyExists, saysAlreadyExists } from "./conflicts.js";
 import { isSamePlace, placeOfRun } from "./places.js";
 import type { NamedResource } from "./ports.js";

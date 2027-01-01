@@ -3,7 +3,7 @@ import {
   type DeployStartRequest,
   type UpdateDeploySettingsRequest,
 } from "@bifrost/shared";
-import { InvalidInput } from "../../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 import { parseAccount, parseAwsTarget } from "../aws/domain/target.js";
 import { parseGcpConfirmation, parseGcpTarget } from "../google/domain/target.js";
 

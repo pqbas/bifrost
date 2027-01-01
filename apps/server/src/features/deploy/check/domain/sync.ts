@@ -14,7 +14,7 @@ import {
   type SyncIssue,
   type SyncState,
 } from "@bifrost/shared";
-import { configKeyOf } from "../../domain/addresses.js";
+import { configKeyOf } from "#server/features/deploy/domain/addresses.js";
 import type { CloudFindings, CloudRecord, DeclaredResource, FoundIssue, FoundOrphan, OwnedExpected, SavedCheck, SavedCloudCheck, SavedTracked } from "./model.js";
 
 type Typed = Pick<DeployedResource, "type">;

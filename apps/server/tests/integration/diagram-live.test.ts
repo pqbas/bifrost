@@ -7,9 +7,9 @@ import {
   type ProjectResponse,
   type PutDiagramResponse,
 } from "@bifrost/shared";
-import { InMemoryDiagramFeed } from "../../src/features/diagram/adapters/memory-feed.js";
-import type { SavedDiagram } from "../../src/features/diagram/domain/model.js";
-import { createApp } from "../../src/main.js";
+import { InMemoryDiagramFeed } from "#server/features/diagram/adapters/memory-feed.js";
+import type { SavedDiagram } from "#server/features/diagram/domain/model.js";
+import { createApp } from "#server/main.js";
 import { FakeUnitOfWork } from "../fakes.js";
 import { orderPipeline } from "../fixtures.js";
 

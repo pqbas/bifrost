@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chmod, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { GoogleCloudSqlPasswords, type GoogleCloudSqlOptions } from "../../../../src/features/deploy/google/adapters/google-cloud-sql.js";
-import type { SqlPasswordPlace } from "../../../../src/features/deploy/google/domain/ports.js";
+import { GoogleCloudSqlPasswords, type GoogleCloudSqlOptions } from "#server/features/deploy/google/adapters/google-cloud-sql.js";
+import type { SqlPasswordPlace } from "#server/features/deploy/google/domain/ports.js";
 
 const TOKEN = "ya29.test-token";
 const PASSWORD = "Zk3PasswordThatMustNeverLeak1234";

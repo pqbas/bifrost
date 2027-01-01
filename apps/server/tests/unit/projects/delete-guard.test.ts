@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { deleteProject, listProjects } from "../../../src/features/projects/service.js";
-import { Conflict } from "../../../src/shared/errors.js";
-import { FakeProjectDeployments, FakeProjectRepository, FakeUnitOfWork, project } from "../../fakes.js";
+import { deleteProject, listProjects } from "#server/features/projects/service.js";
+import { Conflict } from "#server/shared/errors.js";
+import { FakeProjectDeployments, FakeProjectRepository, FakeUnitOfWork, project } from "#tests/fakes.js";
 
 function setup() {
   const uow = new FakeUnitOfWork(new FakeProjectRepository([project("live", "Orders"), project("idle", "Draft")]));

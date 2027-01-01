@@ -2,9 +2,9 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createProject } from "../../src/features/projects/service.js";
-import { createApp } from "../../src/main.js";
-import { FileUnitOfWork } from "../../src/storage/uow.js";
+import { createProject } from "#server/features/projects/service.js";
+import { createApp } from "#server/main.js";
+import { FileUnitOfWork } from "#server/storage/uow.js";
 import { captureLog } from "../captured-log.js";
 
 const QUERY_VALUE = "query-value-1";

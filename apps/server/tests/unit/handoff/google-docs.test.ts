@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Diagram, DiagramNode } from "@bifrost/shared";
-import { edge, node } from "../../fixtures.js";
-import { fileOf, pathsOf, plan, withNodes, withProps } from "../../handoff-plan.js";
+import { edge, node } from "#tests/fixtures.js";
+import { fileOf, pathsOf, plan, withNodes, withProps } from "#tests/handoff-plan.js";
 
 const docOf = (diagram: Diagram, slug: string): string => fileOf(plan(diagram), `code/${slug}/HANDOFF.md`);
 const aloneDoc = (n: DiagramNode, slug: string): string => docOf(withNodes([n]), slug);

@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { InvalidState, NotFound } from "../../shared/errors.js";
-import { PROJECT_FILE, writeFileAtomically, type ProjectFolders } from "../../storage/project-folders.js";
+import { InvalidState, NotFound } from "#server/shared/errors.js";
+import { PROJECT_FILE, writeFileAtomically, type ProjectFolders } from "#server/storage/project-folders.js";
 import type { NewProject, Project, ProjectRepository } from "./domain.js";
 
 type StoredProject = NewProject;

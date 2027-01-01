@@ -1,5 +1,5 @@
 import { CODE_DIR, HANDOFF_FILE } from "@bifrost/shared";
-import { markdown } from "../../../shared/escape.js";
+import { markdown } from "#server/shared/escape.js";
 
 export const GITIGNORE = [
   "# Written by Bifrost. The deploy folder holds the Terraform state and run snapshots, so it never leaves this computer.",

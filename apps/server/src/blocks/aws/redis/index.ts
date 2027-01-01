@@ -1,4 +1,4 @@
-import type { AwsServerBlock } from "../../model.js";
+import type { AwsServerBlock } from "#server/blocks/model.js";
 import { redisHandoff } from "./handoff.js";
 import { redisTerraform } from "./terraform.js";
 

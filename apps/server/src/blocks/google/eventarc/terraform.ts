@@ -1,13 +1,13 @@
 import { shortHash } from "@bifrost/shared";
-import { attr, block, comment, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { serviceName } from "../../../features/terraform/domain/google/compute.js";
-import { serviceAccount, storageTriggerRoles } from "../../../features/terraform/domain/google/iam.js";
-import { GCP_REGION } from "../../../features/terraform/domain/google/names.js";
-import { accountEmail, googleResource } from "../../../features/terraform/domain/google/resources.js";
-import type { Chunk, Connection, NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { incoming, outgoing, ref, settings, title } from "../../../features/terraform/domain/topology.js";
+import { attr, block, comment, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { serviceName } from "#server/features/terraform/domain/google/compute.js";
+import { serviceAccount, storageTriggerRoles } from "#server/features/terraform/domain/google/iam.js";
+import { GCP_REGION } from "#server/features/terraform/domain/google/names.js";
+import { accountEmail, googleResource } from "#server/features/terraform/domain/google/resources.js";
+import type { Chunk, Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, outgoing, ref, settings, title } from "#server/features/terraform/domain/topology.js";
 import { GoogleBlockTerraform, type GoogleTerraformConnections } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 class EventarcTerraform extends GoogleBlockTerraform {
   override readonly connections: GoogleTerraformConnections = {

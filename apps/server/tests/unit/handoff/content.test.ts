@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseDiagram, type Diagram, type DiagramNode } from "@bifrost/shared";
-import { emptyManifest } from "../../../src/features/handoff/domain/model.js";
-import { planHandoff, type HandoffPlan } from "../../../src/features/handoff/domain/sync.js";
-import { renderTemplate } from "../../../src/features/handoff/domain/template.js";
-import { edge, emptyWorkspace, node } from "../../fixtures.js";
+import { emptyManifest } from "#server/features/handoff/domain/model.js";
+import { planHandoff, type HandoffPlan } from "#server/features/handoff/domain/sync.js";
+import { renderTemplate } from "#server/features/handoff/domain/template.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const withNodes = (nodes: Diagram["nodes"], edges: Diagram["edges"] = []): Diagram => ({ ...emptyWorkspace(), nodes, edges });
 const template03 = (): Diagram => {

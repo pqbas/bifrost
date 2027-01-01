@@ -1,5 +1,5 @@
 import { maskAccount, principalOf } from "@bifrost/shared";
-import type { DeployCloud } from "../../services/deploy-cloud.js";
+import type { DeployCloud } from "#server/features/deploy/services/deploy-cloud.js";
 import type { AwsAccounts, SecretValues } from "../domain/ports.js";
 import { awsRules, ensureAccountUnchanged, ensureConfirmedAccount, ensureRegionCanChange, ensureSameAccount } from "../domain/rules.js";
 

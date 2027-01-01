@@ -1,4 +1,4 @@
-import type { StoredRun } from "../../../../src/features/deploy/domain/ports.js";
+import type { StoredRun } from "#server/features/deploy/domain/ports.js";
 
 export const storedRun = (overrides: Partial<StoredRun> = {}): StoredRun => ({
   id: "run-1",

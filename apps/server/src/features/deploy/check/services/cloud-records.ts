@@ -1,9 +1,9 @@
 import { cloudsOfResources, type CloudProvider, type Deployment, type DeploySettings } from "@bifrost/shared";
-import { configKeyOf } from "../../domain/addresses.js";
-import { targetsOf } from "../../domain/clouds.js";
-import { hasResourcesIn } from "../../domain/deployment.js";
-import type { DeployWorkspace, StoredRun } from "../../domain/ports.js";
-import { DEFAULT_SETTINGS } from "../../domain/rules.js";
+import { configKeyOf } from "#server/features/deploy/domain/addresses.js";
+import { targetsOf } from "#server/features/deploy/domain/clouds.js";
+import { hasResourcesIn } from "#server/features/deploy/domain/deployment.js";
+import type { DeployWorkspace, StoredRun } from "#server/features/deploy/domain/ports.js";
+import { DEFAULT_SETTINGS } from "#server/features/deploy/domain/rules.js";
 import { declaredIn } from "../domain/declared.js";
 import type { CloudPlaces, CloudRecord, DeclaredResource, StateResource, TrackedResource } from "../domain/model.js";
 import type { TrackedState } from "../domain/ports.js";

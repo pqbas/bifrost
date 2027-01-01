@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import type { OwnedExpected } from "../../../../src/features/deploy/check/domain/model.js";
-import { expectedNames, resolveName } from "../../../../src/features/deploy/check/domain/generated-names.js";
-import { matchOrphan } from "../../../../src/features/deploy/check/domain/sync.js";
-import { generateTerraform } from "../../../../src/features/terraform/domain/generate.js";
-import { emptyWorkspace, node } from "../../../fixtures.js";
+import type { OwnedExpected } from "#server/features/deploy/check/domain/model.js";
+import { expectedNames, resolveName } from "#server/features/deploy/check/domain/generated-names.js";
+import { matchOrphan } from "#server/features/deploy/check/domain/sync.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { emptyWorkspace, node } from "#tests/fixtures.js";
 
 const expected = (type: string, address: string, name: string, prefix = false): OwnedExpected => ({ type, address: `${type}.${address}`, name, prefix, nodeIds: [address] });
 const found = (type: string, name: string) => ({ type, name, id: `${type}/${name}` });

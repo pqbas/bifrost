@@ -1,12 +1,12 @@
-import { attr, bool, num, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { DEFAULT_NETWORK } from "../../../features/terraform/domain/google/compute.js";
-import { GCP_REGION, partSecretId, PROJECT_REF } from "../../../features/terraform/domain/google/names.js";
-import { googleResource, secretFullName, secretResource } from "../../../features/terraform/domain/google/resources.js";
-import { notInUse } from "../../../features/terraform/domain/google/warnings.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { ref, settings, title } from "../../../features/terraform/domain/topology.js";
+import { attr, bool, num, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { DEFAULT_NETWORK } from "#server/features/terraform/domain/google/compute.js";
+import { GCP_REGION, partSecretId, PROJECT_REF } from "#server/features/terraform/domain/google/names.js";
+import { googleResource, secretFullName, secretResource } from "#server/features/terraform/domain/google/resources.js";
+import { notInUse } from "#server/features/terraform/domain/google/warnings.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { ref, settings, title } from "#server/features/terraform/domain/topology.js";
 import { GoogleBlockTerraform, type GoogleAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 class MemorystoreTerraform extends GoogleBlockTerraform {
   resources(t: Topology, n: NamedNode): Item[] {

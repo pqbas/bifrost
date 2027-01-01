@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadConfig } from "../../../src/config.js";
-import { EnvFileKeyStore } from "../../../src/features/service-keys/adapters/env-file-store.js";
-import type { KeyRef } from "../../../src/features/service-keys/domain/model.js";
-import { InvalidInput, InvalidState } from "../../../src/shared/errors.js";
+import { loadConfig } from "#server/config.js";
+import { EnvFileKeyStore } from "#server/features/service-keys/adapters/env-file-store.js";
+import type { KeyRef } from "#server/features/service-keys/domain/model.js";
+import { InvalidInput, InvalidState } from "#server/shared/errors.js";
 
 let dir = "";
 let keysDir = "";

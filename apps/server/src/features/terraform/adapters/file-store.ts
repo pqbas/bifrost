@@ -1,9 +1,9 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { TerraformFile } from "@bifrost/shared";
-import { defaultServerLog, type ServerLog } from "../../../log/server-log.js";
-import { readStored } from "../../../storage/json-file.js";
-import { TERRAFORM_DIR,writeFileAtomically } from "../../../storage/project-folders.js";
+import { defaultServerLog, type ServerLog } from "#server/log/server-log.js";
+import { readStored } from "#server/storage/json-file.js";
+import { TERRAFORM_DIR,writeFileAtomically } from "#server/storage/project-folders.js";
 import type { TerraformFileStore } from "../domain/ports.js";
 
 const MANIFEST = ".bifrost-generated.json";

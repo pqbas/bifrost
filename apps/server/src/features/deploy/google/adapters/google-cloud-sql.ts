@@ -1,5 +1,5 @@
-import { sleep, untilAborted } from "../../../../shared/abort.js";
-import { DomainError } from "../../../../shared/errors.js";
+import { sleep, untilAborted } from "#server/shared/abort.js";
+import { DomainError } from "#server/shared/errors.js";
 import { cloudSqlErrors, SECRET_TIMEOUT, USER_TIMEOUT } from "../domain/cloud-sql-password.js";
 import type { CloudSqlPasswords, SqlPasswordPlace } from "../domain/ports.js";
 import { accessToken, type Fetch } from "./gcloud-cli.js";

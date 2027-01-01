@@ -1,5 +1,5 @@
 import type { CollaboratorPermission, CollaboratorsResponse } from "@bifrost/shared";
-import { InvalidInput } from "../../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 import type { RepoLink } from "../domain/model.js";
 import { readProject, requireAccount, requireLink, type GitHubDeps } from "./context.js";
 

@@ -1,9 +1,9 @@
-import { comment, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { grantedBy, unusedAccessTarget } from "../../../features/terraform/domain/aws/compute.js";
-import { statement, statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
+import { comment, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { grantedBy, unusedAccessTarget } from "#server/features/terraform/domain/aws/compute.js";
+import { statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import { AwsBlockTerraform, type AwsAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 export const TEXTRACT_ACTIONS = [
   "textract:DetectDocumentText",

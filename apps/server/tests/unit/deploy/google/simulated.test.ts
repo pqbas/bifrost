@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SimulatedCloud } from "../../../../src/features/deploy/adapters/simulated-cloud.js";
-import { SimulatedGoogle, type GcloudState } from "../../../../src/features/deploy/google/adapters/simulated.js";
+import { SimulatedCloud } from "#server/features/deploy/adapters/simulated-cloud.js";
+import { SimulatedGoogle, type GcloudState } from "#server/features/deploy/google/adapters/simulated.js";
 
 const LISTED = "listed-project-with-30-letters";
 const region = "us-central1";

@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import { CODE_DIR, HANDOFF_FILE, handoffModeOf, projectSlug, type Diagram } from "@bifrost/shared";
-import type { CodeLayout, NamedNode, Topology } from "../../terraform/domain/model.js";
-import { readDiagram } from "../../terraform/domain/wiring.js";
+import type { CodeLayout, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { readDiagram } from "#server/features/terraform/domain/wiring.js";
 import { placeOf } from "./context.js";
 import { blockDoc, blockSummary, orphanDoc } from "./docs.js";
 import { assignSlugs } from "./layout.js";
 import { emptyManifest, MANIFEST_VERSION, type BlockView, type CodeManifest, type CodeSnapshot, type FileWrite, type FolderFiles, type HandoffView, type HandoffWrite, type ManifestEntry, type Starter } from "./model.js";
 import { projectDoc } from "./project-doc.js";
 import { starterFor } from "./starters.js";
-import { serverBlock } from "../../../blocks/registry.js";
+import { serverBlock } from "#server/blocks/registry.js";
 
 export const contentHash = (content: string | Uint8Array): string => createHash("sha256").update(content).digest("hex");
 

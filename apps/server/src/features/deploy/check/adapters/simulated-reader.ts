@@ -1,7 +1,7 @@
 import { cloudOfResourceType, type CloudCheckCode, type CloudProvider, type GcpTarget, type TerraformFile } from "@bifrost/shared";
-import { belongsTo, fixedSimulatedName, simulatedNameParts, type SimulatedAccess, type SimulatedCloud } from "../../adapters/simulated-cloud.js";
-import { googleCheckFailure } from "../../google/domain/check-failure.js";
-import type { GoogleAccounts } from "../../google/domain/ports.js";
+import { belongsTo, fixedSimulatedName, simulatedNameParts, type SimulatedAccess, type SimulatedCloud } from "#server/features/deploy/adapters/simulated-cloud.js";
+import { googleCheckFailure } from "#server/features/deploy/google/domain/check-failure.js";
+import type { GoogleAccounts } from "#server/features/deploy/google/domain/ports.js";
 import { CloudCheckFailure } from "../domain/failures.js";
 import type { CloudFindings, ExpectedResource } from "../domain/model.js";
 import type { CheckInput, CloudReader } from "../domain/ports.js";

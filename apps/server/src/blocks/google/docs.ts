@@ -1,6 +1,6 @@
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
-import { incoming, outgoing } from "../../features/terraform/domain/topology.js";
-import { connectionEffect, header, identity, sections, statusLine, todo, type DocInput } from "../../features/handoff/domain/doc-kit.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, outgoing } from "#server/features/terraform/domain/topology.js";
+import { connectionEffect, header, identity, sections, statusLine, todo, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
 
 export interface ConfigDoc {
   what: string;

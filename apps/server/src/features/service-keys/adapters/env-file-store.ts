@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { chmod, lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { InvalidState } from "../../../shared/errors.js";
+import { InvalidState } from "#server/shared/errors.js";
 import { formatEnvFile, parseEnvFile, type SavedKey } from "../domain/env-file.js";
 import { checkProjectId, checkRef, type KeyRef, type ServiceKeyStore, type StaleKey } from "../domain/model.js";
 

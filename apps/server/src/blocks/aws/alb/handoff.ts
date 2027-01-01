@@ -1,8 +1,8 @@
-import { SAMPLE_ACCOUNT } from "../../../features/handoff/domain/aws/context.js";
-import type { Place, TriggerFact } from "../../../features/handoff/domain/context.js";
-import { title, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
+import { SAMPLE_ACCOUNT } from "#server/features/handoff/domain/aws/context.js";
+import type { Place, TriggerFact } from "#server/features/handoff/domain/context.js";
+import { title, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
 import { targetPath } from "./terraform.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import { AwsBlockHandoff, type AwsHandoffConnections } from "../contract.js";
 
 class AlbHandoff extends AwsBlockHandoff {

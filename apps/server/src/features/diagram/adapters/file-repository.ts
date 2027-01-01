@@ -1,9 +1,9 @@
 import { join } from "node:path";
 import { parseDiagram } from "@bifrost/shared";
-import { defaultServerLog, type ServerLog } from "../../../log/server-log.js";
-import { InvalidState, NotFound } from "../../../shared/errors.js";
-import { readJsonFile, UNEXPECTED_FORMAT } from "../../../storage/json-file.js";
-import { DIAGRAM_FILE, writeFileAtomically } from "../../../storage/project-folders.js";
+import { defaultServerLog, type ServerLog } from "#server/log/server-log.js";
+import { InvalidState, NotFound } from "#server/shared/errors.js";
+import { readJsonFile, UNEXPECTED_FORMAT } from "#server/storage/json-file.js";
+import { DIAGRAM_FILE, writeFileAtomically } from "#server/storage/project-folders.js";
 import type { Diagram, DiagramRepository } from "../domain/model.js";
 
 export type LocateProjectFolder = (projectId: string) => Promise<string>;

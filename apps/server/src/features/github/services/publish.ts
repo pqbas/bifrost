@@ -1,5 +1,5 @@
 import type { GitHubStatusResponse, PublishRequest } from "@bifrost/shared";
-import { Conflict, Unavailable } from "../../../shared/errors.js";
+import { Conflict, Unavailable } from "#server/shared/errors.js";
 import { DEFAULT_BRANCH, type RepoLink } from "../domain/model.js";
 import { GITIGNORE_FILE, inPublishedScope, README_FILE } from "../domain/paths.js";
 import { GITIGNORE, readme } from "../domain/repo-files.js";

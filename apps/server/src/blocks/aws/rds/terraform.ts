@@ -1,11 +1,11 @@
-import { attr, bool, list, num, raw, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { statement, statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { DEFAULT_SUBNET_IDS, securityGroup, securityGroupId } from "../../../features/terraform/domain/aws/network.js";
-import { fittedName, tags } from "../../../features/terraform/domain/aws/resources.js";
-import { interp, ref, resource, settings } from "../../../features/terraform/domain/topology.js";
+import { attr, bool, list, num, raw, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { DEFAULT_SUBNET_IDS, securityGroup, securityGroupId } from "#server/features/terraform/domain/aws/network.js";
+import { fittedName, tags } from "#server/features/terraform/domain/aws/resources.js";
+import { interp, ref, resource, settings } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 export const POSTGRES_PORT = 5432;
 export const RDS_IDENTIFIER_MAX = 63;

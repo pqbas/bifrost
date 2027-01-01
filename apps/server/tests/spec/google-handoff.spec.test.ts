@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { DIAGRAM_VERSION, parseDiagram, type Diagram } from "@bifrost/shared";
-import { emptyManifest } from "../../src/features/handoff/domain/model.js";
-import { planHandoff } from "../../src/features/handoff/domain/sync.js";
+import { emptyManifest } from "#server/features/handoff/domain/model.js";
+import { planHandoff } from "#server/features/handoff/domain/sync.js";
 
 const root = join(import.meta.dir, "../..");
 const preload = "./tests/spec/google-handoff.mutants.ts";

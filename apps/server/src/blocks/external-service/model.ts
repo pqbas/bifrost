@@ -1,5 +1,5 @@
-import type { Item, Value } from "../../features/terraform/domain/hcl.js";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
+import type { Item, Value } from "#server/features/terraform/domain/hcl.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import type { AwsAccessGrant, AwsBlockHandoff } from "../aws/contract.js";
 import type { EnvMeanings, SdkHints } from "../contract/handoff.js";
 import type { GoogleAccessGrant } from "../google/contract.js";

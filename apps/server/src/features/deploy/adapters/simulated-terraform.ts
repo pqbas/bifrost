@@ -1,7 +1,7 @@
 import { copyFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { cloudOfResourceType, DEFAULT_PROJECT, type ChangeAction } from "@bifrost/shared";
-import { sleep, untilAborted } from "../../../shared/abort.js";
+import { sleep, untilAborted } from "#server/shared/abort.js";
 import { scanResources } from "../check/domain/scan.js";
 import type { TerraformCommand, TerraformInvocation, TerraformResult, TerraformRunner } from "../domain/ports.js";
 import { defaultSimulatedName, fixedSimulatedName, newSimulatedName, sameResource, SimulatedCloud, type SimulatedIdentity, type SimulatedProject, type SimulatedResource } from "./simulated-cloud.js";

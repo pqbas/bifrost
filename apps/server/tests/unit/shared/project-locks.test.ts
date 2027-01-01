@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { Conflict } from "../../../src/shared/errors.js";
-import { ProjectLocks } from "../../../src/shared/project-locks.js";
+import { Conflict } from "#server/shared/errors.js";
+import { ProjectLocks } from "#server/shared/project-locks.js";
 
 describe("ProjectLocks", () => {
   test("one operation per project, with a message naming the busy one", () => {

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type { SyncIssue, SyncState } from "@bifrost/shared";
-import type { CloudRecord, SavedCheck, SavedTracked } from "../../../../src/features/deploy/check/domain/model.js";
-import { deploySync, issuesOf, savedAfter } from "../../../../src/features/deploy/check/domain/sync.js";
-import { node } from "../../../fixtures.js";
+import type { CloudRecord, SavedCheck, SavedTracked } from "#server/features/deploy/check/domain/model.js";
+import { deploySync, issuesOf, savedAfter } from "#server/features/deploy/check/domain/sync.js";
+import { node } from "#tests/fixtures.js";
 
 const AT = "2026-12-30T15:00:00.000Z";
 const LATER = "2026-12-30T16:00:00.000Z";

@@ -1,9 +1,9 @@
 import { join } from "node:path";
 import { projectSlug, type HandoffResponse } from "@bifrost/shared";
 import { zipStoredBytes } from "@bifrost/shared";
-import { NotFound } from "../../../shared/errors.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
-import { newDiagramIfMissing } from "../../../shared/diagram.js";
+import { NotFound } from "#server/shared/errors.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
+import { newDiagramIfMissing } from "#server/shared/diagram.js";
 import { isCodeSlug } from "../domain/model.js";
 import type { FolderOpener, HandoffFiles } from "../domain/ports.js";
 import { syncHandoff, type SyncedHandoff } from "./sync-handoff.js";

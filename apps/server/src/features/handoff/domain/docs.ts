@@ -1,5 +1,5 @@
-import { serverBlock } from "../../../blocks/registry.js";
-import type { NamedNode, Topology } from "../../terraform/domain/model.js";
+import { serverBlock } from "#server/blocks/registry.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
 import { code, folderOf, GENERATED_NOTE, sections, title, type DocInput } from "./doc-kit.js";
 
 export { connectionEffect, type DocInput } from "./doc-kit.js";

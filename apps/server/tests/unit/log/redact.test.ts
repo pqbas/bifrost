@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createRedactor } from "../../../src/log/redact.js";
+import { createRedactor } from "#server/log/redact.js";
 
 const X16 = "a1B2c3D4e5F6g7H8";
 const RUN_40 = `${X16}${X16}abcdEF12`;

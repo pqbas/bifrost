@@ -1,10 +1,10 @@
 import { CODE_DIR, HANDOFF_FILE, type RuntimeFamily } from "@bifrost/shared";
-import type { NamedNode, Topology } from "../../features/terraform/domain/model.js";
-import { GCP_PROJECT_TEXT, type GoogleTriggerKind } from "../../features/handoff/domain/google/context.js";
-import { manualEnv, physical, title as plainTitle, triggersOf, wiredEnv, type EnvVarFact, type Place, type TriggerFact } from "../../features/handoff/domain/context.js";
-import { bullet, code, connectedList, envTable, fence, folderOf, header, identity, mdAccessPermissions, permissionList, sections, statusLine, todo, type DocInput } from "../../features/handoff/domain/doc-kit.js";
-import { behindBalancer } from "../../features/terraform/domain/google/compute.js";
-import { markdown } from "../../shared/escape.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { GCP_PROJECT_TEXT, type GoogleTriggerKind } from "#server/features/handoff/domain/google/context.js";
+import { manualEnv, physical, title as plainTitle, triggersOf, wiredEnv, type EnvVarFact, type Place, type TriggerFact } from "#server/features/handoff/domain/context.js";
+import { bullet, code, connectedList, envTable, fence, folderOf, header, identity, mdAccessPermissions, permissionList, sections, statusLine, todo, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import { behindBalancer } from "#server/features/terraform/domain/google/compute.js";
+import { markdown } from "#server/shared/escape.js";
 
 const TRIGGER_TEXT: Readonly<Record<GoogleTriggerKind, (from: NamedNode) => string>> = {
   gateway: (from) => `Answers HTTP requests from ${plainTitle(from)}.`,

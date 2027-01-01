@@ -1,7 +1,7 @@
 import type { ConnectionKind } from "@bifrost/shared";
-import type { ConnectionTerraform } from "../../../blocks/contract/terraform.js";
-import { terraformProviderOf } from "../../../blocks/providers.js";
-import { terraformConnection } from "../../../blocks/registry.js";
+import type { ConnectionTerraform } from "#server/blocks/contract/terraform.js";
+import { terraformProviderOf } from "#server/blocks/providers.js";
+import { terraformConnection } from "#server/blocks/registry.js";
 import { accessGrant } from "./access.js";
 import type { Item } from "./hcl.js";
 import type { Connection, NamedNode, Topology } from "./model.js";

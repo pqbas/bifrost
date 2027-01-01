@@ -6,7 +6,7 @@ import {
   type GitHubInvitation,
   type GitHubOwner,
 } from "@bifrost/shared";
-import { InvalidInput, NotFound, Unavailable } from "../../../shared/errors.js";
+import { InvalidInput, NotFound, Unavailable } from "#server/shared/errors.js";
 import type { CreatedRepo, InviteOutcome, NewRepo } from "../domain/model.js";
 import type { GitHubHost } from "../domain/ports.js";
 

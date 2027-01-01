@@ -1,9 +1,9 @@
 import type { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { API, DIAGRAM_BASE_REVISION_HEADER, DIAGRAM_EVENT, DIAGRAM_PING_EVENT, DIAGRAM_WRITER_HEADER, type DiagramEventData } from "@bifrost/shared";
-import { idParam, readJsonBody } from "../../../http-input.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
-import type { ServiceKeyStore } from "../../service-keys/domain/model.js";
+import { idParam, readJsonBody } from "#server/http-input.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
+import type { ServiceKeyStore } from "#server/features/service-keys/domain/model.js";
 import { NO_FEED, type DiagramFeed, type SavedDiagram } from "../domain/model.js";
 import { parseChangesBody, parseDiagramBody, toChangesOut, toSaveOut, writerHeader } from "./schemas.js";
 import { changeDiagram, getDiagram, saveDiagram } from "../services/diagram.js";

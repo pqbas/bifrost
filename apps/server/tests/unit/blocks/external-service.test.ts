@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { blockLabel, checkConnection, parseBlockProperties, type Diagram, type DiagramNode } from "@bifrost/shared";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { emptyManifest } from "../../../src/features/handoff/domain/model.js";
-import { planHandoff } from "../../../src/features/handoff/domain/sync.js";
-import { edge, emptyWorkspace, node } from "../../fixtures.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { emptyManifest } from "#server/features/handoff/domain/model.js";
+import { planHandoff } from "#server/features/handoff/domain/sync.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const withNodes = (nodes: Diagram["nodes"], edges: Diagram["edges"] = []): Diagram => ({ ...emptyWorkspace(), nodes, edges });
 const service = (id: string, properties?: Record<string, unknown>, name?: string): DiagramNode =>

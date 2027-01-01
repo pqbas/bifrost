@@ -1,5 +1,5 @@
 import { AWS_BLOCKS, type AwsKind, type BlockKind } from "@bifrost/shared";
-import type { Item } from "../../features/terraform/domain/hcl.js";
+import type { Item } from "#server/features/terraform/domain/hcl.js";
 import type { Output } from "../contract/terraform.js";
 import { AwsBlockHandoff, AwsBlockTerraform } from "./contract.js";
 import { awsExternalService } from "./external-service.js";

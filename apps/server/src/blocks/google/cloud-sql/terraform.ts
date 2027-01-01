@@ -1,11 +1,11 @@
-import { attr, block, bool, comment, num, obj, raw, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { GCP_REGION, partSecretId, PROJECT_REF } from "../../../features/terraform/domain/google/names.js";
-import { googleResource, secretFullName, secretResource } from "../../../features/terraform/domain/google/resources.js";
-import { notInUse } from "../../../features/terraform/domain/google/warnings.js";
-import type { NamedNode, Topology, Connection } from "../../../features/terraform/domain/model.js";
-import { ref, settings } from "../../../features/terraform/domain/topology.js";
+import { attr, block, bool, comment, num, obj, raw, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { GCP_REGION, partSecretId, PROJECT_REF } from "#server/features/terraform/domain/google/names.js";
+import { googleResource, secretFullName, secretResource } from "#server/features/terraform/domain/google/resources.js";
+import { notInUse } from "#server/features/terraform/domain/google/warnings.js";
+import type { NamedNode, Topology, Connection } from "#server/features/terraform/domain/model.js";
+import { ref, settings } from "#server/features/terraform/domain/topology.js";
 import { GoogleBlockTerraform, type GoogleAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 const CONNECTION_NAME = "connection_name";
 const PASSWORD_SECRET_NAME = "password_secret_name";

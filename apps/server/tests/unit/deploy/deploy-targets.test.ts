@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { WorkspaceDeployTargets } from "../../../src/features/deploy/adapters/deploy-targets.js";
-import { FileDeployWorkspace } from "../../../src/features/deploy/adapters/workspace.js";
-import { deployTargetOf } from "../../../src/features/deploy/domain/rules.js";
-import { captureLog } from "../../captured-log.js";
+import { WorkspaceDeployTargets } from "#server/features/deploy/adapters/deploy-targets.js";
+import { FileDeployWorkspace } from "#server/features/deploy/adapters/workspace.js";
+import { deployTargetOf } from "#server/features/deploy/domain/rules.js";
+import { captureLog } from "#tests/captured-log.js";
 
 class RejectingWorkspace extends FileDeployWorkspace {
   override async readDeployment(): Promise<never> {

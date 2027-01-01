@@ -1,6 +1,6 @@
 import type { CloudProvider } from "@bifrost/shared";
-import type { CloudPlaces } from "../../check/domain/model.js";
-import type { StoredRun } from "../../domain/ports.js";
+import type { CloudPlaces } from "#server/features/deploy/check/domain/model.js";
+import type { StoredRun } from "#server/features/deploy/domain/ports.js";
 
 type RunPlace = Pick<StoredRun, "profile" | "region" | "account" | "gcp">;
 

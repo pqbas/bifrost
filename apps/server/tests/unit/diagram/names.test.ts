@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { BLOCK_NAME_MAX, blockNameError, emptyDiagram, parseDiagram, type Diagram, type DiagramChange } from "@bifrost/shared";
-import { applyChanges } from "../../../src/features/diagram/domain/changes.js";
-import { toDiagram } from "../../../src/shared/diagram.js";
-import { parseCreateBody, parseNameBody } from "../../../src/features/projects/schemas.js";
-import { InvalidInput } from "../../../src/shared/errors.js";
+import { applyChanges } from "#server/features/diagram/domain/changes.js";
+import { toDiagram } from "#server/shared/diagram.js";
+import { parseCreateBody, parseNameBody } from "#server/features/projects/schemas.js";
+import { InvalidInput } from "#server/shared/errors.js";
 
 const storedWithBadTexts = (): unknown => ({
   version: 1,

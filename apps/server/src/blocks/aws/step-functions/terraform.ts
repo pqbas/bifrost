@@ -1,12 +1,12 @@
 import { CODE_DIR, STEP_FUNCTIONS_DEFINITION_FILE } from "@bifrost/shared";
-import { codeFolder, codePathValue, missingFile } from "../../../features/terraform/domain/code.js";
-import { sfnTemplateVariable } from "../../../features/terraform/domain/aws/step-functions.js";
-import { attr, call, comment, obj, str, type Item, type Value } from "../../../features/terraform/domain/hcl.js";
-import { roleResources, statement, statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { interp, outgoing, ref, resource, settings, title } from "../../../features/terraform/domain/topology.js";
+import { codeFolder, codePathValue, missingFile } from "#server/features/terraform/domain/code.js";
+import { sfnTemplateVariable } from "#server/features/terraform/domain/aws/step-functions.js";
+import { attr, call, comment, obj, str, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import { roleResources, statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { interp, outgoing, ref, resource, settings, title } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsTerraformConnections, type AwsAccessGrant, type AwsNeed } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 class StepFunctionsTerraform extends AwsBlockTerraform {
   override readonly connections: AwsTerraformConnections = {

@@ -3,7 +3,7 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateRawSync } from "node:zlib";
-import { FilePasswordCopies, removeCopyExcept, simulatedCopies, terraformCopies } from "../../../../src/features/deploy/google/adapters/password-copies.js";
+import { FilePasswordCopies, removeCopyExcept, simulatedCopies, terraformCopies } from "#server/features/deploy/google/adapters/password-copies.js";
 
 let folder = "";
 beforeEach(async () => {

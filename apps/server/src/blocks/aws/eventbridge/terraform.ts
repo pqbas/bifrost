@@ -1,10 +1,10 @@
-import { attr, block, call, lit, obj, list, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { lambdaPermission, roleResources, statement, statementIdOf } from "../../../features/terraform/domain/aws/iam.js";
-import type { Connection, NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { fittedName } from "../../../features/terraform/domain/aws/resources.js";
-import { outgoing, ref, resource, settings, title } from "../../../features/terraform/domain/topology.js";
+import { attr, block, call, lit, obj, list, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { lambdaPermission, roleResources, statement, statementIdOf } from "#server/features/terraform/domain/aws/iam.js";
+import type { Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { fittedName } from "#server/features/terraform/domain/aws/resources.js";
+import { outgoing, ref, resource, settings, title } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsTerraformConnections, type AwsAccessGrant } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 export const RULE_NAME_MAX = 64;
 

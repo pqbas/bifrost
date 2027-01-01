@@ -1,11 +1,11 @@
 import { projectSlug, type GitHubStatusResponse } from "@bifrost/shared";
-import { InvalidState, Unavailable } from "../../../shared/errors.js";
-import type { ProjectLocks } from "../../../shared/project-locks.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
-import { newDiagramIfMissing } from "../../../shared/diagram.js";
-import type { CodeSnapshot } from "../../handoff/domain/model.js";
-import { regenerateArtifacts } from "../../artifacts/services/regenerate.js";
-import type { Project } from "../../projects/domain.js";
+import { InvalidState, Unavailable } from "#server/shared/errors.js";
+import type { ProjectLocks } from "#server/shared/project-locks.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
+import { newDiagramIfMissing } from "#server/shared/diagram.js";
+import type { CodeSnapshot } from "#server/features/handoff/domain/model.js";
+import { regenerateArtifacts } from "#server/features/artifacts/services/regenerate.js";
+import type { Project } from "#server/features/projects/domain.js";
 import type { RepoLink } from "../domain/model.js";
 import { classifyChanges } from "../domain/paths.js";
 import type { GitHubHost, GitRepo, RepoScaffold } from "../domain/ports.js";

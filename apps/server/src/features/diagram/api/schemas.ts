@@ -1,7 +1,7 @@
 import { isBlockKind, type AddBlockChange, type ConnectChange, type DisconnectChange, type UpdateBlockChange, type DiagramChange, type DiagramChangesResponse, type Position, type PutDiagramResponse } from "@bifrost/shared";
-import { InvalidInput } from "../../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 import type { AppliedChanges } from "../domain/changes.js";
-import { toDiagram, type Diagram } from "../../../shared/diagram.js";
+import { toDiagram, type Diagram } from "#server/shared/diagram.js";
 
 export const parseDiagramBody = toDiagram;
 

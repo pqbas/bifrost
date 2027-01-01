@@ -1,9 +1,9 @@
 import type { Diagram, GcpIdentity } from "@bifrost/shared";
-import { instanceOutput, passwordSecretOutput } from "../../../../blocks/google/cloud-sql/terraform.js";
-import { InvalidInput, InvalidState } from "../../../../shared/errors.js";
-import { nameNodes } from "../../../terraform/domain/names.js";
-import { settings as blockSettings, title } from "../../../terraform/domain/topology.js";
-import type { DeployCloud } from "../../services/deploy-cloud.js";
+import { instanceOutput, passwordSecretOutput } from "#server/blocks/google/cloud-sql/terraform.js";
+import { InvalidInput, InvalidState } from "#server/shared/errors.js";
+import { nameNodes } from "#server/features/terraform/domain/names.js";
+import { settings as blockSettings, title } from "#server/features/terraform/domain/topology.js";
+import type { DeployCloud } from "#server/features/deploy/services/deploy-cloud.js";
 import { explainBillingFailure } from "../domain/billing-failure.js";
 import { cleanupError, lastPart, legacyPasswordVersionAddress, migrationNotice } from "../domain/cloud-sql-password.js";
 import type { CloudSqlPasswords, GoogleAccounts, GoogleSecretValues, PasswordCopies, SqlPasswordTarget } from "../domain/ports.js";

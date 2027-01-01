@@ -1,11 +1,11 @@
 import { FARGATE_DOCKERFILE, fargateBlock, fargateCpuMemory } from "@bifrost/shared";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { incoming, settings } from "../../../features/terraform/domain/topology.js";
-import { physical, wiredEnv, type Place } from "../../../features/handoff/domain/context.js";
-import { bullet, code, connectionEffect, envTable, fence, header, identity, mdAccessPermissions, permissionList, sections, todo, type DocInput } from "../../../features/handoff/domain/doc-kit.js";
-import type { Starter } from "../../../features/handoff/domain/model.js";
-import { renderTemplate } from "../../../features/handoff/domain/template.js";
-import { hashComment, html } from "../../../shared/escape.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { incoming, settings } from "#server/features/terraform/domain/topology.js";
+import { physical, wiredEnv, type Place } from "#server/features/handoff/domain/context.js";
+import { bullet, code, connectionEffect, envTable, fence, header, identity, mdAccessPermissions, permissionList, sections, todo, type DocInput } from "#server/features/handoff/domain/doc-kit.js";
+import type { Starter } from "#server/features/handoff/domain/model.js";
+import { renderTemplate } from "#server/features/handoff/domain/template.js";
+import { hashComment, html } from "#server/shared/escape.js";
 import { AwsBlockHandoff } from "../contract.js";
 import dockerfileTemplate from "./Dockerfile.tmpl" with { type: "text" };
 

@@ -11,7 +11,7 @@ import {
   type SaveServiceKeyRequest,
   type TerraformWarning,
 } from "@bifrost/shared";
-import { InvalidInput } from "../../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 
 export interface KeyOwner {
   nodeId: string;

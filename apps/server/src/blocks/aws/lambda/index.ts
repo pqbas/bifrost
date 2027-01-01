@@ -1,4 +1,4 @@
-import type { AwsServerBlock } from "../../model.js";
+import type { AwsServerBlock } from "#server/blocks/model.js";
 import { lambdaHandoff } from "./handoff.js";
 import { lambdaTerraform } from "./terraform.js";
 

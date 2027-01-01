@@ -1,7 +1,7 @@
 import { DEFAULT_AWS_PROFILE, DEFAULT_AWS_REGION, type AwsIdentity, type AwsTarget } from "@bifrost/shared";
-import { InvalidInput, InvalidState } from "../../../../shared/errors.js";
+import { InvalidInput, InvalidState } from "#server/shared/errors.js";
 import type { AwsAccounts, SecretValues } from "../domain/ports.js";
-import { cleanEnv, type BaseEnv } from "../../adapters/process-env.js";
+import { cleanEnv, type BaseEnv } from "#server/features/deploy/adapters/process-env.js";
 import { awsVariables } from "./env.js";
 
 const INSTALL_HINT = "Install the AWS CLI or set BIFROST_AWS_BIN.";

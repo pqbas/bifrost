@@ -3,10 +3,10 @@ import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AdoptableType } from "@bifrost/shared";
-import { unreadableDetail } from "../../../../src/features/deploy/adoption/domain/texts.js";
-import { AwsOwnership } from "../../../../src/features/deploy/aws/adapters/aws-ownership.js";
-import { GoogleOwnership } from "../../../../src/features/deploy/google/adapters/google-ownership.js";
-import { FakeGoogle } from "../../../deploy-fakes.js";
+import { unreadableDetail } from "#server/features/deploy/adoption/domain/texts.js";
+import { AwsOwnership } from "#server/features/deploy/aws/adapters/aws-ownership.js";
+import { GoogleOwnership } from "#server/features/deploy/google/adapters/google-ownership.js";
+import { FakeGoogle } from "#tests/deploy-fakes.js";
 
 const signal = new AbortController().signal;
 const SECRET = "secret-token";

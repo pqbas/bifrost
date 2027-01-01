@@ -1,10 +1,10 @@
-import { attr, bool, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import type { Connection, NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { lambdaPermission } from "../../../features/terraform/domain/aws/iam.js";
+import { attr, bool, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import type { Connection, NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { lambdaPermission } from "#server/features/terraform/domain/aws/iam.js";
 import { albUrl } from "../alb/terraform.js";
-import { interp, outgoing, ref, resource, settings } from "../../../features/terraform/domain/topology.js";
+import { interp, outgoing, ref, resource, settings } from "#server/features/terraform/domain/topology.js";
 import { AwsBlockTerraform, type AwsTerraformConnections } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 export const HTTP_API_INTEGRATION_TIMEOUT_SECONDS = 30;
 

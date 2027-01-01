@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { kebab, projectSlug, uniqueBlockIdentifiers, type Diagram, type DiagramNode } from "@bifrost/shared";
-import { readme } from "../../../src/features/github/domain/repo-files.js";
-import { emptyManifest } from "../../../src/features/handoff/domain/model.js";
-import { planHandoff, type HandoffPlan } from "../../../src/features/handoff/domain/sync.js";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { edge, emptyWorkspace, node } from "../../fixtures.js";
+import { readme } from "#server/features/github/domain/repo-files.js";
+import { emptyManifest } from "#server/features/handoff/domain/model.js";
+import { planHandoff, type HandoffPlan } from "#server/features/handoff/domain/sync.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const OPEN_BLOCK_COMMENT = "/" + "*";
 const CLOSE_BLOCK_COMMENT = "*" + "/";

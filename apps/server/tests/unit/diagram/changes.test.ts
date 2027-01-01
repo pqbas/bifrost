@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { emptyDiagram, invalidConnections, type Diagram, type DiagramChange } from "@bifrost/shared";
-import { applyChanges } from "../../../src/features/diagram/domain/changes.js";
-import { layoutPositions } from "../../../src/features/diagram/domain/layout.js";
-import { InvalidInput } from "../../../src/shared/errors.js";
+import { applyChanges } from "#server/features/diagram/domain/changes.js";
+import { layoutPositions } from "#server/features/diagram/domain/layout.js";
+import { InvalidInput } from "#server/shared/errors.js";
 
 const ids = (diagram: Diagram) => {
   let i = diagram.nodes.length + diagram.edges.length;

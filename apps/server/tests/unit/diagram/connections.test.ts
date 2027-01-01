@@ -12,8 +12,8 @@ import {
   type ConnectionEnd,
   type Diagram,
 } from "@bifrost/shared";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { edge, node, orderPipeline } from "../../fixtures.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { edge, node, orderPipeline } from "#tests/fixtures.js";
 
 const end = (kind: BlockKind, properties?: BlockProperties): ConnectionEnd => ({ id: `${kind}-${Math.random()}`, kind, properties });
 const reasonOf = (from: ConnectionEnd, to: ConnectionEnd): string => {

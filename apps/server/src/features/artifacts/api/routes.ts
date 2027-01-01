@@ -1,8 +1,8 @@
 import type { Hono } from "hono";
 import { API } from "@bifrost/shared";
-import { idParam, readJsonBody } from "../../../http-input.js";
-import type { UnitOfWork } from "../../../shared/uow.js";
-import type { ServiceKeyStore } from "../../service-keys/domain/model.js";
+import { idParam, readJsonBody } from "#server/http-input.js";
+import type { UnitOfWork } from "#server/shared/uow.js";
+import type { ServiceKeyStore } from "#server/features/service-keys/domain/model.js";
 import { terraformForDiagram, terraformForSavedDiagram } from "../services/terraform-preview.js";
 import { parseDiagramBody, toOut } from "./schemas.js";
 

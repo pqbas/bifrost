@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { validateProperties, type Diagram, type DiagramNode, type TerraformFile } from "@bifrost/shared";
-import { generateTerraform } from "../../../src/features/terraform/domain/generate.js";
-import { edge, emptyWorkspace, node } from "../../fixtures.js";
+import { generateTerraform } from "#server/features/terraform/domain/generate.js";
+import { edge, emptyWorkspace, node } from "#tests/fixtures.js";
 
 const withNodes = (nodes: Diagram["nodes"], edges: Diagram["edges"] = []): Diagram => ({ ...emptyWorkspace(), nodes, edges });
 const withProps = (n: DiagramNode, properties: DiagramNode["properties"]): DiagramNode => ({ ...n, properties } as DiagramNode);

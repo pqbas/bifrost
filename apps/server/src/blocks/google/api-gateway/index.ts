@@ -1,4 +1,4 @@
-import type { GoogleServerBlock } from "../../model.js";
+import type { GoogleServerBlock } from "#server/blocks/model.js";
 import { gcpApiGatewayHandoff } from "./handoff.js";
 import { gcpApiGatewayTerraform } from "./terraform.js";
 

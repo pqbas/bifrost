@@ -1,6 +1,6 @@
 import type { ExternalServiceId, RuntimeFamily } from "@bifrost/shared";
-import type { NamedNode } from "../../features/terraform/domain/model.js";
-import { settings } from "../../features/terraform/domain/topology.js";
+import type { NamedNode } from "#server/features/terraform/domain/model.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
 
 export const serviceOf = (n: NamedNode): ExternalServiceId => settings.externalService(n).service;
 

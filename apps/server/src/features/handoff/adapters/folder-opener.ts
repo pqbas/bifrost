@@ -1,6 +1,6 @@
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { InvalidInput } from "../../../shared/errors.js";
+import { InvalidInput } from "#server/shared/errors.js";
 import { isCodeSlug } from "../domain/model.js";
 import type { FolderOpener } from "../domain/ports.js";
 

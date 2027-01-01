@@ -1,11 +1,11 @@
-import { attr, block, bool, call, comment, list, obj, raw, str, type Item, type Value } from "../../../features/terraform/domain/hcl.js";
-import { serviceUrl } from "../../../features/terraform/domain/google/compute.js";
-import { serviceAccount } from "../../../features/terraform/domain/google/iam.js";
-import { accountEmail, googleBetaResource } from "../../../features/terraform/domain/google/resources.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { outgoing, ref, settings, title } from "../../../features/terraform/domain/topology.js";
+import { attr, block, bool, call, comment, list, obj, raw, str, type Item, type Value } from "#server/features/terraform/domain/hcl.js";
+import { serviceUrl } from "#server/features/terraform/domain/google/compute.js";
+import { serviceAccount } from "#server/features/terraform/domain/google/iam.js";
+import { accountEmail, googleBetaResource } from "#server/features/terraform/domain/google/resources.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { outgoing, ref, settings, title } from "#server/features/terraform/domain/topology.js";
 import { GoogleBlockTerraform, type GoogleTerraformConnections, type GoogleNeed } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 const METHODS = ["get", "head", "post", "put", "patch", "delete", "options"] as const;
 

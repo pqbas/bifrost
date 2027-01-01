@@ -1,8 +1,8 @@
-import { physical, title } from "../../../features/handoff/domain/context.js";
+import { physical, title } from "#server/features/handoff/domain/context.js";
 import { configDoc } from "../docs.js";
-import type { DocInput } from "../../../features/handoff/domain/doc-kit.js";
+import type { DocInput } from "#server/features/handoff/domain/doc-kit.js";
 import { GoogleBlockHandoff } from "../contract.js";
-import type { EnvMeanings } from "../../contract/handoff.js";
+import type { EnvMeanings } from "#server/blocks/contract/handoff.js";
 
 class FirestoreHandoff extends GoogleBlockHandoff {
   override readonly buildRank = 0;

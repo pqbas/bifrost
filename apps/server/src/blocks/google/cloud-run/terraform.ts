@@ -1,14 +1,14 @@
 import { cloudRunCpuMemory } from "@bifrost/shared";
-import { attr, block, bool, num, obj, str, type Item } from "../../../features/terraform/domain/hcl.js";
-import { BUILD_APIS, builtImage, imageBuild, imageBuildAddress, sourceArchive } from "../../../features/terraform/domain/google/build.js";
-import { behindBalancer, DEFAULT_NETWORK, googleEnvironment, invokerRole, joinsNetwork, serviceUrl } from "../../../features/terraform/domain/google/compute.js";
-import { serviceAccount } from "../../../features/terraform/domain/google/iam.js";
-import { GCP_REGION } from "../../../features/terraform/domain/google/names.js";
-import { accountEmail, googleResource } from "../../../features/terraform/domain/google/resources.js";
-import type { NamedNode, Topology } from "../../../features/terraform/domain/model.js";
-import { settings } from "../../../features/terraform/domain/topology.js";
+import { attr, block, bool, num, obj, str, type Item } from "#server/features/terraform/domain/hcl.js";
+import { BUILD_APIS, builtImage, imageBuild, imageBuildAddress, sourceArchive } from "#server/features/terraform/domain/google/build.js";
+import { behindBalancer, DEFAULT_NETWORK, googleEnvironment, invokerRole, joinsNetwork, serviceUrl } from "#server/features/terraform/domain/google/compute.js";
+import { serviceAccount } from "#server/features/terraform/domain/google/iam.js";
+import { GCP_REGION } from "#server/features/terraform/domain/google/names.js";
+import { accountEmail, googleResource } from "#server/features/terraform/domain/google/resources.js";
+import type { NamedNode, Topology } from "#server/features/terraform/domain/model.js";
+import { settings } from "#server/features/terraform/domain/topology.js";
 import { GoogleBlockTerraform, type GoogleAccessGrant, type GoogleNeed } from "../contract.js";
-import type { Output } from "../../contract/terraform.js";
+import type { Output } from "#server/blocks/contract/terraform.js";
 
 class CloudRunTerraform extends GoogleBlockTerraform {
   resources(t: Topology, n: NamedNode): Item[] {

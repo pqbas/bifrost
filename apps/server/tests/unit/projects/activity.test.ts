@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { listProjects } from "../../../src/features/projects/service.js";
-import type { ProjectRepos } from "../../../src/features/projects/domain.js";
-import { FakeProjectDeployments, FakeProjectRepository, FakeUnitOfWork, project } from "../../fakes.js";
+import { listProjects } from "#server/features/projects/service.js";
+import type { ProjectRepos } from "#server/features/projects/domain.js";
+import { FakeProjectDeployments, FakeProjectRepository, FakeUnitOfWork, project } from "#tests/fakes.js";
 
 describe("project list activity", () => {
   test("each project reports its last run and linked repo, or null", async () => {
