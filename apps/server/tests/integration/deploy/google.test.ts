@@ -182,6 +182,21 @@ describe("starting a run", () => {
     expect(gone.targets.destroy).toEqual([]);
   });
 
+  test("API enablements alone let the project and region change without a destroy", async () => {
+    await draw({ ...emptyWorkspace(), nodes: [node("v", "vertexAi", "Model")] });
+    await settings({ gcp: TARGET });
+    const first = await ran({ gcp: GCP });
+    expect(first.run?.status).toBe("succeeded");
+    expect(new Set(first.deployment?.resources.map((r) => r.type))).toEqual(new Set(["google_project_service"]));
+
+    const moved = { project: "shop-prod", region: "europe-west1" };
+    expect((await settings({ gcp: moved })).status).toBe(200);
+    expect((await status()).settings.gcp).toEqual(moved);
+    const second = await ran({ gcp: { ...GCP, ...moved } });
+    expect(second.run?.status).toBe("succeeded");
+    expect(second.deployment?.gcp).toEqual({ ...GCP, ...moved });
+  });
+
   test("resources left in a cloud that is no longer drawn are still a target", async () => {
     await draw(bothClouds());
     await settings({ gcp: TARGET });

@@ -10,6 +10,7 @@ export * from "./deploy/aws/adoption.js";
 export * from "./deploy/aws/target.js";
 export * from "./deploy/google/adoption.js";
 export * from "./deploy/google/billing.js";
+export * from "./deploy/google/lock.js";
 export * from "./deploy/google/target.js";
 export * from "./deploy/stack.js";
 export * from "./deploy/sync.js";
