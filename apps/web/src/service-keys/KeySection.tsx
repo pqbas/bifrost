@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactElement } from "react";
+import { useRef, useState, type FormEvent, type ReactElement } from "react";
 import { externalServiceKeyLabel, settingsOf, type BlockProperties } from "@bifrost/shared";
 import { KeyRound } from "lucide-react";
 import { removeServiceKey, saveServiceKey } from "./api";
 import { NoticeSlot } from "../notices/Notices";
 import { noticeId } from "../notices/store";
+import { ConfirmDialog } from "../projects/ConfirmDialog";
 import type { ServiceKeys } from "./store";
 import "./service-keys.css";
 
@@ -22,6 +23,8 @@ export function KeySection({ projectId, nodeId, properties, keys }: Props): Reac
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const removing = useRef(false);
 
   const save = (e: FormEvent): void => {
     e.preventDefault();
@@ -39,13 +42,20 @@ export function KeySection({ projectId, nodeId, properties, keys }: Props): Reac
   };
 
   const remove = (): void => {
-    if (!window.confirm(`Remove the ${label} from this computer?`)) return;
+    if (removing.current) return;
+    removing.current = true;
     setBusy(true);
     setError(null);
     removeServiceKey(projectId, nodeId)
-      .then(() => keys.mark(nodeId, false))
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
-      .finally(() => setBusy(false));
+      .then(
+        () => keys.mark(nodeId, false),
+        () => setError("Couldn't remove the key."),
+      )
+      .finally(() => {
+        removing.current = false;
+        setBusy(false);
+        setAsking(false);
+      });
   };
 
   return (
@@ -81,7 +91,7 @@ export function KeySection({ projectId, nodeId, properties, keys }: Props): Reac
           <button type="button" className="btn small" onClick={() => setEditing(true)} disabled={busy} data-testid="key-replace">
             Replace
           </button>
-          <button type="button" className="btn small ghost" onClick={remove} disabled={busy} data-testid="key-remove">
+          <button type="button" className="btn small ghost" onClick={() => setAsking(true)} disabled={busy} data-testid="key-remove">
             Remove
           </button>
         </div>
@@ -91,6 +101,11 @@ export function KeySection({ projectId, nodeId, properties, keys }: Props): Reac
         <p className="insp-error" role="alert">
           {error}
         </p>
+      )}
+      {asking && (
+        <ConfirmDialog title={`Remove the ${label}?`} confirmLabel="Remove" busy={busy} onConfirm={remove} onClose={() => setAsking(false)}>
+          It will be removed from this computer.
+        </ConfirmDialog>
       )}
     </section>
   );

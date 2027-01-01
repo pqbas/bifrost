@@ -11,6 +11,7 @@ import { Canvas, makeNode } from "./canvas/Canvas";
 import { Palette } from "./canvas/Palette";
 import { EditableText } from "./canvas/EditableText";
 import { nameErrorText, renameProject } from "./projects/api";
+import { ConfirmDialog } from "./projects/ConfirmDialog";
 import { homePath, navigate, wantsDeployPanel } from "./router";
 import {
   Blocks,
@@ -275,11 +276,13 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     [screenToFlowPosition, setNodes],
   );
 
+  const [clearing, setClearing] = useState(false);
+  const closeClear = useCallback(() => setClearing(false), []);
   const clear = useCallback(() => {
-    if (!window.confirm("Clear the whole diagram?")) return;
+    setClearing(false);
     setNodes([]);
     setEdges([]);
-  }, [project.id, setNodes, setEdges]);
+  }, [setNodes, setEdges]);
 
   const rename = useCallback(
     (name: string) => {
@@ -383,7 +386,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     { id: "deploy", group: "Actions", label: "Deploy", icon: <Rocket size={15} />, disabled: !ready || !deployStatus, run: startDeploy },
     { id: "destroy", group: "Actions", label: "Destroy infrastructure…", icon: <Bomb size={15} />, disabled: !ready || deployBusy || deployedCount === 0, run: () => askToStart("destroy") },
     { id: "handoff", group: "Actions", label: "Download handoff .zip", icon: <FileArchive size={15} />, run: downloadHandoff },
-    { id: "clear", group: "Actions", label: "Clear diagram", icon: <Eraser size={15} />, disabled: !ready, run: clear },
+    { id: "clear", group: "Actions", label: "Clear diagram", icon: <Eraser size={15} />, disabled: !ready, run: () => setClearing(true) },
     { id: "mcp", group: "Actions", label: "Connect Claude", keywords: ["mcp", "claude", "ai", "agent"], icon: <Plug size={15} />, run: openAgentDialog },
     { id: "theme", group: "Actions", label: theme === "dark" ? "Switch to light mode" : "Switch to dark mode", icon: <SunMoon size={15} />, run: onToggleTheme },
     { id: "view-terraform", group: "Views", label: "Terraform", icon: <FileCode size={15} />, disabled: !ready, run: () => setDock("terraform") },
@@ -605,6 +608,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
           onClose={closeStart}
         />
       )}
+      {clearing && <ConfirmDialog title="Clear the whole diagram?" confirmLabel="Clear diagram" onConfirm={clear} onClose={closeClear} />}
     </div>
   );
 }

@@ -71,5 +71,6 @@ Dots (`.dot.ok`, `.dot.run`, …) and badges (`.badge.ok`, …) carry these stat
 - **Panels:** start with `PanelHeader` from `src/shell/Shell.tsx`, then a scroll area with 12px padding.
 - **Inputs:** `.input`, `.select` and `.field`, on `--bg-inset` with an accent focus ring.
 - **Dialogs:** `Dialog` from `src/projects/Dialog.tsx`, with a sticky footer for `.dialog-actions`.
+  - Confirmations use `ConfirmDialog` from `src/projects/ConfirmDialog.tsx`, never native `confirm`, `alert` or `prompt`, because the desktop webview doesn't show them.
 - **Toasts:** `src/notices/` tells that an action failed, at the bottom right of the canvas or page, or inline with `NoticeSlot` when the action has its own place.
 - **Error screen:** `ErrorScreen` from `src/shell/ErrorScreen.tsx` appears when rendering fails, below the top bar in a project and in the full window anywhere else.
