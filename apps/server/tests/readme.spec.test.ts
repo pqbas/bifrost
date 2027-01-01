@@ -14,19 +14,19 @@ const bullets = () =>
     .map(flat);
 
 describe("README", () => {
-  test("the top shows the small logo, a tagline naming AWS and Google Cloud, the demo GIF and its caption, and no broken video link", () => {
+  test("the top shows only one animation, a tagline naming AWS and Google Cloud, the demo GIF and its caption, and no broken video link", () => {
     const top = readme.slice(0, readme.indexOf("## Features"));
     const tagline = top.slice(top.indexOf("</h1>")).match(/<p align="center">([^<]*?)<\/p>/)?.[1] ?? "";
     expect({
       taglineNamesAws: /\bAWS\b/.test(tagline),
       taglineNamesGoogleCloud: /Google\s+Cloud/.test(tagline),
-      smallLogo: top.includes('<img src="logo.gif" alt="Bifrost logo" width="160">'),
+      oneAnimation: (top.match(/<img /g) ?? []).length === 1,
       demoGif: top.includes('<img src="docs/media/demo.gif"') && existsSync(join(root, "docs/media/demo.gif")),
       captionKept: top.includes(
         '<p align="center"><sub>A real run in the Mac app: draw an orders API with API Gateway, Lambda, SQS, DynamoDB, S3 and SNS, then deploy it to AWS with Terraform.</sub></p>',
       ),
       brokenVideoLink: top.includes("user-attachments"),
-    }).toEqual({ taglineNamesAws: true, taglineNamesGoogleCloud: true, smallLogo: true, demoGif: true, captionKept: true, brokenVideoLink: false });
+    }).toEqual({ taglineNamesAws: true, taglineNamesGoogleCloud: true, oneAnimation: true, demoGif: true, captionKept: true, brokenVideoLink: false });
   });
 
   test("Quick start lists Terraform, the AWS CLI (for AWS), the gcloud CLI (for Google Cloud) and the GitHub CLI `gh` (for publishing to GitHub)", () => {
