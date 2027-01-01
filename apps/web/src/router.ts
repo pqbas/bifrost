@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useMemo, useSyncExternalStore, type MouseEvent } from "react";
 
 export type Route = { page: "home" } | { page: "project"; id: string } | { page: "missing" };
 
@@ -21,26 +21,34 @@ function parse(pathname: string): Route {
 
 export const routeKey = (route: Route): string => (route.page === "project" ? `route:project:${route.id}` : `route:${route.page}`);
 
+const currentPath = (): string => window.location.pathname;
+
+export const currentRoute = (): Route => parse(currentPath());
+
 const listeners = new Set<() => void>();
 
+function notifyAllInOneTask(): void {
+  for (const listener of listeners) listener();
+}
+
+export function subscribeRoute(listener: () => void): () => void {
+  if (listeners.size === 0) window.addEventListener("popstate", notifyAllInOneTask);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("popstate", notifyAllInOneTask);
+  };
+}
+
 export function navigate(path: string): void {
-  if (path === window.location.pathname) return;
+  if (path === currentPath()) return;
   window.history.pushState(null, "", path);
-  for (const l of listeners) l();
+  notifyAllInOneTask();
 }
 
 export function useRoute(): Route {
-  const [route, setRoute] = useState(() => parse(window.location.pathname));
-  useEffect(() => {
-    const update = (): void => setRoute(parse(window.location.pathname));
-    listeners.add(update);
-    window.addEventListener("popstate", update);
-    return () => {
-      listeners.delete(update);
-      window.removeEventListener("popstate", update);
-    };
-  }, []);
-  return route;
+  const path = useSyncExternalStore(subscribeRoute, currentPath);
+  return useMemo(() => parse(path), [path]);
 }
 
 export function followLink(path: string) {

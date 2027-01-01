@@ -1,6 +1,7 @@
-import type { ReactElement, ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { Command } from "cmdk";
 import { Search } from "lucide-react";
+import { openerOfDialog } from "../projects/dialog-stack";
 
 export interface PaletteCommand {
   id: string;
@@ -20,6 +21,14 @@ interface Props {
 }
 
 export function CommandPalette({ commands, onClose }: Props): ReactElement {
+  const input = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    const previous = openerOfDialog();
+    input.current?.focus();
+    return () => {
+      if (previous?.isConnected) previous.focus();
+    };
+  }, []);
   const groups = [...new Set(commands.map((c) => c.group))];
   return (
     <div className="cmdk-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -37,7 +46,7 @@ export function CommandPalette({ commands, onClose }: Props): ReactElement {
       >
         <div className="cmdk-input-row">
           <Search size={15} />
-          <Command.Input autoFocus className="cmdk-input" placeholder="Search…" />
+          <Command.Input ref={input} className="cmdk-input" placeholder="Search…" />
           <kbd>esc</kbd>
         </div>
         <Command.List className="cmdk-list">

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { SYSTEM_API, type CloudProvider, type ToolsResponse } from "@bifrost/shared";
 import { Callout } from "../design/Callout";
-import { apiFetch } from "../http";
 import { Dialog } from "../projects/Dialog";
+import { currentRoute, routeKey, subscribeRoute } from "../router";
+import { requestTools } from "../system/tools-request";
 import { ReadyStep } from "./ReadyStep";
 import { ToolsStep } from "./ToolsStep";
 import { WelcomeStep } from "./WelcomeStep";
 import { SETUP_STEPS } from "./steps";
 import { readSetup, saveSetup, type SetupGuideState } from "./storage";
-import { closeSetupGuide } from "./store";
+import { closeSetupGuide, setupGuideButton } from "./store";
 import "../system/system.css";
 import "./setup.css";
 
@@ -38,12 +39,9 @@ export function SetupGuide(): ReactElement {
     if (step === "welcome") return;
     const id = ++latestCheck.current;
     setCheck((last) => ({ ...last, running: true }));
-    void apiFetch(SYSTEM_API.cloudTools(clouds), { cache: "no-store", signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) })
-      .then((res) => (res.ok ? (res.json() as Promise<ToolsResponse>) : null))
-      .catch(() => null)
-      .then((result) => {
-        if (id === latestCheck.current) setCheck({ result, failed: result === null, running: false });
-      });
+    void requestTools(SYSTEM_API.cloudTools(clouds), { cache: "no-store", signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) }).then((result) => {
+      if (id === latestCheck.current) setCheck({ result, failed: result === null, running: false });
+    });
   };
   const chooseClouds = (chosen: CloudProvider[]): void => {
     latestCheck.current++;
@@ -65,22 +63,26 @@ export function SetupGuide(): ReactElement {
     if (step === "tools" || !check.result) recheck();
   }, [step]);
 
+  const continueOnReturn = (e: KeyboardEvent): void => {
+    if (e.key !== "Enter" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || activatesItself(e.target)) return;
+    e.preventDefault();
+    advance();
+  };
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== "Enter" || e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || activatesItself(e.target)) return;
-      e.preventDefault();
-      advance();
-    };
-    window.addEventListener("keydown", onKey);
     window.addEventListener("focus", recheck);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("focus", recheck);
-    };
+    return () => window.removeEventListener("focus", recheck);
   });
 
+  useEffect(() => {
+    const openedAt = routeKey(currentRoute());
+    return subscribeRoute(() => {
+      if (routeKey(currentRoute()) !== openedAt) closeSetupGuide();
+    });
+  }, []);
+
   return (
-    <Dialog title="Setup guide" wide onClose={leave}>
+    <Dialog title="Setup guide" wide onClose={leave} onKeyDown={continueOnReturn} returnFocus={() => setupGuideButton.current}>
       <div data-testid="setup-guide" data-step={step}>
         <ol className="setup-steps" aria-label="Steps">
           {steps.map(({ id, name }, index) => {

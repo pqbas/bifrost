@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactElement, type ReactNode } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import type { ProjectResponse } from "@bifrost/shared";
 import { ProjectView } from "./ProjectView";
@@ -6,13 +6,14 @@ import { ErrorBoundary } from "./shell/ErrorBoundary";
 import { ErrorScreen } from "./shell/ErrorScreen";
 import { Crumb, TopBar } from "./shell/Shell";
 import { ApiError, getProject } from "./projects/api";
+import { trackPressedControl } from "./projects/dialog-stack";
 import { Home } from "./projects/Home";
 import { Toaster } from "./notices/Notices";
 import { homePath, routeKey, useRoute } from "./router";
 import { useTheme, type Theme } from "./theme";
 import { SetupGuide } from "./setup/SetupGuide";
 import { useSetupGuide } from "./setup/store";
-import { ToolsCheck } from "./system/ToolsCheck";
+import { ToolsCheck, forgetToolsCheck } from "./system/ToolsCheck";
 import { toolsCheckKey } from "./system/tools-key";
 
 type ProjectLoad =
@@ -90,6 +91,11 @@ export function App(): ReactElement {
   const guideVisible = guide === "by-hand" || (guide === "launch" && onHome);
   const toolsDialogAllowed = onHome ? guide === "unopened" : !guideVisible;
 
+  useEffect(trackPressedControl, []);
+
+  const place = routeKey(route);
+  useLayoutEffect(() => forgetToolsCheck, [place]);
+
   useEffect(() => {
     if (route.page !== "project") document.title = "Bifrost";
   }, [route.page]);
@@ -113,7 +119,7 @@ export function App(): ReactElement {
     );
   return (
     <ErrorBoundary
-      key={routeKey(route)}
+      key={place}
       fallback={({ error, reset }) => (
         <div className="app">
           <ErrorScreen error={error} onReset={reset} />

@@ -1,13 +1,15 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import type { ToolStatusResponse, ToolsResponse } from "@bifrost/shared";
-import { CopyButton } from "../design/CopyButton";
+import { CopyButton, type CopyResult } from "../design/CopyButton";
 
 function statusText({ found, version, path, required }: ToolStatusResponse): string {
   if (found) return `Found ${version ?? path ?? ""}`.trimEnd();
   return required ? "Not found" : "Not found, optional";
 }
 
-function InstallHelp({ tool }: { tool: ToolStatusResponse }): ReactElement {
+type OnCopyResult = (command: string, text: CopyResult) => void;
+
+function InstallHelp({ tool, onCopyResult }: { tool: ToolStatusResponse; onCopyResult: OnCopyResult }): ReactElement {
   const steps = tool.install.filter(({ kind }) => kind === "install");
   return (
     <div className="tools-install">
@@ -16,7 +18,7 @@ function InstallHelp({ tool }: { tool: ToolStatusResponse }): ReactElement {
           {note !== null && <span className="dialog-hint">{note}</span>}
           <div className="setup-command">
             <code data-testid="setup-tool-command">{command}</code>
-            <CopyButton text={command} label={`Copy ${command}`} testId="setup-tool-copy" />
+            <CopyButton text={command} label={`Copy ${command}`} testId="setup-tool-copy" onResult={(text) => onCopyResult(command, text)} />
           </div>
         </div>
       ))}
@@ -28,8 +30,17 @@ function InstallHelp({ tool }: { tool: ToolStatusResponse }): ReactElement {
 }
 
 export function ToolsStep({ result, running, onCheck }: { result: ToolsResponse | null; running: boolean; onCheck: () => void }): ReactElement {
+  const [lastCopy, setLastCopy] = useState<{ command: string; text: CopyResult }>({ command: "", text: "" });
+  const announce: OnCopyResult = (command, text) =>
+    setLastCopy((last) => {
+      const olderButtonWentIdle = text === "" && last.command !== command;
+      return olderButtonWentIdle ? last : { command, text };
+    });
   return (
     <>
+      <span className="visually-hidden" role="status" data-testid="setup-copy-status">
+        {lastCopy.text}
+      </span>
       {!result && <p className="dialog-hint">Checking…</p>}
       <ul className="tools-list">
         {result?.tools.map((tool) => (
@@ -42,7 +53,7 @@ export function ToolsStep({ result, running, onCheck }: { result: ToolsResponse 
               </span>
             </div>
             <p className="dialog-hint">{tool.purpose}</p>
-            {!tool.found && <InstallHelp tool={tool} />}
+            {!tool.found && <InstallHelp tool={tool} onCopyResult={announce} />}
           </li>
         ))}
       </ul>

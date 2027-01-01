@@ -43,6 +43,22 @@ test("without clouds the step is welcome", () => {
   expect(readSetup()).toEqual({ clouds: [], step: "welcome", complete: true });
 });
 
+test("with storage that throws, what was saved is kept in memory until a write works", () => {
+  const working = globalThis.localStorage;
+  const refuse = (): never => {
+    throw new Error("storage is blocked");
+  };
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get: refuse });
+  expect(readSetup()).toEqual(FRESH);
+  saveSetup({ clouds: ["aws"], step: "tools" });
+  expect(readSetup()).toEqual({ clouds: ["aws"], step: "tools", complete: false });
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, writable: true, value: working });
+  saveSetup({ step: "ready" });
+  expect(stored()).toEqual({ clouds: ["aws"], step: "ready", complete: false });
+  store({ clouds: ["gcp"], step: "tools", complete: false });
+  expect(readSetup().clouds).toEqual(["gcp"]);
+});
+
 test("a patch keeps what another window saved, and complete never goes back", () => {
   store({ clouds: ["gcp"], step: "tools", complete: true });
   saveSetup({ step: "ready", complete: false });

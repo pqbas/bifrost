@@ -9,9 +9,13 @@ async function reloadOnStaleToken(res: Response): Promise<void> {
   if (res.status !== 401 || !token) return;
   const body = (await res.clone().json().catch(() => null)) as ErrorResponse | null;
   if (body?.code !== API_TOKEN_ERROR) return;
-  const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
-  if (Date.now() - last < RELOAD_GAP_MS) return;
-  sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+    if (Date.now() - last < RELOAD_GAP_MS) return;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch {
+    return;
+  }
   location.reload();
 }
 

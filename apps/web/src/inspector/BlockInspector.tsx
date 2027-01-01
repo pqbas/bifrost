@@ -35,7 +35,7 @@ export function BlockInspector({ node, context, onRename, onPropertiesChange, on
     (panel: HTMLElement | null) => {
       if (!panel) return;
       const onKeyDown = (e: KeyboardEvent): void => {
-        if (e.key !== "Escape" || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+        if (e.key !== "Escape" || e.repeat) return;
         onClose();
       };
       window.addEventListener("keydown", onKeyDown);
