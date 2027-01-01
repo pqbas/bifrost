@@ -53,6 +53,13 @@ export class RunFeed {
     return cached?.runId === runId ? [...cached.lines] : null;
   }
 
+  /** The cached log, after sending the lines that still waited. Every later event only holds lines that are not in it. */
+  snapshotLog(projectId: string, runId: string): LogLine[] | null {
+    if (this.logs.get(projectId)?.runId !== runId) return null;
+    this.flush(projectId);
+    return this.cachedLog(projectId, runId);
+  }
+
   push(projectId: string, folder: string, runId: string, lines: LogLine[]): void {
     if (!lines.length) return;
     const log = this.logs.get(projectId);

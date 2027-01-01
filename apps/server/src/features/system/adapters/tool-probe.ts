@@ -23,7 +23,8 @@ export class PathToolProbe implements ToolProbe {
 
 async function versionOf(path: string): Promise<string | null> {
   try {
-    const proc = Bun.spawn([path, "--version"], { stdout: "pipe", stderr: "pipe", stdin: "ignore", env: { ...process.env, TF_IN_AUTOMATION: "1", GH_NO_UPDATE_NOTIFIER: "1" } });
+    // Nobody reads stderr, and a full pipe would block a tool that writes a lot to it.
+    const proc = Bun.spawn([path, "--version"], { stdout: "pipe", stderr: "ignore", stdin: "ignore", env: { ...process.env, TF_IN_AUTOMATION: "1", GH_NO_UPDATE_NOTIFIER: "1" } });
     const timer = setTimeout(() => proc.kill(), VERSION_TIMEOUT_MS);
     const out = await new Response(proc.stdout).text();
     clearTimeout(timer);
