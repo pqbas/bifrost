@@ -1,10 +1,11 @@
-import type { GcpIdentity, GcpProjectsResponse, GcpTarget } from "@bifrost/shared";
+import type { GcpBilling, GcpIdentity, GcpProjectsResponse, GcpTarget } from "@bifrost/shared";
 
 export interface GoogleAccounts {
   /** Active projects that the signed-in account can see, sorted by id. */
   projects(): Promise<GcpProjectsResponse>;
   /** Checks the login first and then the target, so a missing target is only reported to someone signed in. */
   identity(target: GcpTarget | null): Promise<GcpIdentity>;
+  billing?(project: string, signal: AbortSignal): Promise<GcpBilling>;
 }
 
 export interface GoogleSecretValues {

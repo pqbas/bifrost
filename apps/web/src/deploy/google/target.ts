@@ -7,6 +7,7 @@ export const isUnsavedProject = (draft: string | null, status: DeployStatusRespo
 export const googleTarget: TargetCloud = {
   key: ({ gcp }) => (gcp ? `${gcp.project}@${gcp.region}` : "none"),
   place: ({ gcp }) => (gcp ? [gcp.project, gcp.region] : [CLOUD_PROVIDERS.gcp.label]),
+  billedProject: ({ gcp }) => gcp?.project ?? null,
   loadChoices: (store) => store.loadGcpProjects(),
   confirm: ({ gcp }) => (gcp.state === "ready" ? { gcp: gcp.identity } : null),
   isWrong: (_state, status, draft) => isUnsavedProject(draft, status),

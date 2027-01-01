@@ -186,11 +186,18 @@ export class RunPipeline {
     }
     if (outcome === PAUSED) return false;
     if (outcome) {
-      await this.end(op, "failed", outcome);
+      await this.end(op, "failed", this.explained(op, outcome));
       return false;
     }
     await this.host.patch(op, { steps: withStep(op.run.steps, id, "succeeded", this.host.stamp()) });
     return true;
+  }
+
+  private explained({ run, diagnosticsFrom, errorsOutsideDiagnostics }: Operation, error: string): string {
+    if (run.kind !== "deploy") return error;
+    const diagnostics = run.diagnostics.slice(diagnosticsFrom).filter((d) => d.severity === "error");
+    const errors = [...diagnostics.map(({ summary, detail }) => `${summary || detail}\n${detail}`), ...errorsOutsideDiagnostics];
+    return run.clouds.map((cloud) => this.host.clouds[cloud].explainFailure?.(run, error, errors)).find(Boolean) ?? error;
   }
 
   private async mark(op: Operation, ids: StepId[], status: StepStatus): Promise<void> {

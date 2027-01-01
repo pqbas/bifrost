@@ -15,6 +15,7 @@ import {
   type DeployStatusResponse,
   type DeploySync,
   type Deployment,
+  type GcpBillingResponse,
   type GcpIdentity,
   type GcpProjectsResponse,
   type LogLevel,
@@ -47,6 +48,7 @@ import type { DeployWorkspace, KeyTarget, RunHistory, StoredRun, TerraformRunner
 import type { Confirmation } from "../domain/cloud-rules.js";
 import { CLOUD_RULES } from "../domain/clouds.js";
 import { hasResources } from "../domain/deployment.js";
+import { googleErrors } from "../google/domain/errors.js";
 import { googleAccounts } from "../google/services/google-deploy.js";
 import { externalServices, keyLabelOf, keyRefOf, missingKeyMessage, type ServiceKeyStore } from "../../service-keys/domain/model.js";
 import { nameNodes } from "../../terraform/domain/names.js";
@@ -257,6 +259,12 @@ export class DeployService {
     return googleAccounts(this.deps).identity((await this.settingsOf(await this.folderOf(projectId))).gcp);
   }
 
+  async googleBilling(projectId: string, signal: AbortSignal): Promise<GcpBillingResponse> {
+    const { gcp } = await this.settingsOf(await this.folderOf(projectId));
+    if (!gcp) throw googleErrors.targetMissing();
+    return { project: gcp.project, billing: (await googleAccounts(this.deps).billing?.(gcp.project, signal)) ?? "unchecked" };
+  }
+
   /** Clouds where the project has blocks or resources. Empty when it has neither. */
   async cloudsInUse(projectId: string): Promise<CloudProvider[]> {
     const folder = await this.folderOf(projectId);
@@ -405,7 +413,7 @@ export class DeployService {
   }
 
   private operation(projectId: string, folder: string, run: StoredRun, dir: string): Operation {
-    return { projectId, folder, run, dir, abort: new AbortController(), step: "prepare", firstError: null, errorOutsideDiagnostics: null, diagnosticsFrom: 0 };
+    return { projectId, folder, run, dir, abort: new AbortController(), step: "prepare", firstError: null, errorOutsideDiagnostics: null, errorsOutsideDiagnostics: [], diagnosticsFrom: 0 };
   }
 
   /** A run shows its final status before its last writes end. Waits for them, so what follows doesn't find the project locked. */

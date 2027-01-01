@@ -134,6 +134,33 @@ Checks the login and access to the saved project, and returns what the person mu
 
 `GET …/deploy/identity` and `GET …/deploy/profiles` stay for AWS only.
 
+## Google Cloud billing
+
+`GET /api/projects/{id}/deploy/gcp/billing`
+
+Says whether the saved Google Cloud project has active billing. Only the Deploy dialog uses it.
+
+```json
+{ "project": "shop-dev", "billing": "missing" }
+```
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `project` | string | The project that was checked, which is the one saved when the request arrived |
+| `billing` | `active`, `missing` or `unchecked` | As "Google Cloud billing" in the data model says |
+
+- A check that fails is not an HTTP error. It gives 200 with `unchecked`, also when `gcloud` is missing, the login expired or the account can't access the project.
+- The response has only these two fields. It never includes the billing account, Google's answer or a credential.
+- Every request asks Google again. Nothing is stored or reused, so billing linked outside Bifrost shows as soon as Google reports it.
+- It only reads. It enables no API, changes no setting and starts no run. It works the same while a run is in progress.
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 400 | `gcp_target_missing` | No Google Cloud project is saved. Same `error` as in "Errors". `gcloud` is not run and Google is not contacted |
+| 404 | As today | Unknown project |
+
+`POST …/start` and `POST …/runs/{runId}/approve` don't check billing and are never refused because of it.
+
 ## Start a run
 
 `POST /api/projects/{id}/deploy/start`
@@ -220,6 +247,32 @@ If something fails, the run ends as `failed`, the `keys` step is `failed` and `r
 
 It is in the log while the run waits in `review`. If the project deploys without a review, it is logged before `apply` and doesn't stop the run. The confirmation dialog doesn't change.
 
+### Billing error in a deploy
+
+This applies when a run with `kind: "deploy"` and Google Cloud as a target ends as `failed`, and an error of the step that failed contains `UREQ_PROJECT_BILLING_NOT_FOUND` in its summary, its detail or, for an error line outside `run.diagnostics`, in any line of its text. That error is a "billing error". `{project}` is `run.gcp.project`.
+
+`{explanation}` is:
+
+`The Google Cloud project {project} has no active billing account, so Google refused the deploy. To link one, open https://console.cloud.google.com/billing/linkedaccount?project={project}, choose "Link a billing account" and select an active account. Then deploy again.`
+
+| The error that `run.error` would have without this rule | `run.error` |
+| --- | --- |
+| A billing error | `{explanation}` |
+| Another error, and the step also had a billing error | That error unchanged, a space and `{explanation}` |
+| Another error, and the step had no billing error | That error unchanged |
+
+When the step has several errors, the error that `run.error` would have is chosen as today, without looking at billing:
+
+1. The first error of the step in `run.diagnostics`, in the order of the log. If an `apply` also has conflicts, it is the first one that is not a conflict, as "Other errors" of "Adoption" says. A billing error is not a conflict.
+2. If there is none, the first line of the first error line outside `run.diagnostics`.
+
+So when a billing error is the chosen one, `run.error` is only `{explanation}`, and the other errors stay in the log. When another error is the chosen one, `run.error` has both. `{explanation}` appears once, even with several billing errors.
+
+- The run panel, the last line of the log (`Bifrost: failed. {run.error}`) and the `Error:` line of `get_deploy_status` show that `run.error`.
+- Google's original error stays complete in the log of its step, and in `run.diagnostics` if Terraform reported it as a diagnostic, as today.
+- Only the text changes. `run.status`, the steps, `deployment.resources`, `stack` and the rules of "Adoption" stay as they are, so a partial deploy is still reported as partial.
+- A destroy, a cancelled run and the runs saved by earlier versions keep their `run.error`.
+
 ### Confirmation dialog
 
 - It shows one section per target. AWS shows account, profile and region. Google Cloud shows account, project and region.
@@ -227,6 +280,42 @@ It is in the log while the run waits in `review`. If the project deploys without
 - The start button is disabled until every section is verified. Pressing it is the person's confirmation of all the targets shown. Destroy also needs the typed word.
 - If a check fails, the dialog shows its `error` text in that section.
 - A cloud that is not a target is not shown.
+
+### Billing warning
+
+The Google Cloud section of the Deploy dialog shows this warning when the billing of the saved project is `missing`:
+
+| Part | Content | `data-testid` |
+| --- | --- | --- |
+| Text | `The Google Cloud project {project} has no active billing account, so this deploy will probably fail. To link one, open its billing page in the Google Cloud console, choose "Link a billing account" and select an active account.` | `deploy-gcp-billing-warning`, on the element that holds the text and the link |
+| Link | `Open the billing page of {project}`, to `https://console.cloud.google.com/billing/linkedaccount?project={project}`. It opens outside the app and the dialog stays open | `deploy-gcp-billing-link` |
+
+**When it checks:**
+
+| Moment | Billing request |
+| --- | --- |
+| The Deploy dialog opens with a saved project and Google Cloud is a target | One |
+| Google Cloud becomes a target while the dialog is open, with a saved project | One |
+| Another valid project is saved from the open dialog | One, after the settings are saved |
+| Only the region or the plan review changes | None |
+| There is no saved project, or what was typed is not valid | None |
+| Google Cloud is not a target of the deploy | None |
+| The Destroy dialog | None |
+
+**What it shows:**
+
+| State | Warning |
+| --- | --- |
+| `missing` for the saved project | Shown |
+| `active` or `unchecked` | None |
+| The request is in progress | None |
+| The request fails, with any status or without an answer | None, as with `unchecked`. It shows no error or notice |
+| The project field has a value other than the saved project | None. If the saved value is typed back, the warning returns without another request |
+
+- Saving another project removes the warning of the previous one at once.
+- Only the answer to the last request counts, and only if its `project` is still the saved one. Any other answer is ignored, however late it arrives.
+- Closing the dialog forgets the result. Opening it again checks again.
+- Billing never changes when the start button is enabled, nor the account and project confirmation. The button doesn't wait for the billing check.
 
 ## Adoption
 

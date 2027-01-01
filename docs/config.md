@@ -14,7 +14,7 @@ Environment variables and tools that Google Cloud and the cloud check add, and t
 | `BIFROST_SIMULATED_SQL_PASSWORD_FAIL` | `read`, `store`, `user`, `timeout` or `wait` | none | Point where the simulated Cloud SQL password fails. An unknown value is ignored |
 | `BIFROST_SIMULATED_SQL_FILE` | Path to a JSON file outside the projects folder | none | Keeps the simulated secrets and database users. See "Simulated Cloud SQL passwords" |
 | `BIFROST_SIMULATED_CLEANUP_FAIL` | `backup`, `plans` or `backup,plans` | none | Old copies of the password that the simulation can't delete. Unknown values are ignored |
-| `BIFROST_SIMULATED_CLOUD_FILE` | Path to a JSON file | `.simulated-cloud.json` in the projects folder | What exists in the simulated cloud. See "Simulated cloud check" and "Simulated adoption" |
+| `BIFROST_SIMULATED_CLOUD_FILE` | Path to a JSON file | `.simulated-cloud.json` in the projects folder | What exists in the simulated cloud. See "Simulated cloud check", "Simulated adoption" and "Simulated billing" |
 | `BIFROST_CLOUD_CHECK_SECONDS` | Whole number from 1 to 86400 | `300` | Seconds between the checks of an open project. Empty means the default |
 
 - Every variable of the table that starts with `BIFROST_SIMULATED_` is ignored unless `BIFROST_SIMULATED_CLOUD=1`.
@@ -207,6 +207,57 @@ If the diagram didn't change, the plan of the next deploy deletes those three re
 | Terraform never receives it | Reading the generated files. They have none of the resources and arguments ruled out in "Cloud SQL password" of the data model |
 
 No test uses a real cloud. That Google itself accepts the password is outside what these tests prove.
+
+## Simulated billing
+
+With `BIFROST_SIMULATED_CLOUD=1`, the file of `BIFROST_SIMULATED_CLOUD_FILE` accepts three more optional keys. They are read again on every operation, so a test can change them while the server runs. Google is never contacted.
+
+```json
+{
+  "billing": { "sandbox-project": "missing", "simulated-project": "active" },
+  "failBilling": ["google_storage_bucket.uploads"],
+  "failBillingIn": "summary"
+}
+```
+
+| Value of a project in `billing` | Result of `GET …/deploy/gcp/billing` |
+| --- | --- |
+| `active`, not listed, or any other value | `active` |
+| `missing` | `missing` |
+| `unchecked` | `unchecked` |
+| `wait` | Doesn't answer until the file gives the project another value. Then it answers with that value in 1 second or less, with no time limit for the wait |
+
+- The state of the login goes first. With `missing`, `logged-out`, `no-access` or `check-failed` in "Simulated Google Cloud", and for a project that is not one of the simulated ones, the result is `unchecked`.
+- If the file is not valid JSON or can't be read, the result is `unchecked`. A file that doesn't exist or is empty gives `active`.
+- `failBilling` lists exact addresses that start with `google_`. Creating one of them fails, it is not added to the cloud or the state, and the other resources go on. It wins over `failCreate`, `loseCreate` and `waitCreate`. Any other address or a value of another type is ignored.
+- `failBillingIn` says where the errors of `failBilling` have Google's code, as the next table says. Without it, or with any other value, it is `summary`.
+- A deploy creates its resources one by one, in the order of the `{address}: Plan to create` lines of the log, and logs their errors in that order. So a test knows which error comes first.
+- `billing` and `failBilling` are independent. `missing` doesn't make a deploy fail, and `failBilling` doesn't change the warning.
+
+In this table, `{google}` is `Billing must be enabled for activation of service(s) to proceed. UREQ_PROJECT_BILLING_NOT_FOUND (simulated)`.
+
+| `failBillingIn` | The error |
+| --- | --- |
+| `summary` | A diagnostic with the summary `Error creating {address}: googleapi: Error 400: {google}` |
+| `detail` | A diagnostic with the summary `Error creating {address}: googleapi: Error 400 (simulated)` and the detail `{google}` |
+| `text` | An error line outside `run.diagnostics`, with two lines of text. The first is `Error creating {address}: googleapi: Error 400 (simulated)` and the second is `{google}` |
+
+| To simulate | How |
+| --- | --- |
+| Billing linked outside Bifrost | Open the dialog with `missing`, close it, write `active` and open it again |
+| A late answer about the previous project | Put the first project in `wait`, open the dialog, choose the other project and then write `missing` for the first one |
+| The billing error with a partial deploy | Put one Google Cloud address of the diagram in `failBilling` and deploy |
+| The billing error next to another error | Put one address in `failBilling` and another in `failCreate`. The order of the plan says which one comes first |
+| The code only in the detail or only in the text | The same as the billing error, with `detail` or `text` in `failBillingIn` |
+
+**Outside what the acceptance tests prove:** they use only this simulation, which has no answers from Google and no real login or token. These two rules are still required. The unit tests of the implementation cover them with made-up answers and a made-up token, without network or `gcloud`:
+
+| Rule | What the unit tests cover |
+| --- | --- |
+| How each answer from Google becomes `active`, `missing` or `unchecked`, in "Google Cloud billing" of the data model | Every row of its table, the 15-second limit and the second request after `SERVICE_DISABLED` |
+| No token or credential in a response, message or log | The made-up token is not in the result or the log when the check succeeds, when Google's refusal repeats the token, or when the connection fails |
+
+That the real Google answers as the data model says is outside what any of these tests prove.
 
 ## Simulated cloud check
 

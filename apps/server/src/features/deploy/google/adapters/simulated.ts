@@ -1,5 +1,8 @@
-import type { CloudProvider, GcpIdentity, GcpProject, GcpProjectsResponse, GcpTarget } from "@bifrost/shared";
+import { SUGGESTED_GCP_REGION, type CloudProvider, type GcpBilling, type GcpIdentity, type GcpProject, type GcpProjectsResponse, type GcpTarget } from "@bifrost/shared";
+import { sleep } from "../../../../shared/abort.js";
+import type { SimulatedCloud } from "../../adapters/simulated-cloud.js";
 import { SimulatedSecrets } from "../../adapters/simulated-secrets.js";
+import { isRecord } from "../../check/domain/json.js";
 import { googleErrors } from "../domain/errors.js";
 import type { CloudSqlPasswords, GoogleAccounts, GoogleSecretValues } from "../domain/ports.js";
 import { SimulatedCloudSqlPasswords, type SimulatedSqlStore, type SqlPasswordFailure } from "./simulated-cloud-sql.js";
@@ -19,6 +22,7 @@ export interface SimulatedGoogleOptions {
   /** Read again on every check, so the login can change while the server runs. Wins over `state`. */
   stateFile?: string | null;
   binary?: string;
+  cloud?: SimulatedCloud;
 }
 
 export class SimulatedGoogle implements GoogleAccounts {
@@ -37,6 +41,19 @@ export class SimulatedGoogle implements GoogleAccounts {
     const account = this.accountIn(state);
     if (!this.projectsIn(state).some((p) => p.id === target.project)) throw googleErrors.projectInaccessible(account, target.project);
     return { account, project: target.project, region: target.region };
+  }
+
+  async billing(project: string, signal: AbortSignal): Promise<GcpBilling> {
+    try {
+      await this.identity({ project, region: SUGGESTED_GCP_REGION });
+      while (!signal.aborted) {
+        const billing = (await this.options.cloud?.content())?.billing;
+        const value = isRecord(billing) && Object.hasOwn(billing, project) ? billing[project] : "active";
+        if (value !== "wait") return value === "missing" || value === "unchecked" ? value : "active";
+        await sleep(250, signal);
+      }
+    } catch {}
+    return "unchecked";
   }
 
   private async signedIn(): Promise<Exclude<GcloudState, "missing" | "logged-out">> {

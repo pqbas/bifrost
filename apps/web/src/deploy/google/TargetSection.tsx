@@ -1,7 +1,8 @@
-import { useId, useState, type ReactElement } from "react";
+import { useId, useRef, useState, type ReactElement } from "react";
 import { GCP_PROJECT_PATTERN, GCP_REGIONS, SUGGESTED_GCP_REGION } from "@bifrost/shared";
 import { isLocked } from "../target-cloud";
 import { Identity, LOCKED_HINT, Select, withCurrent, type TargetSectionProps } from "../target-parts";
+import { BillingWarning } from "./BillingWarning";
 import { isUnsavedProject } from "./target";
 
 export function GoogleTargetSection({ store, state, status, draft, onDraft }: TargetSectionProps): ReactElement {
@@ -15,15 +16,20 @@ export function GoogleTargetSection({ store, state, status, draft, onDraft }: Ta
   const projects = state.gcpProjects;
   const typed = draft?.trim() ?? "";
   const invalid = isUnsavedProject(draft, status) && typed !== "" && !GCP_PROJECT_PATTERN.test(typed);
+  const saving = useRef<string | null>(null);
 
   const save = (project: string): void => {
-    if (project !== saved?.project && GCP_PROJECT_PATTERN.test(project)) store.updateSettings({ ...settings, gcp: { project, region } });
+    if (project === saved?.project || project === saving.current || !GCP_PROJECT_PATTERN.test(project)) return;
+    saving.current = project;
+    void store.updateSettings({ ...settings, gcp: { project, region } }).then(() => {
+      if (saving.current === project) saving.current = null;
+    });
   };
   const type = (value: string): void => {
     onDraft(value);
     if (projects.some((p) => p.id === value)) save(value);
   };
-  const chooseRegion = (next: string): void => (saved ? store.updateSettings({ ...settings, gcp: { ...saved, region: next } }) : setFirstRegion(next));
+  const chooseRegion = (next: string): void => (saved ? void store.updateSettings({ ...settings, gcp: { ...saved, region: next } }) : setFirstRegion(next));
 
   return (
     <section className="dp-target" aria-label="Google Cloud" data-testid="deploy-target-gcp">
@@ -82,6 +88,7 @@ export function GoogleTargetSection({ store, state, status, draft, onDraft }: Ta
           />
         </dd>
       </dl>
+      {!isUnsavedProject(draft, status) && state.gcpBilling?.billing === "missing" && <BillingWarning project={state.gcpBilling.project} />}
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { chmod, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -88,6 +88,51 @@ describe("Google login through gcloud", () => {
     expect(asked).toEqual([null, "shop-dev"]);
     const foreign = google((_, init) => (new Headers(init.headers).has("x-goog-user-project") ? json({ error: { details: [{ reason: "USER_PROJECT_DENIED" }] } }, 403) : disabled()));
     expect(await codeOf(new GcloudCli(signedIn, foreign).identity(TARGET))).toBe("gcp_project_inaccessible");
+  });
+});
+
+describe("billing of a project", () => {
+  const check = (fetch: Fetch, binary = signedIn): Promise<string> => new GcloudCli(binary, fetch).billing(TARGET.project);
+
+  test.each<[string, () => Response, string]>([
+    ["enabled", () => json({ billingEnabled: true }), "active"],
+    ["disabled", () => json({ billingEnabled: false }), "missing"],
+    ["omitted for this project", () => json({ projectId: "shop-dev" }), "missing"],
+    ["omitted for another project", () => json({ projectId: "other" }), "unchecked"],
+    ["not a boolean", () => json({ projectId: "shop-dev", billingEnabled: "false" }), "unchecked"],
+    ["not JSON", () => new Response("<html>"), "unchecked"],
+    ...[401, 403, 404, 429, 500].map((status): [string, () => Response, string] => [`status ${status}`, () => json({ billingEnabled: false }, status), "unchecked"]),
+  ])("%s", async (_, answer, expected) => {
+    expect(await check(async () => answer())).toBe(expected);
+  });
+
+  test("without gcloud or a login it is unchecked", async () => {
+    const missing: Fetch = async () => json({ billingEnabled: false });
+    expect(await check(missing, join(dir, "nope"))).toBe("unchecked");
+    expect(await check(missing, await script("no-login", "exit 1"))).toBe("unchecked");
+  });
+
+  test("with the API off, asks once more on behalf of the project and that answer decides", async () => {
+    for (const [second, expected] of [[() => json({ billingEnabled: false }), "missing"], [disabled, "unchecked"]] as const) {
+      const asked: Array<string | null> = [];
+      expect(await check(async (_, init) => (asked.push(new Headers(init.headers).get("x-goog-user-project")) === 1 ? disabled() : second()))).toBe(expected);
+      expect(asked).toEqual([null, "shop-dev"]);
+    }
+  });
+
+  test("gives Google 15 seconds", async () => {
+    using timeout = spyOn(AbortSignal, "timeout");
+    expect(await check(async () => Promise.reject(new DOMException("timed out", "TimeoutError")))).toBe("unchecked");
+    expect(timeout.mock.calls).toEqual([[15_000]]);
+  });
+
+  test("the token is never in the result or the console", async () => {
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((method) => spyOn(console, method).mockImplementation(() => undefined));
+    const results = [await check(async () => json({ billingEnabled: true })), await check(async () => json({ error: TOKEN }, 403)), await check(async () => Promise.reject(new Error(TOKEN)))];
+    const printed = spies.flatMap((spy) => spy.mock.calls);
+    for (const spy of spies) spy.mockRestore();
+    expect(results).toEqual(["active", "unchecked", "unchecked"]);
+    expect(printed).toEqual([]);
   });
 });
 

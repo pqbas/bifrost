@@ -13,6 +13,7 @@ export interface Operation {
   step: StepId;
   firstError: string | null;
   errorOutsideDiagnostics: string | null;
+  errorsOutsideDiagnostics: string[];
   diagnosticsFrom: number;
 }
 
@@ -43,5 +44,6 @@ export const WAITING_FOR_REVIEW = "Bifrost: the plan is waiting for your review.
 export function forgetErrors(op: Operation): void {
   op.firstError = null;
   op.errorOutsideDiagnostics = null;
+  op.errorsOutsideDiagnostics = [];
   op.diagnosticsFrom = op.run.diagnostics.length;
 }

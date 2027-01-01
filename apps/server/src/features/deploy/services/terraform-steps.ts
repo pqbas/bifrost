@@ -70,7 +70,10 @@ export class TerraformSteps {
         const { message, level, raw, event } = parseUiLine(line);
         if (message) this.host.push(op, message.split("\n").map((text, i) => ({ step: op.step, text, level, ...(raw && i === 0 ? { raw } : {}) })));
         const firstLine = message.split("\n")[0] ?? null;
-        if (level === "error" && event.kind !== "diagnostic") op.firstError ||= firstLine;
+        if (level === "error" && event.kind !== "diagnostic") {
+          op.firstError ||= firstLine;
+          op.errorsOutsideDiagnostics.push(message);
+        }
         if (level === "error" && event.kind === "none") op.errorOutsideDiagnostics ||= firstLine;
         if (event.kind === "diagnostic") {
           op.run = { ...op.run, diagnostics: [...op.run.diagnostics, event.diagnostic] };

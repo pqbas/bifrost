@@ -8,6 +8,7 @@ import {
   type DeployStartRequest,
   type DeployStatusResponse,
   type ErrorResponse,
+  type GcpBillingResponse,
   type GcpIdentity,
   type GcpProjectsResponse,
   type UpdateDeploySettingsRequest,
@@ -34,6 +35,8 @@ export const fetchIdentity = (projectId: string): Promise<AwsIdentity> => reques
 export const fetchGcpProjects = (projectId: string): Promise<GcpProjectsResponse> => request(DEPLOY_API.gcpProjects(enc(projectId)));
 
 export const fetchGcpIdentity = (projectId: string): Promise<GcpIdentity> => request(DEPLOY_API.gcpIdentity(enc(projectId)));
+
+export const fetchGcpBilling = (projectId: string): Promise<GcpBillingResponse> => request(DEPLOY_API.gcpBilling(enc(projectId)));
 
 export const saveSettings = (projectId: string, settings: UpdateDeploySettingsRequest): Promise<DeployStatusResponse> =>
   request(DEPLOY_API.settings(enc(projectId)), { method: "PUT", body: JSON.stringify(settings) });
