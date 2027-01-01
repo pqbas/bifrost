@@ -2,19 +2,22 @@ import { useEffect, useState, useSyncExternalStore, type ReactElement } from "re
 import { SYSTEM_API, installStepText, type ToolsResponse, type ToolStatusResponse } from "@bifrost/shared";
 import { Dialog } from "../projects/Dialog";
 import "./system.css";
-import { apiFetch } from "../http";
 import { NoticeSlot } from "../notices/Notices";
 import { clearNotice, noticeId, showNotice } from "../notices/store";
+import { readLocal, writeLocal } from "../storage";
+import { requestTools } from "./tools-request";
 
 const DISMISSED_KEY = "bifrost.toolsCheck.dismissed";
 
 interface ToolsState {
   tools: ToolsResponse | null;
+  /** Undefined until something is checked after leaving the last place. */
+  place: string | null | undefined;
   checking: boolean;
   dismissed: string | null;
 }
 
-let state: ToolsState = { tools: null, checking: false, dismissed: localStorage.getItem(DISMISSED_KEY) };
+let state: ToolsState = { tools: null, place: undefined, checking: false, dismissed: readLocal(DISMISSED_KEY) };
 let latestCheck = 0;
 const listeners = new Set<() => void>();
 
@@ -33,17 +36,21 @@ const missingRequired = (tools: ToolStatusResponse[]): string =>
 /** Which tools are required depends on the clouds of the open project. */
 function check(projectId: string | null): void {
   const id = ++latestCheck;
-  update({ checking: true });
-  void apiFetch(projectId ? SYSTEM_API.projectTools(projectId) : SYSTEM_API.tools, { cache: "no-store" })
-    .then((res) => (res.ok ? (res.json() as Promise<ToolsResponse>) : null))
-    .catch(() => null)
-    .then((tools) => {
-      if (id !== latestCheck) return;
-      update({ checking: false, ...(tools ? { tools } : {}) });
-      const notice = noticeId("tools", projectId);
-      if (tools) clearNotice(notice);
-      else showNotice({ id: notice, projectId, message: "Couldn't check the installed tools.", retry: () => check(projectId) });
-    });
+  update({ checking: true, place: projectId, ...(state.place === projectId ? {} : { tools: null }) });
+  void requestTools(projectId ? SYSTEM_API.projectTools(projectId) : SYSTEM_API.tools, { cache: "no-store" }).then((tools) => {
+    if (id !== latestCheck) return;
+    update({ checking: false, ...(tools ? { tools } : {}) });
+    const notice = noticeId("tools", projectId);
+    if (tools) clearNotice(notice);
+    else showNotice({ id: notice, projectId, message: "Couldn't check the installed tools.", retry: () => check(projectId) });
+  });
+}
+
+export function forgetToolsCheck(): void {
+  latestCheck++;
+  const { place } = state;
+  update({ tools: null, checking: false, place: undefined });
+  if (place !== undefined) clearNotice(noticeId("tools", place));
 }
 
 function subscribe(listener: () => void): () => void {
@@ -54,7 +61,7 @@ function subscribe(listener: () => void): () => void {
 const snapshot = (): ToolsState => state;
 
 function dismiss(missing: string): void {
-  localStorage.setItem(DISMISSED_KEY, missing);
+  writeLocal(DISMISSED_KEY, missing);
   update({ dismissed: missing });
 }
 
@@ -80,10 +87,10 @@ function ToolRow({ tool }: { tool: ToolStatusResponse }): ReactElement {
 
 /** Render it with `toolsCheckKey(projectId)` as `key`. */
 export function ToolsCheck({ projectId }: { projectId: string | null }): ReactElement | null {
-  const { tools, checking, dismissed } = useSyncExternalStore(subscribe, snapshot);
+  const { tools, place, checking, dismissed } = useSyncExternalStore(subscribe, snapshot);
   const [closed, setClosed] = useState(false);
   useEffect(() => check(projectId), [projectId]);
-  if (!tools || closed) return null;
+  if (!tools || place !== projectId || closed) return null;
   const missing = missingRequired(tools.tools);
   if (missing === "" || dismissed === missing) return null;
   const later = (): void => {

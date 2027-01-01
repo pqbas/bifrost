@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import type { CloudProvider, DeployKind, ProjectResponse } from "@bifrost/shared";
 import { useEdgesState, useNodesState, useReactFlow } from "@xyflow/react";
 import { BLOCKS, BLOCK_KINDS, deployBlockers, lambdaSettings, lastRunNote, projectSlug, STACK_TONE, uniqueBlockIdentifiers, type BlockProperties, type Diagram } from "@bifrost/shared";
+import { DiagramHistory } from "./diagram/history";
 import { fromFlow, toFlow } from "./diagram/mapping";
 import { useDiagramSync } from "./diagram/useDiagramSync";
 import type { BlockFlowNode, FlowEdge, FlowNode, PaletteItem } from "./diagram/flow-types";
@@ -138,9 +139,17 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
   const deploy = useDeploy(project.id);
   const nodesRef = useRef(nodes);
   nodesRef.current = nodes;
+  const history = useRef<DiagramHistory | null>(null);
+  useLayoutEffect(() => {
+    if (diagram) history.current?.record(diagram);
+  }, [diagram]);
   const applyRemote = useCallback(
     (d: Diagram, initial: boolean) => {
       const flow = toFlow(d);
+      // As the canvas will give it back, with rounded positions, so showing it isn't a local change.
+      const shown = fromFlow(d.name, flow.nodes, flow.edges, d.provider);
+      if (initial) history.current = new DiagramHistory(shown);
+      else history.current?.rebase(shown);
       if (initial) {
         setNodes(flow.nodes);
         setEdges(flow.edges);
@@ -156,6 +165,13 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     },
     [setNodes, setEdges, fitView],
   );
+  const undoLast = useCallback(() => {
+    const restored = history.current?.undo();
+    if (!restored) return;
+    const flow = toFlow(restored);
+    setNodes((current) => keepViewState(current, flow.nodes));
+    setEdges((current) => keepViewState(current, flow.edges));
+  }, [setNodes, setEdges]);
   const { status } = useDiagramSync(project.id, diagram, {
     onRemote: (d, initial) => {
       applyRemote(d, initial);
@@ -343,6 +359,7 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
     { key: "b", mod: true, run: toggleSidebar },
     { key: "j", mod: true, run: () => setDock(dock ? null : lastDock) },
     { key: "i", mod: true, run: toggleInspector },
+    { key: "z", mod: true, run: undoLast },
   ]);
 
   const stack = deployStatus?.stack;
