@@ -44,6 +44,8 @@ export interface DeployCloud {
   afterKeys?(work: RunWork): Promise<string | null>;
   /** Runs at the end of every run, whatever its clouds are. Gives the error, or null. */
   cleanUp?(folder: string): Promise<string | null>;
+  /** `errors` are the full texts of the errors of the failed step. Gives the text to show instead of `error`, or null. */
+  explainFailure?(run: StoredRun, error: string, errors: readonly string[]): string | null;
   deployedTarget(run: StoredRun): Partial<DeployedTarget>;
   /** A plan that waits for approval counts as busy. */
   busyInReview: boolean;

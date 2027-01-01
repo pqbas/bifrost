@@ -28,9 +28,11 @@ interface SimState {
   outputs: string[];
 }
 
-interface SimProblem {
+export interface SimProblem {
   summary: string;
   detail: string;
+  /** Written as a plain error line, outside the diagnostics. */
+  text?: string;
 }
 
 interface MaybeNamedResource extends SimResource {
@@ -75,8 +77,8 @@ const isInSomeCloud = ({ type }: SimResource): boolean => cloudOfResourceType(ty
 
 const ui = (message: string, extra: Record<string, unknown> = {}): string => JSON.stringify({ "@level": "info", "@message": message, ...extra });
 
-const errorLine = ({ summary, detail }: SimProblem, address?: string): string =>
-  JSON.stringify({ "@level": "error", "@message": `Error: ${summary}`, type: "diagnostic", diagnostic: { severity: "error", summary, detail, address } });
+const errorLine = ({ summary, detail, text }: SimProblem, address?: string): string =>
+  JSON.stringify(text ? { "@level": "error", "@message": text } : { "@level": "error", "@message": `Error: ${summary}`, type: "diagnostic", diagnostic: { severity: "error", summary, detail, address } });
 
 const ACTIONS: Record<ChangeAction, string[]> = { create: ["create"], update: ["update"], delete: ["delete"], replace: ["delete", "create"], adopt: ["no-op"] };
 const VERB: Record<ChangeAction, string> = { create: "Creating", update: "Modifying", delete: "Destroying", replace: "Replacing", adopt: "Importing" };
@@ -97,6 +99,7 @@ export class SimulatedTerraform implements TerraformRunner {
     private readonly stepMs = 450,
     private readonly store?: SimulatedStore,
     private readonly cloud = new SimulatedCloud(),
+    private readonly creationFailures: (address: string) => Promise<SimProblem | null> = async () => null,
   ) {}
 
   async run(command: TerraformCommand, { projectId, cwd, signal, onLine }: TerraformInvocation): Promise<TerraformResult> {
@@ -276,6 +279,8 @@ export class SimulatedTerraform implements TerraformRunner {
       return null;
     }
     this.untrack(state, address);
+    const refused = await this.creationFailures(address);
+    if (refused) return refused;
     const trouble = await this.cloud.creationTrouble(address);
     if (trouble === "failCreate") return failure("Its address is in failCreate, so the simulation makes it fail.");
     if (!isInSomeCloud(wanted)) {

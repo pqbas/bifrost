@@ -148,6 +148,8 @@
 .dp-confirm-table dd { margin: 0; overflow-wrap: anywhere; }
 .dp-confirm-table code { font-size: var(--text-sm); }
 .dp-confirm-warn { margin: 12px 0 0; font-size: var(--text-sm); color: var(--danger); }
+.dp-billing-warn { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--warn); border-radius: var(--radius-lg); font-size: var(--text-sm); color: var(--fg); background: var(--warn-soft); overflow-wrap: anywhere; }
+.dp-billing-warn a { color: var(--accent); }
 .dp-arn { font-size: var(--text-xs); }
 .dp-confirm-type { margin-top: 14px; }
 .dp-select { height: var(--control-h-sm); padding: 0 24px 0 8px; font-size: var(--text-sm); color: var(--fg); background-color: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); appearance: none; cursor: pointer;

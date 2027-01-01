@@ -107,6 +107,10 @@ export class SimulatedCloud {
 
   constructor(private readonly file: string | null = null) {}
 
+  content(): Promise<JsonRecord> {
+    return this.inSeries(() => this.load());
+  }
+
   async resources(projectId: string): Promise<SimulatedResource[] | null> {
     const entries = this.entriesOf(await this.inSeries(() => this.load()), projectId);
     return entries && records(entries).flatMap(resourceOf);

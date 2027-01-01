@@ -17,6 +17,7 @@ export function deployRoutes(app: Hono, deploy: DeployService): void {
   app.get(DEPLOY_API.identity(":id"), async (c) => c.json(await deploy.identity(idParam(c))));
   app.get(DEPLOY_API.gcpProjects(":id"), async (c) => c.json(await deploy.googleProjects(idParam(c))));
   app.get(DEPLOY_API.gcpIdentity(":id"), async (c) => c.json(await deploy.googleIdentity(idParam(c))));
+  app.get(DEPLOY_API.gcpBilling(":id"), async (c) => c.json(await deploy.googleBilling(idParam(c), c.req.raw.signal)));
   app.post(DEPLOY_API.check(":id"), async (c) => {
     const { started, status } = await deploy.check(idParam(c));
     return c.json(status, started ? 202 : 200);

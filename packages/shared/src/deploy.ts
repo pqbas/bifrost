@@ -9,6 +9,7 @@ export * from "./deploy/adoption.js";
 export * from "./deploy/aws/adoption.js";
 export * from "./deploy/aws/target.js";
 export * from "./deploy/google/adoption.js";
+export * from "./deploy/google/billing.js";
 export * from "./deploy/google/target.js";
 export * from "./deploy/stack.js";
 export * from "./deploy/sync.js";
@@ -22,6 +23,7 @@ export const DEPLOY_API = {
   identity: (projectId: string) => `${base(projectId)}/identity`,
   gcpProjects: (projectId: string) => `${base(projectId)}/gcp/projects`,
   gcpIdentity: (projectId: string) => `${base(projectId)}/gcp/identity`,
+  gcpBilling: (projectId: string) => `${base(projectId)}/gcp/billing`,
   check: (projectId: string) => `${base(projectId)}/check`,
   start: (projectId: string) => `${base(projectId)}/start`,
   runs: (projectId: string) => `${base(projectId)}/runs`,

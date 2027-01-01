@@ -4,6 +4,7 @@ import { InvalidInput, InvalidState } from "../../../../shared/errors.js";
 import { nameNodes } from "../../../terraform/domain/names.js";
 import { settings as blockSettings, title } from "../../../terraform/domain/topology.js";
 import type { DeployCloud } from "../../services/deploy-cloud.js";
+import { explainBillingFailure } from "../domain/billing-failure.js";
 import { cleanupError, lastPart, legacyPasswordVersionAddress, migrationNotice } from "../domain/cloud-sql-password.js";
 import type { CloudSqlPasswords, GoogleAccounts, GoogleSecretValues, PasswordCopies, SqlPasswordTarget } from "../domain/ports.js";
 import { ensureConfirmedGoogle, ensureGoogleTargetCanChange, GCP_REQUIRED, googleRules } from "../domain/rules.js";
@@ -91,6 +92,7 @@ export function googleDeploy(deps: GoogleDeployDeps): DeployCloud {
       const failed = (await passwordCopies?.clean(folder)) ?? [];
       return failed.length ? cleanupError(failed) : null;
     },
+    explainFailure: ({ gcp }, error, errors) => (gcp ? explainBillingFailure(gcp.project, error, errors) : null),
     deployedTarget: ({ gcp }) => ({ gcp }),
     busyInReview: true,
   };

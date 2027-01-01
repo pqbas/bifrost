@@ -470,6 +470,28 @@ This is only a highlight of the last run. The state of a block is in "Cloud stat
 A tracked resource is in `aws` if its type starts with `aws_`, and in `gcp` if it starts with `google_`. Other types don't add a target.
 A run declares the provider of each of its targets, even if the diagram no longer has blocks of that cloud, so leftover resources can be deleted.
 
+## Google Cloud billing
+
+Whether the chosen Google Cloud project has active billing. It is asked when needed and never saved in a record.
+
+| Type | Field | Values |
+| --- | --- | --- |
+| `GcpBillingResponse` | `project` | Google Cloud project id |
+| `GcpBillingResponse` | `billing` | `GcpBilling`, which is `active`, `missing` or `unchecked` |
+
+It comes from `GET https://cloudbilling.googleapis.com/v1/projects/{project}/billingInfo`, with the same login as the identity check. The first row that applies wins:
+
+| Google's answer | `billing` |
+| --- | --- |
+| 200 with `billingEnabled: true` | `active` |
+| 200 with `billingEnabled: false`, with or without a linked account. A linked account that is closed also gives this | `missing` |
+| 200 without `billingEnabled`, and `projectId` is the project asked for. Google can omit a field that is `false` | `missing` |
+| Anything else: another status, such as 401, 403, 404, 429 or 5xx, a body that is not the expected one, no connection, or no answer in 15 seconds | `unchecked` |
+| Google could not be asked, because `gcloud` can't be run or there is no valid login | `unchecked` |
+
+- `missing` needs a 200 from Google. A failure is never read as missing billing.
+- If Google answers 403 with the reason `SERVICE_DISABLED`, Bifrost asks once more with the header `x-goog-user-project: {project}`, and that second answer decides. Bifrost never enables the Cloud Billing API for this.
+
 ## Project state
 
 Whether the last run that touched the cloud finished its work. The status bar, the project list and `get_deploy_status` all read it from `stack`. Texts are in [api.md](api.md). It is not the "Cloud state", which says what a check found, and neither one changes the other.

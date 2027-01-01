@@ -20,6 +20,7 @@ import { EnvFileKeyStore } from "./features/service-keys/adapters/env-file-store
 import type { ServiceKeyStore } from "./features/service-keys/domain/model.js";
 import { GcloudCli, GcloudSecrets } from "./features/deploy/google/adapters/gcloud-cli.js";
 import { SimulatedAws, simulatedAwsSecrets } from "./features/deploy/aws/adapters/simulated.js";
+import { simulatedBillingFailures } from "./features/deploy/google/adapters/simulated-billing.js";
 import { SimulatedGoogle, simulatedGoogleSecrets, simulatedSqlPasswords } from "./features/deploy/google/adapters/simulated.js";
 import { SimulatedCloud } from "./features/deploy/adapters/simulated-cloud.js";
 import { simulatedOwnership } from "./features/deploy/adoption/adapters/simulated-ownership.js";
@@ -202,7 +203,7 @@ function createDeployService(config: Config, uow: UnitOfWork, workspace: DeployW
   if (config.simulatedCloud) {
     const state = new SimulatedTrackedState();
     const cloud = new SimulatedCloud(config.simulatedCloudFile);
-    const google = new SimulatedGoogle({ state: config.simulatedGcloud, stateFile: config.simulatedGcloudFile, binary: config.gcloudBin });
+    const google = new SimulatedGoogle({ state: config.simulatedGcloud, stateFile: config.simulatedGcloudFile, binary: config.gcloudBin, cloud });
     const sqlStore = new SimulatedSqlStore(config.simulatedSqlFile);
     return wire(
       new DeployService({
@@ -214,7 +215,7 @@ function createDeployService(config: Config, uow: UnitOfWork, workspace: DeployW
         googleSecrets: simulatedGoogleSecrets(config.simulatedKeysFail),
         sqlPasswords: simulatedSqlPasswords(sqlStore, config.simulatedKeysFail, config.simulatedSqlPasswordFail),
         passwordCopies: new FilePasswordCopies(simulatedCopies, removeCopyExcept(config.simulatedCleanupFail)),
-        runner: new SimulatedTerraform(undefined, sqlStore, cloud),
+        runner: new SimulatedTerraform(undefined, sqlStore, cloud, simulatedBillingFailures(cloud)),
         aws: new SimulatedAws(),
         google,
         cloudReaders: simulatedReaders(cloud, google, { aws: config.awsBin, gcloud: config.gcloudBin }),

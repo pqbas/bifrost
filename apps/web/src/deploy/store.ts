@@ -1,4 +1,4 @@
-import { CLOUD_IDS, type AwsIdentity, type CloudProvider, type DeployKind, type DeployLogEvent, type DeployRun, type DeploySettings, type DeployStartRequest, type DeployStatusResponse, type GcpIdentity, type GcpProject, type LogLine } from "@bifrost/shared";
+import { CLOUD_IDS, type AwsIdentity, type CloudProvider, type DeployKind, type DeployLogEvent, type DeployRun, type DeploySettings, type DeployStartRequest, type DeployStatusResponse, type GcpBillingResponse, type GcpIdentity, type GcpProject, type LogLine } from "@bifrost/shared";
 import { openEventStream, type EventStream } from "../http";
 import { clearNotice, noticeId, showNotice, type NoticeAction, type NoticeMessage } from "../notices/store";
 import {
@@ -8,6 +8,7 @@ import {
   deployEventsUrl,
   discardRun,
   fetchDeployStatus,
+  fetchGcpBilling,
   fetchGcpProjects,
   fetchProfiles,
   fetchRunLog,
@@ -45,6 +46,7 @@ export interface DeploySnapshot {
   identities: Identities;
   /** Projects that the person can pick. Empty also when they could not be listed: typing one still works. */
   gcpProjects: GcpProject[];
+  gcpBilling: GcpBillingResponse | null;
   history: DeployRun[];
   past: PastRun | null;
 }
@@ -68,6 +70,7 @@ export class DeployStore {
     profiles: [],
     identities: { aws: { state: "idle" }, gcp: { state: "idle" } },
     gcpProjects: [],
+    gcpBilling: null,
     history: [],
     past: null,
   };
@@ -78,6 +81,8 @@ export class DeployStore {
   private statusesReceived = 0;
   private profilesRequest = 0;
   private historyRequest = 0;
+  private billingRequest = 0;
+  private billedProject: string | null = null;
   private confirming: { kind: DeployKind; verified: readonly CloudProvider[] } | null = null;
 
   constructor(readonly projectId: string) {}
@@ -127,9 +132,9 @@ export class DeployStore {
     void this.act(async () => this.applyStatus(await checkCloud(this.projectId)));
   }
 
-  updateSettings(settings: DeploySettings): void {
+  updateSettings(settings: DeploySettings): Promise<void> {
     const checked = CLOUD_IDS.filter((cloud) => this.snapshot.identities[cloud].state !== "idle");
-    void this.act(async () => {
+    return this.act(async () => {
       this.applyStatus(await saveSettings(this.projectId, settings));
       for (const cloud of checked) if (this.snapshot.identities[cloud].state === "idle") this.checkIdentity(cloud);
     });
@@ -142,6 +147,7 @@ export class DeployStore {
 
   closeConfirmation(): void {
     this.confirming = null;
+    this.checkBilling(null);
   }
 
   verify(cloud: CloudProvider): void {
@@ -172,6 +178,23 @@ export class DeployStore {
     const current = targets[confirming.kind];
     this.confirming = { ...confirming, verified: current };
     for (const cloud of current) if (!confirming.verified.includes(cloud)) this.verify(cloud);
+    const settings = this.snapshot.status?.settings;
+    const billed = settings && confirming.kind === "deploy" ? current.map((cloud) => TARGET_CLOUDS[cloud].billedProject?.(settings)).find(Boolean) : null;
+    this.checkBilling(billed ?? null);
+  }
+
+  private checkBilling(project: string | null): void {
+    if (project === this.billedProject) return;
+    this.billedProject = project;
+    const request = ++this.billingRequest;
+    if (this.snapshot.gcpBilling) this.set({ gcpBilling: null });
+    if (project === null) return;
+    fetchGcpBilling(this.projectId).then(
+      (answer) => {
+        if (request === this.billingRequest && answer.project === project) this.set({ gcpBilling: answer });
+      },
+      () => undefined,
+    );
   }
 
   loadGcpProjects(): void {

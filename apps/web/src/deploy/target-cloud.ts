@@ -4,6 +4,7 @@ import type { DeploySnapshot, DeployStore, Identities } from "./store";
 export interface TargetCloud {
   key(settings: DeploySettings): string;
   place(settings: DeploySettings): readonly string[];
+  billedProject?(settings: DeploySettings): string | null;
   loadChoices?(store: DeployStore): void;
   confirm(identities: Identities): Pick<DeployStartRequest, "account" | "gcp"> | null;
   isWrong(state: DeploySnapshot, status: DeployStatusResponse, draft: string | null): boolean;

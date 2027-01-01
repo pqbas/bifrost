@@ -1,4 +1,4 @@
-import type { GcpIdentity, GcpProject, GcpProjectsResponse, GcpTarget } from "@bifrost/shared";
+import type { GcpBilling, GcpIdentity, GcpProject, GcpProjectsResponse, GcpTarget } from "@bifrost/shared";
 import { DomainError, InvalidInput } from "../../../../shared/errors.js";
 import { googleErrors } from "../domain/errors.js";
 import type { GoogleAccounts, GoogleSecretValues } from "../domain/ports.js";
@@ -68,6 +68,13 @@ export function isServiceDisabled({ status, body }: Answer): boolean {
   return details.some((d) => isRecord(d) && d.reason === "SERVICE_DISABLED");
 }
 
+function billingOf({ status, body }: Answer, project: string): GcpBilling {
+  if (status !== 200 || !isRecord(body)) return "unchecked";
+  if (body.billingEnabled === true) return "active";
+  const omittedBecauseFalse = body.billingEnabled === undefined && body.projectId === project;
+  return body.billingEnabled === false || omittedBecauseFalse ? "missing" : "unchecked";
+}
+
 const unexpected = ({ status }: Answer): DomainError => googleErrors.checkFailed(`Google answered with status ${status}`);
 
 export class GcloudCli implements GoogleAccounts {
@@ -88,6 +95,17 @@ export class GcloudCli implements GoogleAccounts {
     const [account, accessible] = await Promise.all([this.emailOf(token), this.canAccess(token, target.project)]);
     if (!accessible) throw googleErrors.projectInaccessible(account, target.project);
     return { account, project: target.project, region: target.region };
+  }
+
+  async billing(project: string): Promise<GcpBilling> {
+    const url = `https://cloudbilling.googleapis.com/v1/projects/${encodeURIComponent(project)}/billingInfo`;
+    try {
+      const token = await accessToken(this.binary);
+      const answer = await this.get(url, token);
+      return billingOf(isServiceDisabled(answer) ? await this.get(url, token, project) : answer, project);
+    } catch {
+      return "unchecked";
+    }
   }
 
   private async emailOf(token: string): Promise<string> {
