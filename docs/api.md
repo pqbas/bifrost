@@ -1,7 +1,7 @@
 # API
 
 Local HTTP API and MCP tools.
-This file covers what Google Cloud, the cloud check, the project state and the server log change. Endpoints not mentioned here stay as they are. Types are in [data-model.md](data-model.md).
+This file covers what Google Cloud, the cloud check, the project state, the server log and the setup guide change. Endpoints not mentioned here stay as they are. Types are in [data-model.md](data-model.md).
 
 All paths need the API token, as today. `{id}` is a project id. An unknown project gives 404.
 
@@ -582,19 +582,206 @@ The line that says if a run is in progress is `A run is in progress.` only when 
 
 ## Tools
 
-`GET /api/system/tools?project={id}`
+`GET /api/system/tools`
 
-- `ToolId` gains `gcloud`, labelled `Google Cloud CLI`. Its `install` steps include `gcloud auth application-default login`.
-- `project` is optional. An unknown project gives 404.
+Says which command line tools are installed. It takes one of two optional query parameters.
 
-| Tool | `required` with `project` | `required` without it |
+| Request | Clouds that count | Tools returned, in this order |
 | --- | --- | --- |
-| `terraform` | `true` | `true` |
-| `aws` | `true` if the diagram has AWS blocks or AWS resources are tracked | `false` |
-| `gcloud` | `true` if the same holds for Google Cloud | `false` |
-| `gh` | `false` | `false` |
+| `?project={id}` | Those with blocks in the diagram or tracked resources. An `externalService` counts for its clouds | `terraform`, `aws`, `gcloud`, `gh` |
+| `?clouds={list}` | Those of the list | `terraform`, then `aws` and `gcloud` only if their cloud is in the list, then `gh` |
+| No parameter | None | `terraform`, `aws`, `gcloud`, `gh` |
 
-An `externalService` counts for its clouds. `ready` is still true when every required tool was found.
+- `terraform` is always `required`, and `gh` never is. `aws` and `gcloud` are `required` only when their cloud, `aws` or `gcp`, counts.
+- **`clouds`:** one or more of `aws` and `gcp`, separated by commas and without spaces, as in `?clouds=aws,gcp`. Order and repeated values don't matter. It needs no project.
+- `ready` is `true` when every required tool was found, so a missing `gh` never changes it.
+- A tool that isn't found is a normal 200 answer with `found: false`. Nothing is installed and no command of `install` is run.
+- The answer has `Cache-Control: no-store`, and each request looks for the tools again.
+
+Errors are checked in this order:
+
+| Status | When | `error` |
+| --- | --- | --- |
+| 400 | Both `project` and `clouds` are present | `use either project or clouds, not both` |
+| 400 | `clouds` is empty, or has an empty or unknown value | `clouds must be a comma-separated list of aws and gcp` |
+| 404 | The project doesn't exist | As today |
+
+`GET /api/system/tools?clouds=aws`
+
+```json
+{
+  "tools": [
+    {
+      "id": "terraform",
+      "label": "Terraform or OpenTofu",
+      "found": false,
+      "path": null,
+      "version": null,
+      "required": true,
+      "purpose": "Builds the plan and deploys the architecture to your cloud.",
+      "install": [
+        { "kind": "install", "note": null, "command": "brew tap hashicorp/tap && brew install hashicorp/tap/terraform" },
+        { "kind": "install", "note": "Or, with OpenTofu", "command": "brew install opentofu" }
+      ],
+      "installUrl": "https://developer.hashicorp.com/terraform/install"
+    }
+  ],
+  "ready": false
+}
+```
+
+The example leaves out `aws` and `gh`, which this request also returns.
+
+### Install steps
+
+`install` is now a list of `InstallStep`, no longer a list of strings, and `installUrl` is new. Both are always present, also for a found tool. Types are in "Tools" in [data-model.md](data-model.md).
+
+| Tool | `kind` | `note` | `command` |
+| --- | --- | --- | --- |
+| `terraform` | `install` | `null` | `brew tap hashicorp/tap && brew install hashicorp/tap/terraform` |
+| `terraform` | `install` | `Or, with OpenTofu` | `brew install opentofu` |
+| `aws` | `install` | `null` | `brew install awscli` |
+| `aws` | `sign-in` | `Then sign in` | `aws login` |
+| `aws` | `sign-in` | `Or sign in with IAM Identity Center` | `aws configure sso` |
+| `gcloud` | `install` | `null` | `brew install --cask gcloud-cli` |
+| `gcloud` | `sign-in` | `Then sign in` | `gcloud auth application-default login` |
+| `gh` | `install` | `null` | `brew install gh` |
+| `gh` | `sign-in` | `Then sign in` | `gh auth login` |
+
+| Tool | `installUrl` |
+| --- | --- |
+| `terraform` | `https://developer.hashicorp.com/terraform/install` |
+| `aws` | `https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html` |
+| `gcloud` | `https://cloud.google.com/sdk/docs/install` |
+| `gh` | `https://cli.github.com/` |
+
+| Tool | `label` | `purpose` |
+| --- | --- | --- |
+| `terraform` | `Terraform or OpenTofu` | `Builds the plan and deploys the architecture to your cloud.` |
+| `aws` | `AWS CLI` | `Reads your AWS profiles and confirms the account before deploying.` |
+| `gcloud` | `Google Cloud CLI` | `Confirms your Google account and project before deploying, and builds the images of Cloud Run.` |
+| `gh` | `GitHub CLI` | `Publishes the project to GitHub and invites your team.` |
+
+- The answer is the same on every system. The server doesn't look for Homebrew, and `installUrl` is the way for a computer without it.
+- The missing-tools dialog shows every step in order, as `{note}: {command}`, or only `{command}` without a note.
+- The `doctor` command of the desktop app prints the same lines, joined by `; `.
+
+## Setup guide
+
+A dialog of the web named `Setup guide`, with the steps `welcome`, `tools` and `ready`. What it remembers is in "Setup guide" in [data-model.md](data-model.md). It adds no endpoint, and the server never knows its state.
+
+The list of steps is data. Each step has an id, a short name and a rule that says if it applies to the chosen clouds, and the numbers and the header come from the steps that apply. Today all three always apply.
+
+### Opening and closing
+
+| Event | Result |
+| --- | --- |
+| The home screen appears for the first time since the page loaded, and the guide isn't complete | It opens at the saved step |
+| The app loads with a project open | It doesn't open. It opens if the person then goes to the home screen in the same page load |
+| `Setup guide` in the top bar or in the command palette | It opens at `welcome` with the saved clouds, on the home screen or over a project, complete or not |
+| `Finish` | It closes and is complete |
+| `Skip setup`, Escape, a click outside the dialog, or `Finish later` | It closes. It becomes complete only if the last check is valid and found every required tool |
+| The route changes while it is open, as with Back or Forward of the browser | It closes and its completion doesn't change |
+
+- Starting the installed app is a page load like any other, so what the guide remembers also decides what a launch shows.
+- Only a change between the home screen, a project or another page counts as a route change. A project created, renamed or deleted from elsewhere doesn't close the guide while the route stays the same.
+- Once closed, it doesn't open by itself again until the page reloads, also if a route change closed it.
+- It opens as soon as the home screen appears, without waiting for the list of projects or for any tools answer.
+- The top bar entry is on every page that has the top bar. The palette command is in the palettes of the home screen and of a project.
+- **Generic missing-tools dialog, without a project:** it depends on whether the guide was complete when the page loaded.
+  - Not complete: the dialog is never in the home screen during that page load, whatever answers first.
+  - Complete: the dialog keeps its rules until the guide is opened by hand. That removes it from the home screen until the page reloads, also after the guide closes.
+  - While it is kept out of the home screen, its request `GET /api/system/tools` isn't made there.
+- **Dialog of a project:** it keeps its rules. If it is due while the guide is open over that project, it appears when the guide closes.
+
+### Keyboard and focus
+
+- Return does the same as the main button of the step, and nothing while that button is disabled. On a focused button or link it activates that control instead.
+- On a cloud checkbox, Space changes it and Return continues.
+- Escape closes only the guide. Nothing under it reacts.
+- While the guide is open, no shortcut of the app or the canvas works, on the home screen or over a project. That includes opening the command palette, undo and deleting blocks. Shortcuts of the browser and the system keep working.
+- Tab moves only between the controls of the guide.
+- When the guide opens or changes step, focus moves to the heading of the step, so Return continues right away.
+- When it closes, focus goes to the `Setup guide` button of the top bar, however the guide was opened. There are two exceptions:
+  - If the dialog of a project appears at that moment, focus goes to that dialog.
+  - If a route change closed the guide, the guide doesn't move focus.
+
+### Checking the tools
+
+The guide asks `GET /api/system/tools?clouds={chosen}`, never with `project`.
+
+- **When:** on entering `tools`, on entering `ready` without a valid check, on `Check again` or `Try again`, and when the window gets focus during `tools` or `ready`. `welcome` asks nothing.
+- **Valid check:** the last finished request succeeded and was for the clouds chosen now. It lives only in the memory of the page. Closing the guide keeps it.
+- **Changing the clouds:** any change discards the check, the notice of a failure and the answer of a request still running. Choosing the same clouds again doesn't bring the check back, so `Skip setup` in `welcome` after a change never completes the guide.
+- While a new request runs, the last valid check stays on screen and still counts. Each new request replaces the one still running, whose answer is ignored.
+- **Failure:** no complete answer 10 seconds after the request started, a network error, a status other than 2xx or a body that isn't a `ToolsResponse`. It makes the check invalid. An answer that arrives after the 10 seconds is ignored.
+
+What the steps show:
+
+| Check | In `tools` | In `ready` |
+| --- | --- | --- |
+| First request running, no failure before | `Checking…` instead of the rows, and `setup-check` disabled | `tools` as `Skipped`, with `Checking…` as its next action |
+| Valid, nothing running | Rows and `setup-check` | `tools` as `Done` or `Missing` |
+| Valid, another request running | The same rows, and `setup-check` disabled | The same as before |
+| Failed, nothing running | The notice with `Try again`. No rows, install note or `setup-check` | The same notice, and `tools` as `Skipped` |
+| Failed, another request running | The same notice, with its button disabled and saying `Checking…` | The same notice and button, and `tools` as `Skipped` |
+
+The header, the heading and the buttons that move between steps or close the guide are always there.
+
+### Status of each step
+
+| Place | Step | Status |
+| --- | --- | --- |
+| Header | Before the current one | `Done` |
+| Header | The current one | `Current` |
+| Header | After the current one | `Upcoming` |
+| `ready` | `welcome` | `Done` |
+| `ready` | `tools`, with a valid check that found every required tool | `Done` |
+| `ready` | `tools`, with a valid check where a required tool is missing | `Missing` |
+| `ready` | `tools`, without a valid check | `Skipped` |
+
+The header only says where the person is. Only `ready` says whether something is missing.
+
+### Setup guide on screen
+
+| Place | `data-testid` | Content |
+| --- | --- | --- |
+| Top bar | `setup-guide-open` | Button `Setup guide` |
+| Command palette | none | `Setup guide`, in the group `Actions` |
+| Guide | `setup-guide` | Inside the dialog, with the id of the current step in `data-step` |
+| Header | `setup-step-{step}` | Item of an ordered list with the number, the name (`Welcome`, `Tools` or `Ready`) and the status as visible text. `data-status` is `done`, `current` or `upcoming`, and the current one has `aria-current="step"` |
+| Every step | `setup-heading` | Heading of the step. `Welcome to Bifrost` in `welcome`, `Check your tools` in `tools` and `Review your setup` in `ready` |
+| Every step | `setup-skip` | Button `Skip setup` |
+| `tools`, `ready` | `setup-back` | Button `Back` |
+| `welcome`, `tools` | `setup-continue` | Main button `Continue`. Disabled in `welcome` with no cloud chosen. Never disabled in `tools` |
+| `ready` | `setup-finish` | Main button. `Finish` when the check is valid and found every required tool, `Finish later` otherwise |
+| `welcome` | `setup-cloud-aws`, `setup-cloud-gcp` | Checkboxes `AWS` and `Google Cloud`, in a group named `Which clouds do you use?`. None is chosen with fresh storage |
+| `welcome` | none | `Draw your cloud architecture, deploy it and watch it live, all on one diagram.` and `You can design diagrams without any setup.` |
+| `tools` | `setup-tool-{id}` | One row per tool of the answer, in its order, with `label`, `purpose` and the status |
+| `tools` | `setup-tool-status` | Inside the row. `Found` with `version`, or `path` if `version` is `null`. `Not found` if it is required, and `Not found, optional` if not |
+| `tools` | `setup-tool-command` | Only in rows not found. One per step of kind `install`, with exactly `command` as its text. The `note` is outside this element |
+| `tools` | `setup-tool-copy` | Button next to each command, with the text `Copy` and the accessible name `Copy {command}`. It puts exactly `command` on the clipboard, without the note, `$` or a line break |
+| `tools` | `setup-tool-link` | Only in rows not found. Link `Official install page` to `installUrl`, opened outside the app window |
+| `tools` | `setup-copy-status` | Visually hidden element with `role="status"`. It has the same result text as the last copy button pressed, and is empty otherwise |
+| `tools` | `setup-install-note` | `Run this in Terminal, then come back. Bifrost never installs anything for you.` and `These commands use Homebrew. If you don't have it, use the official install page.`, if a tool is not found |
+| `tools` | `setup-check` | Button `Check again`, or `Checking…` and disabled while a request runs. Not shown after a failure |
+| `tools`, `ready` | `setup-check-error` | Only after a failure, until a request succeeds or the clouds change. `Couldn't check the installed tools.` with the button `Try again`, or `Checking…` and disabled while a request runs |
+| `ready` | `setup-summary-{step}` | One per earlier step, with its name, its status as text, `data-status` (`done`, `missing` or `skipped`) and the next action |
+
+- Steps of kind `sign-in` are not shown in the guide.
+- **After a copy:** the button says `Copied`, or `Couldn't copy` if the clipboard refuses, and goes back to `Copy` after 1.6 seconds. Another press starts that time again. Its accessible name never changes, and the command is always selectable text.
+- The guide shows the same commands on every system and doesn't detect Homebrew.
+- A failure shows only `setup-check-error`, never also a toast.
+- Every status is written in text. No notice has a colored side stripe.
+
+Next actions of `ready`:
+
+| Step and status | Text |
+| --- | --- |
+| `welcome`, `Done` | `Clouds: {AWS, Google Cloud or AWS and Google Cloud}. Go back to change them.` |
+| `tools`, `Done` | `Everything needed is installed. Create a project to start.` |
+| `tools`, `Missing` | `Install {labels of the missing required tools, separated by commas}, then check again.` |
+| `tools`, `Skipped` | `Go back to Tools to check what is installed.`, or `Checking…` while the first request runs |
 
 ## MCP
 

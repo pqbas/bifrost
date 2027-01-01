@@ -1,7 +1,10 @@
+import type { CloudProvider } from "./providers.js";
+
 export const SYSTEM_API = {
   info: "/api/system",
   tools: "/api/system/tools",
   projectTools: (projectId: string) => `/api/system/tools?project=${encodeURIComponent(projectId)}`,
+  cloudTools: (clouds: readonly CloudProvider[]) => `/api/system/tools?clouds=${clouds.join(",")}`,
   drain: "/api/system/drain",
 } as const;
 
@@ -22,6 +25,12 @@ export interface SystemInfoResponse {
 
 export type ToolId = "terraform" | "aws" | "gcloud" | "gh";
 
+export interface InstallStep {
+  kind: "install" | "sign-in";
+  note: string | null;
+  command: string;
+}
+
 export interface ToolStatusResponse {
   id: ToolId;
   label: string;
@@ -30,7 +39,8 @@ export interface ToolStatusResponse {
   version: string | null;
   required: boolean;
   purpose: string;
-  install: string[];
+  install: InstallStep[];
+  installUrl: string;
 }
 
 export interface ToolsResponse {
@@ -38,6 +48,8 @@ export interface ToolsResponse {
   /** Every required tool was found. */
   ready: boolean;
 }
+
+export const installStepText = ({ note, command }: InstallStep): string => (note === null ? command : `${note}: ${command}`);
 
 export interface DrainRequest {
   /** Start the installed version once this one stops (an update). False only stops it. */

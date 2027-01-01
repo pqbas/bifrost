@@ -47,6 +47,24 @@ describe("packaged server", () => {
     expect(body.tools.map((t) => [t.id, t.found])).toEqual([["terraform", false], ["aws", true], ["gcloud", false], ["gh", false]]);
   });
 
+  test("offers and requires only the CLIs of the clouds asked for, in a fixed order", async () => {
+    const rows = async (clouds: string) => {
+      const body = (await (await app.request(`/api/system/tools?clouds=${clouds}`)).json()) as ToolsResponse;
+      return body.tools.map((t) => [t.id, t.required]);
+    };
+    expect(await rows("aws")).toEqual([["terraform", true], ["aws", true], ["gh", false]]);
+    expect(await rows("gcp,aws,gcp")).toEqual([["terraform", true], ["aws", true], ["gcloud", true], ["gh", false]]);
+  });
+
+  test("refuses project with clouds, and a wrong list of clouds", async () => {
+    const refusal = async (query: string) => {
+      const res = await app.request(`/api/system/tools?${query}`);
+      return [res.status, ((await res.json()) as { error: string }).error];
+    };
+    for (const query of ["project=nope&clouds=aws", "project=&clouds="]) expect(await refusal(query)).toEqual([400, "use either project or clouds, not both"]);
+    for (const list of ["", "aws,", "azure", "aws,%20gcp"]) expect(await refusal(`clouds=${list}`)).toEqual([400, "clouds must be a comma-separated list of aws and gcp"]);
+  });
+
   test("drains only with the control header", async () => {
     expect((await app.request("/api/system/drain", { method: "POST", body: "{}" })).status).toBe(400);
     const res = await app.request("/api/system/drain", { method: "POST", headers: { "x-bifrost-control": "1" }, body: JSON.stringify({ restart: true }) });

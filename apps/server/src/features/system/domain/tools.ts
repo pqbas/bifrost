@@ -1,4 +1,4 @@
-import { CLOUD_IDS, type CloudProvider, type ToolId } from "@bifrost/shared";
+import { CLOUD_IDS, type CloudProvider, type InstallStep, type ToolId } from "@bifrost/shared";
 import { awsTool } from "./aws/tool.js";
 import { googleTool } from "./google/tool.js";
 
@@ -20,7 +20,8 @@ export interface ToolSpec {
   commands: string[];
   required: boolean;
   purpose: string;
-  install: string[];
+  install: InstallStep[];
+  installUrl: string;
 }
 
 export interface ToolBins {
@@ -31,7 +32,7 @@ export interface ToolBins {
 }
 
 /** Command line tool of a cloud. Its id is also the command it runs as. */
-export interface CloudTool extends Pick<ToolSpec, "label" | "purpose" | "install"> {
+export interface CloudTool extends Pick<ToolSpec, "label" | "purpose" | "install" | "installUrl"> {
   id: ToolId & keyof ToolBins;
 }
 
@@ -40,7 +41,7 @@ const CLOUD_TOOLS: Readonly<Record<CloudProvider, CloudTool>> = { aws: awsTool, 
 const unique = (items: string[]): string[] => [...new Set(items)];
 
 /** The CLI of a cloud is only required by a project that uses that cloud. */
-export function toolSpecs(bins: ToolBins, clouds: readonly CloudProvider[] = []): ToolSpec[] {
+export function toolSpecs(bins: ToolBins, requiredBy: readonly CloudProvider[] = [], offered: readonly CloudProvider[] = CLOUD_IDS): ToolSpec[] {
   return [
     {
       id: "terraform",
@@ -48,19 +49,27 @@ export function toolSpecs(bins: ToolBins, clouds: readonly CloudProvider[] = [])
       commands: unique([bins.terraform, "terraform", "tofu"]),
       required: true,
       purpose: "Builds the plan and deploys the architecture to your cloud.",
-      install: ["brew tap hashicorp/tap && brew install hashicorp/tap/terraform", "or, with OpenTofu: brew install opentofu"],
+      install: [
+        { kind: "install", note: null, command: "brew tap hashicorp/tap && brew install hashicorp/tap/terraform" },
+        { kind: "install", note: "Or, with OpenTofu", command: "brew install opentofu" },
+      ],
+      installUrl: "https://developer.hashicorp.com/terraform/install",
     },
-    ...CLOUD_IDS.map((cloud): ToolSpec => {
-      const { id, label, purpose, install } = CLOUD_TOOLS[cloud];
-      return { id, label, commands: unique([bins[id], id]), required: clouds.includes(cloud), purpose, install };
+    ...CLOUD_IDS.filter((cloud) => offered.includes(cloud)).map((cloud): ToolSpec => {
+      const { id, ...tool } = CLOUD_TOOLS[cloud];
+      return { ...tool, id, commands: unique([bins[id], id]), required: requiredBy.includes(cloud) };
     }),
     {
       id: "gh",
       label: "GitHub CLI",
       commands: unique([bins.gh, "gh"]),
       required: false,
-      purpose: "Publishes the project to GitHub and invites your team. Optional.",
-      install: ["brew install gh", "then sign in with: gh auth login"],
+      purpose: "Publishes the project to GitHub and invites your team.",
+      install: [
+        { kind: "install", note: null, command: "brew install gh" },
+        { kind: "sign-in", note: "Then sign in", command: "gh auth login" },
+      ],
+      installUrl: "https://cli.github.com/",
     },
   ];
 }

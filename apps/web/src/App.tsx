@@ -10,6 +10,8 @@ import { Home } from "./projects/Home";
 import { Toaster } from "./notices/Notices";
 import { homePath, routeKey, useRoute } from "./router";
 import { useTheme, type Theme } from "./theme";
+import { SetupGuide } from "./setup/SetupGuide";
+import { useSetupGuide } from "./setup/store";
 import { ToolsCheck } from "./system/ToolsCheck";
 import { toolsCheckKey } from "./system/tools-key";
 
@@ -83,6 +85,10 @@ function ProjectPage({ id, theme, onToggleTheme }: { id: string; theme: Theme; o
 export function App(): ReactElement {
   const route = useRoute();
   const { theme, toggle } = useTheme();
+  const guide = useSetupGuide();
+  const onHome = route.page === "home";
+  const guideVisible = guide === "by-hand" || (guide === "launch" && onHome);
+  const toolsDialogAllowed = onHome ? guide === "unopened" : !guideVisible;
 
   useEffect(() => {
     if (route.page !== "project") document.title = "Bifrost";
@@ -115,7 +121,8 @@ export function App(): ReactElement {
       )}
     >
       {page}
-      <ToolsCheck key={toolsCheckKey(openProject)} projectId={openProject} />
+      {toolsDialogAllowed && <ToolsCheck key={toolsCheckKey(openProject)} projectId={openProject} />}
+      {guideVisible && <SetupGuide key={`setup-guide:${guide}`} />}
     </ErrorBoundary>
   );
 }

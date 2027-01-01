@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type ReactElement } from "react";
-import { SYSTEM_API, type ToolsResponse, type ToolStatusResponse } from "@bifrost/shared";
+import { SYSTEM_API, installStepText, type ToolsResponse, type ToolStatusResponse } from "@bifrost/shared";
 import { Dialog } from "../projects/Dialog";
 import "./system.css";
 import { apiFetch } from "../http";
@@ -69,8 +69,8 @@ function ToolRow({ tool }: { tool: ToolStatusResponse }): ReactElement {
       <p className="dialog-hint">{tool.purpose}</p>
       {!tool.found && (
         <div className="tools-install">
-          {tool.install.map((line) => (
-            <code key={line}>{line}</code>
+          {tool.install.map((step) => (
+            <code key={step.command}>{installStepText(step)}</code>
           ))}
         </div>
       )}

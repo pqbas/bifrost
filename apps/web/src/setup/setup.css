@@ -1,0 +1,10 @@
+.setup-steps { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-5); padding: 0; font-size: var(--text-sm); color: var(--fg-muted); }
+.setup-steps [aria-current] { color: var(--accent); font-weight: var(--weight-medium); }
+.setup-heading { margin: 0 0 var(--space-3); font-size: var(--text-md); outline: none; }
+.setup-clouds { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-4) 0 0; padding: 0; border: 0; }
+.setup-clouds legend { padding: 0; margin-bottom: var(--space-2); font-weight: var(--weight-medium); }
+.setup-command { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.setup-command code { user-select: text; -webkit-user-select: text; }
+.setup-command .btn { flex: none; }
+.setup-check { margin-top: var(--space-3); }
+.setup-skip { margin-right: auto; }
