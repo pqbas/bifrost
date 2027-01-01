@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "name": "AI documents",
+  "description": "An API invokes a Lambda that stores documents in S3, extracts their text with Textract and summarizes it with Bedrock.",
+  "nodes": [
+    {
+      "id": "api",
+      "kind": "apiGateway",
+      "position": {
+        "x": 80,
+        "y": 220
+      },
+      "name": "Docs API"
+    },
+    {
+      "id": "fn",
+      "kind": "lambda",
+      "position": {
+        "x": 340,
+        "y": 220
+      },
+      "name": "Analyze document",
+      "properties": {
+        "kind": "lambda",
+        "timeoutSeconds": 29
+      }
+    },
+    {
+      "id": "bucket",
+      "kind": "s3",
+      "position": {
+        "x": 620,
+        "y": 60
+      },
+      "name": "Documents"
+    },
+    {
+      "id": "ocr",
+      "kind": "textract",
+      "position": {
+        "x": 620,
+        "y": 220
+      },
+      "name": "Textract"
+    },
+    {
+      "id": "llm",
+      "kind": "bedrock",
+      "position": {
+        "x": 620,
+        "y": 380
+      },
+      "name": "Bedrock"
+    }
+  ],
+  "edges": [
+    {
+      "id": "api-fn",
+      "source": "api",
+      "target": "fn",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "invokes"
+    },
+    {
+      "id": "fn-bucket",
+      "source": "fn",
+      "target": "bucket",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "stores"
+    },
+    {
+      "id": "fn-ocr",
+      "source": "fn",
+      "target": "ocr",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "extracts"
+    },
+    {
+      "id": "fn-llm",
+      "source": "fn",
+      "target": "llm",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "summarizes"
+    }
+  ],
+  "zones": []
+}

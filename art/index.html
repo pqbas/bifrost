@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bifrost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #000; --ink: #ebe6db; --accent: #4f8dff; }
+  @media (prefers-color-scheme: light) { :root { --paper: #f3f0e8; --ink: #1a1916; --accent: #1f4ed8; } }
+  html, body { margin: 0; height: 100%; background: var(--paper); }
+  body { display: grid; place-items: center; }
+  canvas { width: min(92vw, 160vh); aspect-ratio: 804 / 430; }
+</style>
+</head>
+<body>
+<!-- art.js only animates a canvas inside an element with the classes "slide on" -->
+<main class="slide on">
+  <canvas data-art="bifrost" role="img" aria-label="The word bifrost turns into a laptop, a bridge grows up from it, and the blue system rises along the bridge to the cloud"></canvas>
+</main>
+<script src="art.js"></script>
+</body>
+</html>

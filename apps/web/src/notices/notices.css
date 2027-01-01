@@ -1,0 +1,18 @@
+.toaster {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: var(--z-popover); container-type: inline-size;
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); padding: var(--space-4); pointer-events: none;
+}
+.notice-card {
+  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); border-radius: var(--radius-lg);
+  font-size: var(--text-sm); line-height: var(--leading); color: var(--fg); background: var(--danger-soft);
+}
+.notice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.notice-card > button { flex: none; }
+.toaster > .notice-card { width: min(360px, 100%); pointer-events: auto; background: var(--bg-overlay); box-shadow: var(--shadow-2); }
+
+@container (max-width: 480px) {
+  .toaster > .notice-card:last-child { margin-bottom: var(--space-10); }
+}
+
+.notice-slot:empty { position: absolute; }

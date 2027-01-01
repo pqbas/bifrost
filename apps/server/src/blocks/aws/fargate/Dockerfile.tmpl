@@ -1,0 +1,13 @@
+# Container image for the Fargate service "{{label}}".
+#
+# Bifrost does not build images. Build this one, push it to a registry (for
+# example Amazon ECR) and put its URI in the block's "Image" property; the
+# next deploy uses it. While the property has the default nginx image, the
+# block stays marked as a placeholder.
+#
+# The container must listen on port {{port}} and return 200 on the load
+# balancer's health check path.
+
+FROM public.ecr.aws/nginx/nginx:stable
+COPY index.html /usr/share/nginx/html/index.html
+EXPOSE {{port}}

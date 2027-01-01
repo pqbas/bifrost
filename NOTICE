@@ -1,0 +1,19 @@
+Bifrost
+Copyright 2026 the Bifrost authors
+
+This product is licensed under AGPL-3.0-or-later (see LICENSE).
+
+Block icons in apps/web/src/canvas/aws-icons/ are the official AWS
+Architecture Icons, used unmodified under the terms set by Amazon Web
+Services, Inc. (https://aws.amazon.com/architecture/icons/). AWS and the
+AWS service names are trademarks of Amazon.com, Inc. or its affiliates.
+They are not covered by the project license.
+
+Block icons in apps/web/src/canvas/gcp-icons/ are the official Google Cloud
+product icons, used unmodified from the set Google publishes for
+architecture diagrams (https://cloud.google.com/icons). Google Cloud and the
+Google Cloud product names are trademarks of Google LLC. They are not
+covered by the project license.
+
+Bifrost runs the user's own Terraform or OpenTofu binary. Terraform is not
+bundled or redistributed with Bifrost.

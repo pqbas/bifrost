@@ -1,0 +1,21 @@
+#!/bin/bash
+# Startup script (user data) for the EC2 "{{label}}".
+#
+# Bifrost prepends a block to this script that creates {{envFile}} with the
+# variables from the diagram connections, so they already exist here:
+{{#env}}
+#   {{name}}, {{meaning}}
+{{/env}}
+{{^env}}
+#   (none yet, draw arrows from this EC2 to create them)
+{{/env}}
+#
+# Runs once, as root, when the instance is created. Editing it replaces the
+# instance on the next deploy. AWS limits user data to 16 KB.
+# Until you edit it, Bifrost updates it; once you edit it, it is yours.
+#
+# The starting point is a minimal HTTP server on port {{port}}. Replace it with
+# your app's install (for example, download an artifact from S3 and
+# register it as a systemd service).
+
+{{&script}}

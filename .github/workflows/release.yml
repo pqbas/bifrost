@@ -1,0 +1,110 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and release, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  BUN_VERSION: "1.4.4"
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  mac:
+    name: Mac app (Apple Silicon)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Check the tag matches the version
+        run: |
+          case "$TAG" in v*) ;; *) echo "::error::Tag '$TAG' must look like vX.Y.Z"; exit 1;; esac
+          root=$(python3 -c 'import json;print(json.load(open("package.json"))["version"])')
+          desktop=$(python3 -c 'import json;print(json.load(open("apps/desktop/package.json"))["version"])')
+          if [ "v$root" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match package.json version $root. Bump the version or retag."
+            exit 1
+          fi
+          if [ "$desktop" != "$root" ]; then
+            echo "::error::apps/desktop/package.json version $desktop must equal package.json version $root (Tauri reads it)."
+            exit 1
+          fi
+          echo "VERSION=$root" >> "$GITHUB_ENV"
+
+      - name: Install Bun ${{ env.BUN_VERSION }}
+        run: |
+          curl -fsSL https://bun.sh/install | bash -s "bun-v${BUN_VERSION}"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Cache Bun packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-${{ env.BUN_VERSION }}-
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            apps/desktop/src-tauri/target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Git identity for tests
+        run: |
+          git config --global user.name "Bifrost CI"
+          git config --global user.email "ci@localhost"
+          git config --global init.defaultBranch main
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test
+        run: bun test
+
+      - name: Build the Mac app
+        run: bun run app:build
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          shopt -s nullglob
+          dmgs=(apps/desktop/dist/Bifrost_*.dmg)
+          if [ "${#dmgs[@]}" -ne 1 ]; then echo "::error::Expected one .dmg, found ${#dmgs[@]}"; exit 1; fi
+          asset="Bifrost_${VERSION}_aarch64.dmg"
+          cp "${dmgs[0]}" "$asset"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "Bifrost $VERSION" --generate-notes
+          fi
+          gh release upload "$TAG" "$asset" --clobber

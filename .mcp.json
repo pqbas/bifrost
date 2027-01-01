@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "bifrost": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["apps/mcp/src/main.ts"],
+      "env": {
+        "BIFROST_URL": "http://127.0.0.1:4000",
+        "BIFROST_WEB_URL": "http://127.0.0.1:5173"
+      }
+    }
+  }
+}

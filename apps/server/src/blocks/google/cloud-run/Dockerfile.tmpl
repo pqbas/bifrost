@@ -1,0 +1,12 @@
+# Image of the Cloud Run service "{{label}}". Google builds it on each deploy.
+#
+# The container must listen on the port in the PORT variable, which Cloud Run
+# sets to the port in the block properties ({{port}}).
+
+FROM node:24-slim
+WORKDIR /app
+COPY . .
+# When you add dependencies, install them here:
+# RUN corepack enable && pnpm install --prod
+USER node
+CMD ["node", "server.mjs"]

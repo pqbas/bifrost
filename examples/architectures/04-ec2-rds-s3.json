@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "Classic server",
+  "description": "An EC2 server that queries an RDS database and uploads files to an S3 bucket.",
+  "nodes": [
+    {
+      "id": "vm",
+      "kind": "ec2",
+      "position": {
+        "x": 80,
+        "y": 200
+      },
+      "name": "App server",
+      "properties": {
+        "kind": "ec2",
+        "openToInternet": true
+      }
+    },
+    {
+      "id": "db",
+      "kind": "rds",
+      "position": {
+        "x": 360,
+        "y": 100
+      },
+      "name": "App DB"
+    },
+    {
+      "id": "files",
+      "kind": "s3",
+      "position": {
+        "x": 360,
+        "y": 320
+      },
+      "name": "Uploads"
+    }
+  ],
+  "edges": [
+    {
+      "id": "vm-db",
+      "source": "vm",
+      "target": "db",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "queries"
+    },
+    {
+      "id": "vm-files",
+      "source": "vm",
+      "target": "files",
+      "sourceHandle": "r",
+      "targetHandle": "l",
+      "label": "uploads"
+    }
+  ],
+  "zones": []
+}

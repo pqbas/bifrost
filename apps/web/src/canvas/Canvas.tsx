@@ -1,0 +1,129 @@
+import { useCallback, type ReactElement } from "react";
+import {
+  Background,
+  BackgroundVariant,
+  ConnectionLineType,
+  ConnectionMode,
+  Controls,
+  MarkerType,
+  NodeToolbar,
+  Position,
+  ReactFlow,
+  addEdge,
+  type Connection,
+  type DefaultEdgeOptions,
+  type EdgeTypes,
+  type IsValidConnection,
+  type NodeMouseHandler,
+  type NodeTypes,
+  type OnEdgesChange,
+  type OnNodesChange,
+} from "@xyflow/react";
+import { isBlockKind } from "@bifrost/shared";
+import { SlidersHorizontal } from "lucide-react";
+import type { FlowEdge, FlowNode, PaletteItem } from "../diagram/flow-types";
+import { ZONE_Z } from "../diagram/mapping";
+import { BlockNode } from "./nodes/BlockNode";
+import { ZoneNode } from "./nodes/ZoneNode";
+import { WireEdge } from "./edges/WireEdge";
+import { ConnectionHint } from "./ConnectionHint";
+import { isZoneItem, ZONES } from "./palette-items";
+import { connectionProblem } from "./connection-rules";
+import "./canvas.css";
+
+const nodeTypes: NodeTypes = { block: BlockNode, zone: ZoneNode };
+const edgeTypes: EdgeTypes = { wire: WireEdge };
+const WIRE = "var(--wire)";
+const ACCENT = "var(--accent)";
+const defaultEdgeOptions: DefaultEdgeOptions = {
+  type: "wire",
+  markerEnd: { type: MarkerType.ArrowClosed, color: WIRE, width: 14, height: 14 },
+};
+/** Block footprint, used to center a dropped block under the cursor. */
+const BLOCK_W = 44;
+const BLOCK_H = 44;
+
+interface Props {
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+  setNodes: (fn: (nodes: FlowNode[]) => FlowNode[]) => void;
+  setEdges: (fn: (edges: FlowEdge[]) => FlowEdge[]) => void;
+  onNodesChange: OnNodesChange<FlowNode>;
+  onEdgesChange: OnEdgesChange<FlowEdge>;
+  onOpenBlock: (id: string) => void;
+  openBlockId: string | null;
+}
+
+export function makeNode(item: PaletteItem, center: { x: number; y: number }): FlowNode {
+  const id = crypto.randomUUID();
+  if (isZoneItem(item)) {
+    const { title, provider } = ZONES[item];
+    return { id, type: "zone", position: { x: center.x - 240, y: center.y - 150 }, width: 480, height: 300, zIndex: ZONE_Z, data: { title, ...(provider ? { provider } : {}) } };
+  }
+  return { id, type: "block", position: { x: center.x - BLOCK_W / 2, y: center.y - BLOCK_H / 2 }, data: { kind: item } };
+}
+
+export function Canvas({ nodes, edges, setNodes, setEdges, onNodesChange, onEdgesChange, onOpenBlock, openBlockId }: Props): ReactElement {
+  const selectedNodes = nodes.filter((n) => n.selected);
+  const soleSelectedBlock = selectedNodes.length === 1 && selectedNodes[0]?.type === "block" ? selectedNodes[0] : null;
+
+  const onNodeDoubleClick: NodeMouseHandler<FlowNode> = useCallback(
+    (_event, node) => {
+      if (node.type === "block") onOpenBlock(node.id);
+    },
+    [onOpenBlock],
+  );
+
+  const onConnect = useCallback(
+    (c: Connection) => setEdges((eds) => addEdge<FlowEdge>({ ...c, id: crypto.randomUUID(), type: "wire", data: {} }, eds)),
+    [setEdges],
+  );
+
+  const isValidConnection: IsValidConnection<FlowEdge> = useCallback(
+    (c) => connectionProblem(nodes, edges, c.source, c.target) === null,
+    [nodes, edges],
+  );
+
+  return (
+    <ReactFlow<FlowNode, FlowEdge>
+      nodes={nodes}
+      edges={edges}
+      nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
+      defaultEdgeOptions={defaultEdgeOptions}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+      onNodeDoubleClick={onNodeDoubleClick}
+      zoomOnDoubleClick={false}
+      isValidConnection={isValidConnection}
+      connectionMode={ConnectionMode.Loose}
+      connectionLineType={ConnectionLineType.SmoothStep}
+      connectionLineStyle={{ stroke: ACCENT, strokeWidth: 1.5, strokeDasharray: "5 4" }}
+      deleteKeyCode={["Backspace", "Delete"]}
+      elevateNodesOnSelect={false}
+      snapToGrid
+      snapGrid={[10, 10]}
+      minZoom={0.2}
+      maxZoom={2.5}
+    >
+      <ConnectionHint nodes={nodes} edges={edges} />
+      <Background variant={BackgroundVariant.Dots} gap={16} size={1.2} color="var(--canvas-dot)" />
+      <Controls showInteractive={false} position="bottom-left" orientation="horizontal" />
+      {soleSelectedBlock && soleSelectedBlock.id !== openBlockId && (
+        <NodeToolbar nodeId={soleSelectedBlock.id} position={Position.Top} align="end" offset={2}>
+          <button
+            type="button"
+            className="insp-toolbar-btn nodrag"
+            aria-label="Properties"
+            title="Properties"
+            onClick={() => onOpenBlock(soleSelectedBlock.id)}
+            data-testid="open-properties"
+          >
+            <SlidersHorizontal size={13} />
+          </button>
+        </NodeToolbar>
+      )}
+    </ReactFlow>
+  );
+}

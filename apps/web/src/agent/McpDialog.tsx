@@ -1,0 +1,96 @@
+import { useEffect, useState, type ReactElement } from "react";
+import type { AgentSetupResponse } from "@bifrost/shared";
+import { CopyButton } from "../design/CopyButton";
+import { Dialog } from "../projects/Dialog";
+import { getAgentSetup } from "./api";
+import { agentView, useAgentState, useNow, type AgentView } from "./store";
+
+type Target = "code" | "desktop";
+
+function Snippet({ text, label, testId, wrap = false }: { text: string; label: string; testId: string; wrap?: boolean }): ReactElement {
+  return (
+    <div className="mcp-snippet">
+      <pre className={wrap ? "wrap" : undefined} data-testid={`${testId}-text`}>
+        {text}
+      </pre>
+      <CopyButton text={text} label={label} testId={`${testId}-copy`} />
+    </div>
+  );
+}
+
+function StatusLine({ view }: { view: AgentView }): ReactElement {
+  return (
+    <p className="mcp-status" data-testid="mcp-status" data-connected={view.connected}>
+      <span className={view.connected ? "dot ok" : "dot hollow"} aria-hidden="true" />
+      {view.connected ? (
+        <span>
+          Connected{view.client && <> to <code>{view.client}</code></>}
+        </span>
+      ) : (
+        <span>Not connected</span>
+      )}
+    </p>
+  );
+}
+
+function SetupBody({ setup }: { setup: AgentSetupResponse }): ReactElement {
+  const [target, setTarget] = useState<Target>("code");
+  return (
+    <>
+      {!setup.entryFound && (
+        <p className="mcp-warn" role="alert">
+          Couldn't find the MCP server at <code>{setup.entryPath}</code>.{" "}
+          {setup.autoStart ? "Quit and reopen Bifrost to reinstall it." : <>Check that the <code>apps/mcp</code> folder exists in this install.</>}
+        </p>
+      )}
+      <div className="mcp-tabs" role="tablist" aria-label="Claude app">
+        <button type="button" role="tab" aria-selected={target === "code"} className={target === "code" ? "active" : undefined} onClick={() => setTarget("code")} data-testid="mcp-tab-code">
+          Claude Code
+        </button>
+        <button type="button" role="tab" aria-selected={target === "desktop"} className={target === "desktop" ? "active" : undefined} onClick={() => setTarget("desktop")} data-testid="mcp-tab-desktop">
+          Claude Desktop
+        </button>
+      </div>
+      {target === "code" ? (
+        <div className="mcp-step" role="tabpanel" key={target}>
+          <Snippet text={setup.claudeCode.command} label="Copy the Claude Code command" testId="mcp-claude-code" wrap />
+        </div>
+      ) : (
+        <div className="mcp-step" role="tabpanel" key={target}>
+          <p className="dialog-hint">
+            Add it to <code>{setup.claudeDesktop.configPath ?? "claude_desktop_config.json"}</code> and restart.
+          </p>
+          <Snippet text={setup.claudeDesktop.config} label="Copy the Claude Desktop config" testId="mcp-claude-desktop" />
+        </div>
+      )}
+      <div className="mcp-step">
+        <span className="field-label">Try this prompt</span>
+        <Snippet text={setup.examplePrompt} label="Copy the example prompt" testId="mcp-prompt" wrap />
+      </div>
+    </>
+  );
+}
+
+export function McpDialog({ onClose }: { onClose: () => void }): ReactElement {
+  const view = agentView(useAgentState(), useNow());
+  const [setup, setSetup] = useState<AgentSetupResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getAgentSetup().then(
+      (s) => alive && setSetup(s),
+      (err: unknown) => alive && setError(err instanceof Error ? err.message : String(err)),
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return (
+    <Dialog title="Connect Claude" wide onClose={onClose}>
+      <div className="mcp-dialog" data-testid="mcp-dialog">
+        <StatusLine view={view} />
+        {setup ? <SetupBody setup={setup} /> : <p className="dialog-hint">{error ? "Couldn't read the setup." : "Loading…"}</p>}
+      </div>
+    </Dialog>
+  );
+}

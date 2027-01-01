@@ -1,0 +1,25 @@
+import type { StoredRun } from "../../../../src/features/deploy/domain/ports.js";
+
+export const storedRun = (overrides: Partial<StoredRun> = {}): StoredRun => ({
+  id: "run-1",
+  kind: "deploy",
+  status: "running",
+  steps: [],
+  createdAt: "2026-12-01T10:00:00.000Z",
+  updatedAt: "2026-12-01T10:00:00.000Z",
+  finishedAt: null,
+  profile: "default",
+  region: "us-east-1",
+  account: "111111111111",
+  arn: "",
+  clouds: ["aws"],
+  gcp: null,
+  plan: null,
+  diagnostics: [],
+  outputs: [],
+  error: null,
+  cancelRequested: false,
+  adoption: null,
+  index: {},
+  ...overrides,
+});

@@ -1,0 +1,51 @@
+/**
+ * Cloud Function "{{label}}".
+ * {{summary}}
+ *
+ * Bifrost wrote this file as a starting point. Until you edit it, Bifrost
+ * updates it when the diagram connections change; once you edit it, it is
+ * yours and Bifrost never touches it again. Every deploy builds this folder.
+ * Read HANDOFF.md before you start.
+{{#hasEnv}}
+ *
+ * Environment variables:
+{{#env}}
+ * - process.env.{{name}}: {{meaning}}
+{{/env}}
+{{/hasEnv}}
+ */
+{{#secrets}}
+
+const TOKEN_URL = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token";
+
+/**
+ * Reads a secret with the service account of this function. Keep the value in
+ * memory, and never log it or return it in a response.
+ * @param {string} name Full name, projects/…/secrets/…
+ * @returns {Promise<string>}
+ */
+async function readSecret(name) {
+  const login = await fetch(TOKEN_URL, { headers: { "Metadata-Flavor": "Google" } });
+  if (!login.ok) throw new Error(`could not get a token (${login.status})`);
+  const { access_token: token } = await login.json();
+  const answer = await fetch(`https://secretmanager.googleapis.com/v1/${name}/versions/latest:access`, { headers: { authorization: `Bearer ${token}` } });
+  if (!answer.ok) throw new Error(`could not read the secret (${answer.status})`);
+  const { payload } = await answer.json();
+  return Buffer.from(payload.data, "base64").toString("utf8");
+}
+{{/secrets}}
+
+/**
+ * Answers an HTTP request. Events also arrive as a POST, with their data in
+ * request.body.
+ * @param {import("@google-cloud/functions-framework").Request} request
+ * @param {import("@google-cloud/functions-framework").Response} response
+ */
+async function handle(request, response) {
+  // TODO: process request.body and answer with real data.
+  console.log(JSON.stringify({ method: request.method, path: request.path }));
+  response.status(200).json({ ok: true });
+}
+
+// The exported name is the entry point in the block properties.
+export { handle as {{&entryPoint}} };
