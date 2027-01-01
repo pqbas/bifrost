@@ -26,8 +26,8 @@ export function Dialog({ title, busy = false, wide = false, onClose, children }:
   }, []);
 
   return (
-    <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className={wide ? "dialog wide" : "dialog"} role="dialog" aria-modal="true" aria-label={title} ref={panel}>
+    <div className="dialog-backdrop nokey" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
+      <div className={wide ? "dialog wide" : "dialog"} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={panel}>
         <h2 className="dialog-title">{title}</h2>
         {children}
       </div>
