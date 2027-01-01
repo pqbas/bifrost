@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const readme = readFileSync(join(import.meta.dir, "../../../README.md"), "utf8");
+const root = join(import.meta.dir, "../../..");
+const readme = readFileSync(join(root, "README.md"), "utf8");
 
 const section = (title: string) => readme.split(/^## /m).find((part) => part.startsWith(`${title}\n`)) ?? "";
 const flat = (text: string) => text.replace(/[`*]/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ");
@@ -13,17 +14,19 @@ const bullets = () =>
     .map(flat);
 
 describe("README", () => {
-  test("the tagline names both AWS and Google Cloud, with the logo, demo video and caption unchanged", () => {
-    const tagline = readme.slice(0, readme.indexOf("<img")).match(/<p align="center">([\s\S]*?)<\/p>/)?.[1] ?? "";
+  test("the top shows the small logo, a tagline naming AWS and Google Cloud, the demo GIF and its caption, and no broken video link", () => {
+    const top = readme.slice(0, readme.indexOf("## Features"));
+    const tagline = top.slice(top.indexOf("</h1>")).match(/<p align="center">([^<]*?)<\/p>/)?.[1] ?? "";
     expect({
       taglineNamesAws: /\bAWS\b/.test(tagline),
       taglineNamesGoogleCloud: /Google\s+Cloud/.test(tagline),
-      logoKept: readme.includes('<img src="logo.gif" alt="Bifrost demo" width="100%">'),
-      videoKept: readme.includes("\nhttps://github.com/user-attachments/assets/942b2d9a-e2dd-4ce0-b974-12784d2cda54\n"),
-      captionKept: readme.includes(
+      smallLogo: top.includes('<img src="logo.gif" alt="Bifrost logo" width="160">'),
+      demoGif: top.includes('<img src="docs/media/demo.gif"') && existsSync(join(root, "docs/media/demo.gif")),
+      captionKept: top.includes(
         '<p align="center"><sub>A real run in the Mac app: draw an orders API with API Gateway, Lambda, SQS, DynamoDB, S3 and SNS, then deploy it to AWS with Terraform.</sub></p>',
       ),
-    }).toEqual({ taglineNamesAws: true, taglineNamesGoogleCloud: true, logoKept: true, videoKept: true, captionKept: true });
+      brokenVideoLink: top.includes("user-attachments"),
+    }).toEqual({ taglineNamesAws: true, taglineNamesGoogleCloud: true, smallLogo: true, demoGif: true, captionKept: true, brokenVideoLink: false });
   });
 
   test("Quick start lists Terraform, the AWS CLI (for AWS), the gcloud CLI (for Google Cloud) and the GitHub CLI `gh` (for publishing to GitHub)", () => {

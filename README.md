@@ -1,12 +1,14 @@
+<p align="center">
+  <img src="logo.gif" alt="Bifrost logo" width="160">
+</p>
+
 <h1 align="center">Bifrost</h1>
 
 <p align="center">Draw your AWS and Google Cloud architecture, deploy it in one click and hand it off to your team.</p>
 
 <p align="center">
-  <img src="logo.gif" alt="Bifrost demo" width="100%">
+  <img src="docs/media/demo.gif" alt="Demo of Bifrost drawing an orders API and deploying it to AWS" width="100%">
 </p>
-
-https://github.com/user-attachments/assets/942b2d9a-e2dd-4ce0-b974-12784d2cda54
 
 <p align="center"><sub>A real run in the Mac app: draw an orders API with API Gateway, Lambda, SQS, DynamoDB, S3 and SNS, then deploy it to AWS with Terraform.</sub></p>
 
