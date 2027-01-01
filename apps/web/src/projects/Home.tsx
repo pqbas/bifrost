@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { stackStateText, type ProjectListResponse, type TemplateResponse } from "@bifrost/shared";
 import { LayoutGrid, Plug, Plus, Search, SunMoon } from "lucide-react";
 import { openAgentDialog } from "../agent/store";
@@ -35,10 +35,15 @@ export function Home({ theme, onToggleTheme }: Props): ReactElement {
   const [creating, setCreating] = useState<TemplateResponse[] | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  const latestRequest = useRef(0);
   const refresh = useCallback(() => {
+    const request = ++latestRequest.current;
+    const show = (next: Load): void => {
+      if (request === latestRequest.current) setLoad(next);
+    };
     listProjects().then(
-      (list) => setLoad({ state: "ready", list }),
-      () => setLoad({ state: "error" }),
+      (list) => show({ state: "ready", list }),
+      () => show({ state: "error" }),
     );
   }, []);
 
