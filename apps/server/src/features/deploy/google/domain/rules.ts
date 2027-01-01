@@ -1,12 +1,11 @@
-import type { Deployment, GcpIdentity, GcpTarget } from "@bifrost/shared";
+import { locksGcpTarget, type Deployment, type GcpIdentity, type GcpTarget } from "@bifrost/shared";
 import { Conflict } from "../../../../shared/errors.js";
 import type { CloudRules } from "../../domain/cloud-rules.js";
-import { hasResourcesIn } from "../../domain/deployment.js";
 
 export const GCP_REQUIRED = "gcp must be the confirmed {account, project, region}";
 
 export function ensureGoogleTargetCanChange(deployment: Deployment | null, target: GcpTarget | null): void {
-  const current = hasResourcesIn(deployment, "gcp") ? deployment.gcp : null;
+  const current = deployment && locksGcpTarget(deployment.resources) ? deployment.gcp : null;
   if (current && (current.project !== target?.project || current.region !== target.region))
     throw new Conflict(`There are resources deployed in ${current.project} (${current.region}). Destroy them before changing the Google Cloud project or region.`);
 }
