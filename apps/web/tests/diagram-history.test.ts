@@ -44,6 +44,52 @@ describe("DiagramHistory", () => {
     expect(history.undo()).toEqual(start);
   });
 
+  test("one gesture is one step despite its pauses, and a block added right after is another", () => {
+    const history = new DiagramHistory(start);
+    history.record(moved(start, "q", 10), 0, true);
+    history.record(moved(start, "q", 20), 700, true);
+    const dropped = moved(start, "q", 30);
+    history.record(dropped, 1500, true);
+    history.record(structuredClone(dropped), 1510, false);
+    history.record({ ...dropped, nodes: [...dropped.nodes, { id: "b", kind: "s3", position: { x: 0, y: 300 } }] }, 1520);
+    expect(history.undo()).toEqual(dropped);
+    expect(history.undo()).toEqual(start);
+    expect(history.undo()).toBeNull();
+  });
+
+  test("a release without new content ends the gesture", () => {
+    const history = new DiagramHistory(start);
+    const dropped = moved(start, "q", 10);
+    history.record(dropped, 0, true);
+    history.record(structuredClone(dropped), 10, false);
+    history.record(moved(start, "q", 20), 510, true);
+    expect(history.undo()).toEqual(dropped);
+    expect(history.undo()).toEqual(start);
+  });
+
+  test("a release with a new position after a pause joins its drag and ends it", () => {
+    const history = new DiagramHistory(start);
+    const dropped = moved(start, "q", 20);
+    history.record(moved(start, "q", 10), 0, true);
+    history.record(dropped, 700, false);
+    history.record(moved(start, "q", 30), 1200, true);
+    expect(history.undo()).toEqual(dropped);
+    expect(history.undo()).toEqual(start);
+    expect(history.undo()).toBeNull();
+  });
+
+  test("undo keeps a change from elsewhere in the middle of a gesture", () => {
+    const history = new DiagramHistory(start);
+    const added: DiagramNode = { id: "b", kind: "s3", position: { x: 0, y: 300 } };
+    const withAdded = (d: Diagram): Diagram => ({ ...d, nodes: [...d.nodes, added] });
+    history.record(moved(start, "q", 10), 0, true);
+    history.rebase(withAdded(moved(start, "q", 10)));
+    history.record(withAdded(moved(start, "q", 20)), 100, true);
+    expect(history.undo()).toEqual(withAdded(moved(start, "q", 10)));
+    expect(history.undo()).toEqual(withAdded(start));
+    expect(history.undo()).toBeNull();
+  });
+
   test("undo keeps a block added elsewhere", () => {
     const history = new DiagramHistory(start);
     const local = moved(start, "q", 10);

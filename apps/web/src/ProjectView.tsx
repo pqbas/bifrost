@@ -140,9 +140,10 @@ export function ProjectView({ project, theme, onToggleTheme, onProjectChange }: 
   const nodesRef = useRef(nodes);
   nodesRef.current = nodes;
   const history = useRef<DiagramHistory | null>(null);
+  const inGesture = nodes.some((n) => n.dragging || n.resizing);
   useLayoutEffect(() => {
-    if (diagram) history.current?.record(diagram);
-  }, [diagram]);
+    if (diagram) history.current?.record(diagram, Date.now(), inGesture);
+  }, [diagram, inGesture]);
   const applyRemote = useCallback(
     (d: Diagram, initial: boolean) => {
       const flow = toFlow(d);
