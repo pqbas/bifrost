@@ -1,7 +1,7 @@
 # API
 
 Local HTTP API and MCP tools.
-This file covers what Google Cloud, the cloud check, the project state, the server log and the setup guide change. Endpoints not mentioned here stay as they are. Types are in [data-model.md](data-model.md).
+This file covers what Google Cloud, the cloud check, the project state, the server log, the canvas undo and the setup guide change. Endpoints not mentioned here stay as they are. Types are in [data-model.md](data-model.md).
 
 All paths need the API token, as today. `{id}` is a project id. An unknown project gives 404.
 
@@ -67,6 +67,17 @@ Errors are checked in this order. None of them logs a `web` entry or any part of
 - `POST …/changes` with a refused wire gives 400 with the reason of `checkConnection`, and saves nothing.
 - `PUT` keeps saving diagrams with refused wires. They appear in `GET /api/projects/{id}/terraform` as warnings with `blocksDeploy: true`.
 - `PUT` with blocks of both clouds gives 200.
+
+### Undo on the canvas
+
+- **Shortcut:** Cmd+Z on macOS and Ctrl+Z elsewhere, in the project view. There is no redo.
+- **What it reverts:** the last local change of the diagram. That covers adding, deleting, moving, renaming or editing blocks, wires and zones, and `Clear diagram`. A deleted block comes back with its settings and wires.
+- **Repeating it:** each press reverts the change before, up to the last 100 steps.
+- **Grouping:** changes less than 500 ms apart that don't add or remove items are one step. Adding or deleting an item is always its own step. One drag or one resize is a single step, even with a pause while the button is held.
+- **Changes from elsewhere:** changes from the MCP or another window are never undone, and an undo keeps them. One that arrives during a drag splits that drag into two steps.
+- **Saving:** the result is saved like any other change of the canvas, with the same `PUT`.
+- **When it does nothing to the diagram:** with the focus in a text field, where the browser undoes the text, while a dialog or the setup guide is open, and with nothing left to undo.
+- **Lifetime:** the history lives in the page's memory. A reload or opening another project empties it.
 
 ## Deploy status
 
